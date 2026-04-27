@@ -10,6 +10,12 @@
 
 @import '@fontsource-variable/dm-sans';
 
+@import "tw-animate-css";
+
+@import "shadcn/tailwind.css";
+
+@import "@fontsource-variable/dm-sans";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -184,5 +190,8 @@
   }
   html {
     @apply font-sans;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }

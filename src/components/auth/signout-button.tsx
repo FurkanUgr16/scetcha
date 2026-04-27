@@ -1,0 +1,28 @@
+import { authClient } from '#/lib/auth-client'
+import { toast } from 'sonner'
+import { Button } from '../ui/button'
+import { useRouter } from '@tanstack/react-router'
+
+const SignoutButton = () => {
+  const router = useRouter()
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success('Logout successfully')
+          router.invalidate()
+        },
+        onError: ({ error }) => {
+          toast.error(error.message)
+        },
+      },
+    })
+  }
+  return (
+    <Button type="button" onClick={handleLogout} variant={'destructive'}>
+      Logout
+    </Button>
+  )
+}
+
+export default SignoutButton
