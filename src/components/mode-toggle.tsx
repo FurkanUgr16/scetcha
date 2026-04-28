@@ -26,12 +26,12 @@ export function ModeToggle() {
   return (
     <Button
       variant="outline"
-      size="icon"
+      size="icon-sm"
       aria-label="Theme Toggle"
       onClick={handleToggle}
     >
-      <MoonIcon className="hidden [html.dark_&]:block" />
-      <SunMediumIcon className="hidden [html.light_&]:block" />
+      <MoonIcon className="hidden [html.dark_&]:block size-4" />
+      <SunMediumIcon className="hidden [html.light_&]:block size-4" />
     </Button>
   )
 }

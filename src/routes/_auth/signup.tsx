@@ -1,4 +1,4 @@
-import { SignupForm } from '#/components/auth/signup-form'
+import { SignupForm } from '#/features/auth/components/signup-form'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { GalleryVerticalEnd } from 'lucide-react'
 

@@ -1,6 +1,6 @@
 import { authClient } from '#/lib/auth-client'
 import { toast } from 'sonner'
-import { Button } from '../ui/button'
+import { Button } from '#/components/ui/button'
 import { useRouter } from '@tanstack/react-router'
 
 const SignoutButton = () => {
@@ -19,7 +19,12 @@ const SignoutButton = () => {
     })
   }
   return (
-    <Button type="button" onClick={handleLogout} variant={'destructive'}>
+    <Button
+      size={'sm'}
+      type="button"
+      onClick={handleLogout}
+      variant={'destructive'}
+    >
       Logout
     </Button>
   )

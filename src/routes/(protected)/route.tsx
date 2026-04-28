@@ -1,10 +1,10 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { getSession } from '#/lib/auth.functions'
+import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
+import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
 
-export const Route = createFileRoute('/_protected')({
+export const Route = createFileRoute('/(protected)')({
   beforeLoad: async ({ location }) => {
-    // TODO: if there is no session return to login page
-
     const session = await getSession()
 
     if (!session) {
@@ -21,5 +21,12 @@ export const Route = createFileRoute('/_protected')({
 })
 
 function RouteComponent() {
-  return <Outlet />
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
+  )
 }
