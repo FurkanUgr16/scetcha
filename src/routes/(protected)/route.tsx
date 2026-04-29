@@ -21,9 +21,10 @@ export const Route = createFileRoute('/(protected)')({
 })
 
 function RouteComponent() {
+  const { user } = Route.useRouteContext()
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar user={user} />
       <SidebarInset>
         <Outlet />
       </SidebarInset>

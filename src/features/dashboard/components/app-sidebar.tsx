@@ -1,7 +1,8 @@
 import * as React from 'react'
-import { Frame, Map, PieChart } from 'lucide-react'
+import { Frame, LifeBuoy, Map, PieChart, Send } from 'lucide-react'
 import { NavProjects } from './nav-projects'
 import { NavUser } from './nav-user'
+import { NavSecondary } from './nav-secondary'
 
 import {
   Sidebar,
@@ -13,15 +14,10 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { Link } from '@tanstack/react-router'
+import { type UserProps } from '#/lib/types/types'
 
 // This is sample data.
 const data = {
-  user: {
-    name: 'shadcn',
-    email: 'm@example.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
-
   projects: [
     {
       name: 'Design Engineering',
@@ -39,17 +35,33 @@ const data = {
       icon: Map,
     },
   ],
+  navSecondary: [
+    {
+      title: 'Support',
+      url: '#',
+      icon: LifeBuoy,
+    },
+    {
+      title: 'Feedback',
+      url: '#',
+      icon: Send,
+    },
+  ],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+type AppSidebarProps = UserProps & React.ComponentProps<typeof Sidebar>
+
+export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenuItem>
-          <SidebarMenuButton asChild className="gap-x-2 h-10 px-4">
+          <SidebarMenuButton size={'lg'} asChild>
             <Link to="/">
-              <img src="logo.png" alt="Logo" className="size-5" />
-              <span className="font-semibold">Scetcha</span>
+              <div className="  flex aspect-square size-8 items-center justify-center rounded-lg">
+                <img src="/logo.png" alt="logo" width={24} height={24} />
+              </div>
+              <h1 className="font-semibold text-lg text-left">Scetcha</h1>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -57,9 +69,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
       <SidebarContent>
         <NavProjects projects={data.projects} />
+        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

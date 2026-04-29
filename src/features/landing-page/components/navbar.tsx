@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { type User } from 'better-auth'
+import { type UserProps } from '#/lib/types/types'
 import SignoutButton from '../../auth/components/signout-button'
 import { ModeToggle } from '#/components/mode-toggle'
 
@@ -13,10 +13,6 @@ const menuItems = [
   { name: 'Pricing', href: '#link' },
   { name: 'About', href: '#link' },
 ]
-
-type UserProps = {
-  user?: User
-}
 
 export const Navbar = ({ user }: UserProps) => {
   const [menuState, setMenuState] = useState(false)

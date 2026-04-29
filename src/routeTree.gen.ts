@@ -17,6 +17,7 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as protectedDashboardRouteRouteImport } from './routes/(protected)/_dashboard/route'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as protectedDashboardDashboardIndexRouteImport } from './routes/(protected)/_dashboard/dashboard/index'
+import { Route as protectedDashboardDashboardProjectIdRouteImport } from './routes/(protected)/_dashboard/dashboard/$projectId'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -56,12 +57,19 @@ const protectedDashboardDashboardIndexRoute =
     path: '/dashboard/',
     getParentRoute: () => protectedDashboardRouteRoute,
   } as any)
+const protectedDashboardDashboardProjectIdRoute =
+  protectedDashboardDashboardProjectIdRouteImport.update({
+    id: '/dashboard/$projectId',
+    path: '/dashboard/$projectId',
+    getParentRoute: () => protectedDashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/$projectId': typeof protectedDashboardDashboardProjectIdRoute
   '/dashboard/': typeof protectedDashboardDashboardIndexRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +77,7 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/dashboard/$projectId': typeof protectedDashboardDashboardProjectIdRoute
   '/dashboard': typeof protectedDashboardDashboardIndexRoute
 }
 export interface FileRoutesById {
@@ -80,13 +89,26 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/(protected)/_dashboard/dashboard/$projectId': typeof protectedDashboardDashboardProjectIdRoute
   '/(protected)/_dashboard/dashboard/': typeof protectedDashboardDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/api/auth/$' | '/dashboard/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/api/auth/$'
+    | '/dashboard/$projectId'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/api/auth/$' | '/dashboard'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/api/auth/$'
+    | '/dashboard/$projectId'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
@@ -96,6 +118,7 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/signup'
     | '/api/auth/$'
+    | '/(protected)/_dashboard/dashboard/$projectId'
     | '/(protected)/_dashboard/dashboard/'
   fileRoutesById: FileRoutesById
 }
@@ -164,15 +187,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof protectedDashboardDashboardIndexRouteImport
       parentRoute: typeof protectedDashboardRouteRoute
     }
+    '/(protected)/_dashboard/dashboard/$projectId': {
+      id: '/(protected)/_dashboard/dashboard/$projectId'
+      path: '/dashboard/$projectId'
+      fullPath: '/dashboard/$projectId'
+      preLoaderRoute: typeof protectedDashboardDashboardProjectIdRouteImport
+      parentRoute: typeof protectedDashboardRouteRoute
+    }
   }
 }
 
 interface protectedDashboardRouteRouteChildren {
+  protectedDashboardDashboardProjectIdRoute: typeof protectedDashboardDashboardProjectIdRoute
   protectedDashboardDashboardIndexRoute: typeof protectedDashboardDashboardIndexRoute
 }
 
 const protectedDashboardRouteRouteChildren: protectedDashboardRouteRouteChildren =
   {
+    protectedDashboardDashboardProjectIdRoute:
+      protectedDashboardDashboardProjectIdRoute,
     protectedDashboardDashboardIndexRoute:
       protectedDashboardDashboardIndexRoute,
   }

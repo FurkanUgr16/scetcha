@@ -2,6 +2,7 @@ import { authClient } from '#/lib/auth-client'
 import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
 import { useRouter } from '@tanstack/react-router'
+import { LogOut } from 'lucide-react'
 
 const SignoutButton = () => {
   const router = useRouter()
@@ -25,7 +26,8 @@ const SignoutButton = () => {
       onClick={handleLogout}
       variant={'destructive'}
     >
-      Logout
+      <LogOut />
+      Log out
     </Button>
   )
 }
