@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import {
   projectQueryOptionsById,
-  useProjectById,
+  useSuspenseProjectById,
 } from '#/features/dashboard/hooks/use-projects'
 import { Suspense } from 'react'
 
@@ -11,21 +11,21 @@ export const Route = createFileRoute(
 )({
   component: RouteComponent,
   notFoundComponent: () => <div>Project not found</div>,
-  loader: async ({ params, context }) => {
-    const projectId = await context.queryClient.prefetchQuery(
+  loader: async ({ context, params }) => {
+    await context.queryClient.prefetchQuery(
       projectQueryOptionsById(params.projectId),
     )
-    return { projectId }
+    return { project: params.projectId }
   },
 })
 
 function RouteComponent() {
-  const { projectId } = Route.useParams()
-  const { data: project } = useProjectById(projectId)
+  const { project } = Route.useLoaderData()
+  const { data: projectData } = useSuspenseProjectById(project)
 
   return (
     <Suspense fallback={<p>Loading...</p>}>
-      <div>Hello /dashboard/{project.name}!</div>
+      <div>Hello /dashboard/{projectData.name}!</div>
     </Suspense>
   )
 }

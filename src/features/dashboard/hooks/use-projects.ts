@@ -16,19 +16,21 @@ import { useRouter } from '@tanstack/react-router'
 
 const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],
-  queryFn: () => getProject(),
+  queryFn: getProject,
+  staleTime: 1000 * 60 * 10,
 })
 
 export const projectQueryOptionsById = (id: string) =>
   queryOptions({
     queryKey: ['projects', id],
     queryFn: () => getProjectById({ data: { id } }),
+    staleTime: 1000 * 60 * 10,
   })
 
-export const useProjects = () => {
+export const useSuspenseProjects = () => {
   return useSuspenseQuery(projectsQueryOptions)
 }
-export const useProjectById = (id: string) => {
+export const useSuspenseProjectById = (id: string) => {
   return useSuspenseQuery(projectQueryOptionsById(id))
 }
 

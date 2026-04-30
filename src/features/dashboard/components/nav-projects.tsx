@@ -1,5 +1,5 @@
 import { Folder, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
-
+import { useRouter } from '@tanstack/react-router'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,10 +24,11 @@ import {
   useCreateProject,
   useUpdatedProjectName,
   useDeletedProject,
-  useProjects,
+  useSuspenseProjects,
 } from '../hooks/use-projects'
 import { toast } from 'sonner'
 import { useParams } from '@tanstack/react-router'
+import { cn } from '#/lib/utils'
 
 export function NavProjects() {
   const { isMobile } = useSidebar()
@@ -36,12 +37,13 @@ export function NavProjects() {
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const { data: projects } = useProjects()
+  const { data: projects } = useSuspenseProjects()
   const createProject = useCreateProject()
   const updateProjectName = useUpdatedProjectName()
   const deleteProject = useDeletedProject()
 
   const { projectId } = useParams({ strict: false })
+  const router = useRouter()
 
   const project = projects.find((project) => project.id === projectId)
 
@@ -90,12 +92,18 @@ export function NavProjects() {
   }
 
   return (
-    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Projects</SidebarGroupLabel>
+    <SidebarGroup className="group-data-[collapsible=icon]">
+      <SidebarGroupLabel asChild>
+        <SidebarMenuButton
+          onClick={() => router.navigate({ to: '/dashboard' })}
+        >
+          Projects
+        </SidebarMenuButton>
+      </SidebarGroupLabel>
       <SidebarMenu>
         {projects.map((project) => (
           <SidebarMenuItem key={project.id}>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton isActive={project.id === projectId} asChild>
               {editingId === project.id ? (
                 <Input
                   disabled={updateProjectName.isPending}
@@ -111,8 +119,13 @@ export function NavProjects() {
                 />
               ) : (
                 <Link
+                  preload={'intent'}
                   to="/dashboard/$projectId"
                   params={{ projectId: project.id }}
+                  activeOptions={{ exact: true }}
+                  activeProps={{
+                    className: '',
+                  }}
                 >
                   <Folder />
                   <span>{project.name}</span>
@@ -147,15 +160,13 @@ export function NavProjects() {
           </SidebarMenuItem>
         ))}
 
-        <Button
+        <SidebarMenuButton
+          className="text-center"
           onClick={() => createProject.mutate()}
-          size={'sm'}
-          variant={'ghost'}
-          className="gap-2 w-full"
         >
-          <Plus />
+          <Plus size={4} />
           <span>Create Project</span>
-        </Button>
+        </SidebarMenuButton>
       </SidebarMenu>
     </SidebarGroup>
   )
