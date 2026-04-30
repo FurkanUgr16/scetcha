@@ -1,7 +1,10 @@
-import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
-import { getProjectById } from '#/features/dashboard/data/project'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { projectByIdQueryOptions } from '#/features/dashboard/queries'
+import { createFileRoute } from '@tanstack/react-router'
+
+import {
+  projectQueryOptionsById,
+  useProjectById,
+} from '#/features/dashboard/hooks/use-projects'
+import { Suspense } from 'react'
 
 export const Route = createFileRoute(
   '/(protected)/_dashboard/dashboard/$projectId',
@@ -9,20 +12,20 @@ export const Route = createFileRoute(
   component: RouteComponent,
   notFoundComponent: () => <div>Project not found</div>,
   loader: async ({ params, context }) => {
-    const projectId = await context.queryClient.ensureQueryData(
-      projectByIdQueryOptions(params.projectId),
+    const projectId = await context.queryClient.prefetchQuery(
+      projectQueryOptionsById(params.projectId),
     )
-    if (!projectId) {
-      notFound()
-      throw redirect({ to: '/dashboard' })
-    }
     return { projectId }
   },
 })
 
 function RouteComponent() {
   const { projectId } = Route.useParams()
-  const { data: project } = useSuspenseQuery(projectByIdQueryOptions(projectId))
+  const { data: project } = useProjectById(projectId)
 
-  return <div>Hello /dashboard/{project.id}!</div>
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <div>Hello /dashboard/{project.name}!</div>
+    </Suspense>
+  )
 }

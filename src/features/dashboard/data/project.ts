@@ -35,15 +35,10 @@ export const getProjectById = createServerFn({ method: 'GET' })
 // create project
 export const createProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(
-    z.object({
-      name: z.string().default('New Project'),
-    }),
-  )
-  .handler(async ({ context, data }) => {
+  .handler(async ({ context }) => {
     const createProject = await prisma.project.create({
       data: {
-        name: data.name,
+        name: 'New Project',
         userId: context.user.id,
       },
     })

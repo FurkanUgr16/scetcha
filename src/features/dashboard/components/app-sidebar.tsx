@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/sidebar'
 import { Link } from '@tanstack/react-router'
 import { type UserProps } from '#/lib/types/types'
-import type { Project } from '#/generated/prisma/client'
 
 // This is sample data.
 const data = {
@@ -33,11 +32,9 @@ const data = {
   ],
 }
 
-type AppSidebarProps = UserProps & {
-  project: Project[]
-} & React.ComponentProps<typeof Sidebar>
+type AppSidebarProps = UserProps & {} & React.ComponentProps<typeof Sidebar>
 
-export function AppSidebar({ user, project, ...props }: AppSidebarProps) {
+export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -54,7 +51,7 @@ export function AppSidebar({ user, project, ...props }: AppSidebarProps) {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavProjects project={project} />
+        <NavProjects />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

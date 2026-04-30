@@ -16,84 +16,106 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import type { Project } from '#/generated/prisma/client'
 import { Link } from '@tanstack/react-router'
-import {
-  updateProjectName,
-  deleteProject,
-  createProject,
-} from '../data/project'
 import { useState, useRef, useEffect } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Input } from '#/components/ui/input'
 import { Button } from '#/components/ui/button'
-import { useRouter } from '@tanstack/react-router'
+import {
+  useCreateProject,
+  useUpdatedProjectName,
+  useDeletedProject,
+  useProjects,
+} from '../hooks/use-projects'
+import { toast } from 'sonner'
+import { useParams } from '@tanstack/react-router'
 
-export function NavProjects({ project }: { project: Project[] }) {
+export function NavProjects() {
   const { isMobile } = useSidebar()
-  const queryClient = useQueryClient()
   const [name, setName] = useState<string>('')
-  const [isEditing, setIsEditing] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const router = useRouter()
+  const [editingId, setEditingId] = useState<string | null>(null)
 
-  // TODO: MAKE BETTER SOLUTION
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const { data: projects } = useProjects()
+  const createProject = useCreateProject()
+  const updateProjectName = useUpdatedProjectName()
+  const deleteProject = useDeletedProject()
+
+  const { projectId } = useParams({ strict: false })
+
+  const project = projects.find((project) => project.id === projectId)
 
   useEffect(() => {
-    if (isEditing && inputRef.current) {
+    if (project?.name) {
+      setName(project.name)
+    }
+  }, [project?.name])
+
+  useEffect(() => {
+    if (editingId && inputRef.current) {
       inputRef.current.focus()
       inputRef.current.select()
     }
-  }, [isEditing])
+  }, [editingId])
 
-  const handleDelete = useMutation({
-    mutationFn: (id: string) => deleteProject({ data: { id } }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects'] })
-      router.navigate({ to: '/dashboard' })
-    },
-  })
+  const handleEdit = (project: { id: string; name: string }) => {
+    setName(project.name)
+    setEditingId(project.id)
+  }
 
-  const handleRename = useMutation({
-    mutationFn: (id: string) => updateProjectName({ data: { name, id } }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects'] })
-      router.invalidate()
-      setIsEditing(false)
-    },
-  })
+  const handleSave = async (project: { id: string; name: string }) => {
+    if (name === project.name) {
+      setEditingId(null)
+      return
+    }
+    try {
+      await updateProjectName.mutateAsync({ id: project.id, name })
+    } catch (error) {
+      toast.error((error as Error).message)
+      setName(project.name)
+    } finally {
+      setEditingId(null)
+    }
+  }
 
-  const handleCreate = useMutation({
-    mutationFn: () => createProject({ data: { name } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
-  })
+  const handleKeyDown = (
+    e: React.KeyboardEvent,
+    project: { id: string; name: string },
+  ) => {
+    if (e.key === 'Enter') handleSave(project)
+    else if (e.key === 'Escape') {
+      setName(project!.name)
+      setEditingId(null)
+    }
+  }
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>Projects</SidebarGroupLabel>
       <SidebarMenu>
-        {project.map((p) => (
-          <SidebarMenuItem key={p.id}>
+        {projects.map((project) => (
+          <SidebarMenuItem key={project.id}>
             <SidebarMenuButton asChild>
-              {isEditing ? (
+              {editingId === project.id ? (
                 <Input
-                  disabled={handleRename.isPending}
+                  disabled={updateProjectName.isPending}
                   ref={inputRef}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleRename.mutateAsync(p.id)
-                    if (e.key === 'Escape') setIsEditing(false)
+                    handleKeyDown(e, project)
                   }}
                   onBlur={() => {
-                    handleRename.mutateAsync(p.id)
-                    setIsEditing(false)
+                    handleSave(project)
                   }}
                 />
               ) : (
-                <Link to="/dashboard/$projectId" params={{ projectId: p.id }}>
+                <Link
+                  to="/dashboard/$projectId"
+                  params={{ projectId: project.id }}
+                >
                   <Folder />
-                  <span>{p.name}</span>
+                  <span>{project.name}</span>
                 </Link>
               )}
             </SidebarMenuButton>
@@ -109,12 +131,14 @@ export function NavProjects({ project }: { project: Project[] }) {
                 side={isMobile ? 'bottom' : 'right'}
                 align={isMobile ? 'end' : 'start'}
               >
-                <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                <DropdownMenuItem onClick={() => handleEdit(project)}>
                   <Pencil className="text-muted-foreground" />
                   <span>Rename Project</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => handleDelete.mutate(p.id)}>
+                <DropdownMenuItem
+                  onClick={() => deleteProject.mutate({ id: project.id })}
+                >
                   <Trash2 className="text-muted-foreground" />
                   <span>Delete Project</span>
                 </DropdownMenuItem>
@@ -124,7 +148,7 @@ export function NavProjects({ project }: { project: Project[] }) {
         ))}
 
         <Button
-          onClick={() => handleCreate.mutate()}
+          onClick={() => createProject.mutate()}
           size={'sm'}
           variant={'ghost'}
           className="gap-2 w-full"
