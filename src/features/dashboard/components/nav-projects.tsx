@@ -19,28 +19,26 @@ import {
 import { Link } from '@tanstack/react-router'
 import { useState, useRef, useEffect } from 'react'
 import { Input } from '#/components/ui/input'
-import { Button } from '#/components/ui/button'
+
 import {
   useCreateProject,
-  useUpdatedProjectName,
-  useDeletedProject,
-  useSuspenseProjects,
+  useUpdateProjectName,
+  useDeleteProject,
 } from '../hooks/use-projects'
 import { toast } from 'sonner'
 import { useParams } from '@tanstack/react-router'
-import { cn } from '#/lib/utils'
+import type { Project } from '#/generated/prisma/client'
 
-export function NavProjects() {
+export function NavProjects({ projects }: { projects: Project[] }) {
   const { isMobile } = useSidebar()
   const [name, setName] = useState<string>('')
   const [editingId, setEditingId] = useState<string | null>(null)
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const { data: projects } = useSuspenseProjects()
   const createProject = useCreateProject()
-  const updateProjectName = useUpdatedProjectName()
-  const deleteProject = useDeletedProject()
+  const updateProjectName = useUpdateProjectName()
+  const deleteProject = useDeleteProject()
 
   const { projectId } = useParams({ strict: false })
   const router = useRouter()
@@ -60,31 +58,28 @@ export function NavProjects() {
     }
   }, [editingId])
 
-  const handleEdit = (project: { id: string; name: string }) => {
-    setName(project.name)
-    setEditingId(project.id)
+  const handleEdit = () => {
+    setName(project!.name)
+    setEditingId(project!.id)
   }
 
-  const handleSave = async (project: { id: string; name: string }) => {
-    if (name === project.name) {
+  const handleSave = async () => {
+    if (name === project!.name) {
       setEditingId(null)
       return
     }
     try {
-      await updateProjectName.mutateAsync({ id: project.id, name })
+      await updateProjectName.mutateAsync({ id: project!.id, name })
     } catch (error) {
       toast.error((error as Error).message)
-      setName(project.name)
+      setName(project!.name)
     } finally {
       setEditingId(null)
     }
   }
 
-  const handleKeyDown = (
-    e: React.KeyboardEvent,
-    project: { id: string; name: string },
-  ) => {
-    if (e.key === 'Enter') handleSave(project)
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') handleSave()
     else if (e.key === 'Escape') {
       setName(project!.name)
       setEditingId(null)
@@ -110,11 +105,9 @@ export function NavProjects() {
                   ref={inputRef}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  onKeyDown={(e) => {
-                    handleKeyDown(e, project)
-                  }}
+                  onKeyDown={handleKeyDown}
                   onBlur={() => {
-                    handleSave(project)
+                    handleSave()
                   }}
                 />
               ) : (
@@ -122,10 +115,6 @@ export function NavProjects() {
                   preload={'intent'}
                   to="/dashboard/$projectId"
                   params={{ projectId: project.id }}
-                  activeOptions={{ exact: true }}
-                  activeProps={{
-                    className: '',
-                  }}
                 >
                   <Folder />
                   <span>{project.name}</span>
@@ -144,7 +133,7 @@ export function NavProjects() {
                 side={isMobile ? 'bottom' : 'right'}
                 align={isMobile ? 'end' : 'start'}
               >
-                <DropdownMenuItem onClick={() => handleEdit(project)}>
+                <DropdownMenuItem onClick={() => handleEdit()}>
                   <Pencil className="text-muted-foreground" />
                   <span>Rename Project</span>
                 </DropdownMenuItem>

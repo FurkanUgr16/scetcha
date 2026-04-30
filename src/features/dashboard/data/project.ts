@@ -12,7 +12,7 @@ export const getProject = createServerFn({ method: 'GET' })
         userId: context.user.id,
       },
       orderBy: {
-        createdAt: 'desc',
+        createdAt: 'asc',
       },
     })
     return projects
@@ -36,13 +36,13 @@ export const getProjectById = createServerFn({ method: 'GET' })
 export const createProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
   .handler(async ({ context }) => {
-    const createProject = await prisma.project.create({
+    const project = await prisma.project.create({
       data: {
         name: 'New Project',
         userId: context.user.id,
       },
     })
-    return createProject
+    return { id: project.id }
   })
 
 // update project name
@@ -57,7 +57,7 @@ export const updateProjectName = createServerFn({
     }),
   )
   .handler(async ({ context, data }) => {
-    const updateProjectName = await prisma.project.update({
+    await prisma.project.update({
       where: {
         userId: context.user.id,
         id: data.id,
@@ -66,7 +66,6 @@ export const updateProjectName = createServerFn({
         name: data.name,
       },
     })
-    return updateProjectName
   })
 
 // delete project
@@ -78,11 +77,10 @@ export const deleteProject = createServerFn({ method: 'POST' })
     }),
   )
   .handler(async ({ context, data }) => {
-    const deleteProject = await prisma.project.delete({
+    await prisma.project.delete({
       where: {
         userId: context.user.id,
         id: data.id,
       },
     })
-    return deleteProject
   })
