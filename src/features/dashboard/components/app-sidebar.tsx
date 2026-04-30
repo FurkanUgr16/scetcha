@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Frame, LifeBuoy, Map, PieChart, Send } from 'lucide-react'
+import { LifeBuoy, Send } from 'lucide-react'
 import { NavProjects } from './nav-projects'
 import { NavUser } from './nav-user'
 import { NavSecondary } from './nav-secondary'
@@ -15,26 +15,10 @@ import {
 } from '@/components/ui/sidebar'
 import { Link } from '@tanstack/react-router'
 import { type UserProps } from '#/lib/types/types'
+import type { Project } from '#/generated/prisma/client'
 
 // This is sample data.
 const data = {
-  projects: [
-    {
-      name: 'Design Engineering',
-      url: '#',
-      icon: Frame,
-    },
-    {
-      name: 'Sales & Marketing',
-      url: '#',
-      icon: PieChart,
-    },
-    {
-      name: 'Travel',
-      url: '#',
-      icon: Map,
-    },
-  ],
   navSecondary: [
     {
       title: 'Support',
@@ -49,9 +33,11 @@ const data = {
   ],
 }
 
-type AppSidebarProps = UserProps & React.ComponentProps<typeof Sidebar>
+type AppSidebarProps = UserProps & {
+  project: Project[]
+} & React.ComponentProps<typeof Sidebar>
 
-export function AppSidebar({ user, ...props }: AppSidebarProps) {
+export function AppSidebar({ user, project, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -68,7 +54,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavProjects projects={data.projects} />
+        <NavProjects project={project} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

@@ -11,6 +11,6 @@ export const projectFnMiddeware = createMiddleware({ type: 'function' }).server(
       throw new Error('UNAUTHORIZED')
     }
 
-    return next({ context: session })
+    return next({ context: { user: session.user } })
   },
 )

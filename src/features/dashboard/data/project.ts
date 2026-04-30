@@ -37,19 +37,20 @@ export const createProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
   .inputValidator(
     z.object({
-      name: z.string(),
+      name: z.string().default('New Project'),
     }),
   )
   .handler(async ({ context, data }) => {
     const createProject = await prisma.project.create({
       data: {
-        name: data.name || 'New Project',
+        name: data.name,
         userId: context.user.id,
       },
     })
     return createProject
   })
 
+// update project name
 export const updateProjectName = createServerFn({
   method: 'POST',
 })
@@ -71,4 +72,22 @@ export const updateProjectName = createServerFn({
       },
     })
     return updateProjectName
+  })
+
+// delete project
+export const deleteProject = createServerFn({ method: 'POST' })
+  .middleware([projectFnMiddeware])
+  .inputValidator(
+    z.object({
+      id: z.string(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const deleteProject = await prisma.project.delete({
+      where: {
+        userId: context.user.id,
+        id: data.id,
+      },
+    })
+    return deleteProject
   })
