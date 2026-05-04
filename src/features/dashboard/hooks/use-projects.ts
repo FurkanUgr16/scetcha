@@ -14,7 +14,7 @@ import {
 import { toast } from 'sonner'
 import { useRouter } from '@tanstack/react-router'
 
-const projectsQueryOptions = queryOptions({
+export const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],
   queryFn: getProject,
 })
@@ -23,6 +23,7 @@ export const projectQueryOptionsById = (id: string) =>
   queryOptions({
     queryKey: ['projects', id],
     queryFn: () => getProjectById({ data: { id } }),
+    enabled: !!id,
   })
 
 export const useSuspenseProjects = () => {

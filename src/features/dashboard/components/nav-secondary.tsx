@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { type LucideIcon } from 'lucide-react'
-
+import { useLocation } from '@tanstack/react-router'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,6 +8,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+import { Link } from '@tanstack/react-router'
 
 export function NavSecondary({
   items,
@@ -19,17 +20,22 @@ export function NavSecondary({
     icon: LucideIcon
   }[]
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+  const location = useLocation()
   return (
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild size="sm">
-                <a href={item.url}>
+              <SidebarMenuButton
+                isActive={location.pathname === item.url}
+                asChild
+                size="sm"
+              >
+                <Link to={item.url}>
                   <item.icon />
                   <span>{item.title}</span>
-                </a>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

@@ -29,124 +29,129 @@ import { toast } from 'sonner'
 import { useParams } from '@tanstack/react-router'
 import type { Project } from '#/generated/prisma/client'
 
-export function NavProjects({ projects }: { projects: Project[] }) {
+const NavProjectItem = ({
+  project,
+  isActive,
+}: {
+  project: Project
+  isActive: boolean
+}) => {
   const { isMobile } = useSidebar()
   const [name, setName] = useState<string>('')
-  const [editingId, setEditingId] = useState<string | null>(null)
+  const [isEditing, setEditing] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const createProject = useCreateProject()
   const updateProjectName = useUpdateProjectName()
   const deleteProject = useDeleteProject()
 
-  const { projectId } = useParams({ strict: false })
-  const router = useRouter()
-
-  const project = projects.find((project) => project.id === projectId)
-
   useEffect(() => {
-    if (project?.name) {
-      setName(project.name)
-    }
-  }, [project?.name])
-
-  useEffect(() => {
-    if (editingId && inputRef.current) {
+    if (isEditing && inputRef.current) {
       inputRef.current.focus()
       inputRef.current.select()
     }
-  }, [editingId])
+  }, [isEditing])
 
-  const handleEdit = () => {
-    setName(project!.name)
-    setEditingId(project!.id)
-  }
+  useEffect(() => {
+    if (!isEditing) setName(project.name)
+  }, [project.name, isEditing])
 
   const handleSave = async () => {
-    if (name === project!.name) {
-      setEditingId(null)
+    if (name === project.name) {
+      setEditing(false)
       return
     }
     try {
-      await updateProjectName.mutateAsync({ id: project!.id, name })
+      await updateProjectName.mutateAsync({ id: project.id, name })
     } catch (error) {
       toast.error((error as Error).message)
       setName(project!.name)
     } finally {
-      setEditingId(null)
+      setEditing(false)
     }
+  }
+
+  const handleEdit = () => {
+    setName(project.name)
+    setEditing(true)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSave()
     else if (e.key === 'Escape') {
-      setName(project!.name)
-      setEditingId(null)
+      setName(project.name)
+      setEditing(false)
     }
   }
 
   return (
-    <SidebarGroup className="group-data-[collapsible=icon]">
-      <SidebarGroupLabel asChild>
-        <SidebarMenuButton
-          onClick={() => router.navigate({ to: '/dashboard' })}
+    <SidebarMenuItem>
+      <SidebarMenuButton isActive={isActive} asChild={!isEditing}>
+        {isEditing ? (
+          <Input
+            autoFocus
+            disabled={updateProjectName.isPending}
+            ref={inputRef}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={handleSave}
+          />
+        ) : (
+          <Link
+            preload="intent"
+            to="/dashboard/$projectId"
+            params={{ projectId: project.id }}
+          >
+            <Folder />
+            <span>{project.name}</span>
+          </Link>
+        )}
+      </SidebarMenuButton>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <SidebarMenuAction showOnHover>
+            <MoreHorizontal />
+            <span className="sr-only">More</span>
+          </SidebarMenuAction>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          className="w-48 rounded-lg"
+          side={isMobile ? 'bottom' : 'right'}
+          align={isMobile ? 'end' : 'start'}
         >
-          Projects
-        </SidebarMenuButton>
-      </SidebarGroupLabel>
+          <DropdownMenuItem onClick={handleEdit}>
+            <Pencil className="text-muted-foreground" />
+            <span>Rename Project</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => deleteProject.mutate({ id: project.id })}
+          >
+            <Trash2 className="text-muted-foreground" />
+            <span>Delete Project</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </SidebarMenuItem>
+  )
+}
+
+export function NavProjects({ projects }: { projects: Project[] }) {
+  const createProject = useCreateProject()
+  const { projectId } = useParams({ strict: false })
+
+  return (
+    <SidebarGroup className="group-data-[collapsible=icon]">
+      <SidebarGroupLabel>Projects</SidebarGroupLabel>
       <SidebarMenu>
         {projects.map((project) => (
-          <SidebarMenuItem key={project.id}>
-            <SidebarMenuButton isActive={project.id === projectId} asChild>
-              {editingId === project.id ? (
-                <Input
-                  disabled={updateProjectName.isPending}
-                  ref={inputRef}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  onBlur={() => {
-                    handleSave()
-                  }}
-                />
-              ) : (
-                <Link
-                  preload={'intent'}
-                  to="/dashboard/$projectId"
-                  params={{ projectId: project.id }}
-                >
-                  <Folder />
-                  <span>{project.name}</span>
-                </Link>
-              )}
-            </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuAction showOnHover>
-                  <MoreHorizontal />
-                  <span className="sr-only">More</span>
-                </SidebarMenuAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-48 rounded-lg"
-                side={isMobile ? 'bottom' : 'right'}
-                align={isMobile ? 'end' : 'start'}
-              >
-                <DropdownMenuItem onClick={() => handleEdit()}>
-                  <Pencil className="text-muted-foreground" />
-                  <span>Rename Project</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => deleteProject.mutate({ id: project.id })}
-                >
-                  <Trash2 className="text-muted-foreground" />
-                  <span>Delete Project</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
+          <NavProjectItem
+            key={project.id}
+            project={project}
+            isActive={project.id === projectId}
+          />
         ))}
 
         <SidebarMenuButton
