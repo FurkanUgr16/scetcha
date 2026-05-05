@@ -43,7 +43,7 @@ export const useCreateProject = () => {
       toast.success('Project created successfully')
       await queryClient.invalidateQueries({ queryKey: ['projects'] })
       router.navigate({
-        to: '/dashboard/$projectId',
+        to: '/dashboard/project/$projectId',
         params: { projectId: id },
       })
     },
@@ -79,8 +79,10 @@ export const useDeleteProject = () => {
     mutationFn: ({ id }: { id: string }) => deleteProject({ data: { id } }),
     onSuccess: async () => {
       toast.success('Project deleted successfully')
-      await queryClient.invalidateQueries({ queryKey: ['projects'] })
       router.navigate({ to: '/dashboard' })
+      await queryClient.invalidateQueries({
+        queryKey: ['projects'],
+      })
     },
     onError: (error: Error) => {
       toast.error(`Failed to delete project ${error.message}`)

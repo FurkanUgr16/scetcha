@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { LifeBuoy, Send } from 'lucide-react'
+import { BugOff, type LucideIcon } from 'lucide-react'
 import { NavProjects } from './nav-projects'
 import { NavUser } from './nav-user'
 import { NavSecondary } from './nav-secondary'
@@ -13,25 +13,25 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
-import { Link } from '@tanstack/react-router'
+import { Link, linkOptions } from '@tanstack/react-router'
 import { type UserProps } from '#/lib/types/types'
 import type { Project } from '#/generated/prisma/client'
 
-// This is sample data.
-const data = {
-  navSecondary: [
-    {
-      title: 'Support',
-      url: '#',
-      icon: LifeBuoy,
-    },
-    {
-      title: 'Feedback',
-      url: '#',
-      icon: Send,
-    },
-  ],
+type DataProps = {
+  items: Array<{
+    title: string
+    to: string
+    icon: LucideIcon
+  }>
 }
+// This is sample data.
+const data: DataProps['items'] = linkOptions([
+  {
+    title: 'Report Bug',
+    icon: BugOff,
+    to: '/bugreport',
+  },
+])
 
 type AppSidebarProps = UserProps & {
   projects: Project[]
@@ -42,7 +42,7 @@ export function AppSidebar({ user, projects, ...props }: AppSidebarProps) {
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenuItem>
-          <SidebarMenuButton size={'lg'} asChild>
+          <SidebarMenuButton asChild>
             <Link to="/">
               <div className="  flex aspect-square size-8 items-center justify-center rounded-lg">
                 <img src="/logo.png" alt="logo" width={24} height={24} />
@@ -55,7 +55,7 @@ export function AppSidebar({ user, projects, ...props }: AppSidebarProps) {
 
       <SidebarContent>
         <NavProjects projects={projects} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavSecondary items={data} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

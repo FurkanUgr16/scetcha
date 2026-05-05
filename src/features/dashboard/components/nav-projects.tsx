@@ -84,6 +84,8 @@ const NavProjectItem = ({
     }
   }
 
+  const router = useRouter()
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton isActive={isActive} asChild={!isEditing}>
@@ -100,7 +102,7 @@ const NavProjectItem = ({
         ) : (
           <Link
             preload="intent"
-            to="/dashboard/$projectId"
+            to="/dashboard/project/$projectId"
             params={{ projectId: project.id }}
           >
             <Folder />
@@ -127,7 +129,9 @@ const NavProjectItem = ({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => deleteProject.mutate({ id: project.id })}
+            onClick={() => {
+              deleteProject.mutate({ id: project.id })
+            }}
           >
             <Trash2 className="text-muted-foreground" />
             <span>Delete Project</span>

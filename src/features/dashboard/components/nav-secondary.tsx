@@ -16,7 +16,7 @@ export function NavSecondary({
 }: {
   items: {
     title: string
-    url: string
+    to: string
     icon: LucideIcon
   }[]
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
@@ -28,11 +28,11 @@ export function NavSecondary({
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
-                isActive={location.pathname === item.url}
+                isActive={location.pathname === item.to}
                 asChild
                 size="sm"
               >
-                <Link to={item.url}>
+                <Link to={item.to}>
                   <item.icon />
                   <span>{item.title}</span>
                 </Link>

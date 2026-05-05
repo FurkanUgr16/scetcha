@@ -15,15 +15,15 @@ import { Spinner } from '#/components/ui/spinner'
 
 export const AppHeader = ({ projectId }: { projectId?: string }) => {
   return (
-    <header className="flex justify-between h-14 shrink-0 items-center gap-2 border-b px-4">
+    <header className="flex justify-between h-12 shrink-0 items-center gap-2 border-b px-4">
       <div className="flex items-center justify-between space-x-2">
-        <SidebarTrigger />
+        {!projectId && <SidebarTrigger />}
         <Separator orientation="vertical" />
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/dashboard">Dashboard</Link>
+                <Link to="/dashboard">Projects</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {projectId && (

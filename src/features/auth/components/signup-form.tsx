@@ -153,6 +153,7 @@ export function SignupForm({
                   <Button
                     className="absolute inset-y-0 right-0 flex items-center text-muted-foreground hover:text-foreground transition-colors"
                     onClick={() => setShowPassword((prev) => !prev)}
+                    type="button"
                     size={'icon'}
                     variant={'ghost'}
                     aria-label={
