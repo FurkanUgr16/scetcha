@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BugreportIndexRouteImport } from './routes/bugreport/index'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardDashboardProjectProjectIdRouteRouteImport } from './routes/_dashboard/dashboard/project/$projectId/route'
@@ -48,6 +49,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
+  id: '/api/inngest',
+  path: '/api/inngest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
@@ -73,6 +79,7 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/bugreport/': typeof BugreportIndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/bugreport': typeof BugreportIndexRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/api/inngest': typeof ApiInngestRouteRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/bugreport/': typeof BugreportIndexRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/inngest'
     | '/login'
     | '/signup'
     | '/bugreport/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/inngest'
     | '/login'
     | '/signup'
     | '/bugreport'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/api/inngest'
     | '/_auth/login'
     | '/_auth/signup'
     | '/bugreport/'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  ApiInngestRouteRoute: typeof ApiInngestRouteRoute
   BugreportIndexRoute: typeof BugreportIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
+    }
+    '/api/inngest': {
+      id: '/api/inngest'
+      path: '/api/inngest'
+      fullPath: '/api/inngest'
+      preLoaderRoute: typeof ApiInngestRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -268,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  ApiInngestRouteRoute: ApiInngestRouteRoute,
   BugreportIndexRoute: BugreportIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

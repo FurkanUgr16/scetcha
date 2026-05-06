@@ -1,5 +1,4 @@
 import { Folder, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useRouter } from '@tanstack/react-router'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,14 +83,11 @@ const NavProjectItem = ({
     }
   }
 
-  const router = useRouter()
-
   return (
     <SidebarMenuItem>
       <SidebarMenuButton isActive={isActive} asChild={!isEditing}>
         {isEditing ? (
           <Input
-            autoFocus
             disabled={updateProjectName.isPending}
             ref={inputRef}
             value={name}

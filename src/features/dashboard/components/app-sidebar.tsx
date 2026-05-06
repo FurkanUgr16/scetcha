@@ -42,9 +42,9 @@ export function AppSidebar({ user, projects, ...props }: AppSidebarProps) {
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenuItem>
-          <SidebarMenuButton asChild>
+          <SidebarMenuButton size={'lg'} asChild>
             <Link to="/">
-              <div className="  flex aspect-square size-8 items-center justify-center rounded-lg">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
                 <img src="/logo.png" alt="logo" width={24} height={24} />
               </div>
               <h1 className="font-semibold text-lg text-left">Scetcha</h1>
