@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import * as Sentry from '@sentry/tanstackstart-react'
 
 import type { ReactNode } from 'react'
 import { QueryClient } from '@tanstack/react-query'
@@ -16,8 +17,18 @@ export function getRouter() {
     context,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    defaultPreloadStaleTime: 600_000,
+    defaultPreloadStaleTime: 30_000,
   })
+
+  if (!router.isServer) {
+    Sentry.init({
+      dsn: process.env.VITE_SENTRY_DSN,
+
+      // Adds request headers and IP for users, for more info visit:
+      // https://docs.sentry.io/platforms/javascript/guides/tanstackstart-react/configuration/options/#sendDefaultPii
+      sendDefaultPii: true,
+    })
+  }
 
   setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient })
 

@@ -10,6 +10,7 @@ import {
   useParams,
 } from '@tanstack/react-router'
 import { Suspense } from 'react'
+import { projectsQueryOptions } from '#/features/dashboard/hooks/use-projects'
 
 export const Route = createFileRoute('/_dashboard')({
   beforeLoad: async ({ location }) => {
@@ -23,6 +24,9 @@ export const Route = createFileRoute('/_dashboard')({
       })
     }
     return { user: session.user }
+  },
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(projectsQueryOptions)
   },
   component: RouteComponent,
 })

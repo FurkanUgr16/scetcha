@@ -16,7 +16,7 @@ import { useRouter } from '@tanstack/react-router'
 
 export const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],
-  queryFn: getProject,
+  queryFn: () => getProject(),
 })
 
 export const projectQueryOptionsById = (id: string) =>
