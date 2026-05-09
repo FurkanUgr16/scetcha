@@ -19,8 +19,9 @@ import {
 import { Button } from '#/components/ui/button'
 
 import type { Project } from '#/generated/prisma/client'
-import { FolderX } from 'lucide-react'
+import { SquareArrowOutUpRight, FolderX, Workflow } from 'lucide-react'
 import { useCreateProject } from '../hooks/use-projects'
+import { Link } from '@tanstack/react-router'
 
 export const EmptyProject = () => {
   const createProject = useCreateProject()
@@ -47,16 +48,37 @@ export const ProjectSkeleton = () => {
     <div className="grid grid-cols-4 gap-4 m-4">
       {[1, 2, 3, 4].map((i) => (
         <Card className="pt-0" key={i}>
-          <Skeleton className="aspect-square" />
           <CardHeader>
-            <Skeleton className="h-5 w-full " />
+            <Skeleton className="aspect-square" />
           </CardHeader>
+          <CardContent>
+            <CardTitle>
+              <Skeleton className="h-5 w-full " />
+            </CardTitle>
+          </CardContent>
         </Card>
       ))}
     </div>
   )
 }
 
-export const Dashboard = ({ projects }: { projects: Project[] }) => {
-  return <div>Dashboard</div>
+export const DashboardPage = ({ projects }: { projects: Project[] }) => {
+  return (
+    <div className="grid grid-cols-4 gap-4 m-4">
+      {projects.map((project) => (
+        <Link
+          to={'/dashboard/project/$projectId'}
+          params={{ projectId: project.id }}
+          preload={'render'}
+        >
+          <Card className="aspect-square p-0 hover:bg-accent " key={project.id}>
+            <CardHeader className="flex items-center justify-center h-full">
+              <Workflow size={50} />
+            </CardHeader>
+          </Card>
+          <p className="mt-2 text-lg">{project.name}</p>
+        </Link>
+      ))}
+    </div>
+  )
 }
