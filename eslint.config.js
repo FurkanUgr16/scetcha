@@ -5,6 +5,13 @@ import { tanstackConfig } from '@tanstack/eslint-config'
 export default [
   ...tanstackConfig,
   {
+    languageOptions: {
+      parserOptions: {
+        projects: ['/tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+
     rules: {
       'import/no-cycle': 'off',
       'import/order': 'off',
@@ -12,6 +19,8 @@ export default [
       '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/require-await': 'off',
       'pnpm/json-enforce-catalog': 'off',
+      '@typescript-eslint/no-import-type-side-effects': 'off',
+      'import/consistent-type-specifier-style': 'off',
     },
   },
   {

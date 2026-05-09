@@ -15,9 +15,10 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { Link } from '@tanstack/react-router'
+import { Link, useParams } from '@tanstack/react-router'
 import { useState, useRef, useEffect } from 'react'
 import { Input } from '#/components/ui/input'
+import { Button } from '#/components/ui/button'
 
 import {
   useCreateProject,
@@ -25,7 +26,6 @@ import {
   useDeleteProject,
 } from '../hooks/use-projects'
 import { toast } from 'sonner'
-import { useParams } from '@tanstack/react-router'
 import type { Project } from '#/generated/prisma/client'
 
 const NavProjectItem = ({
@@ -64,7 +64,7 @@ const NavProjectItem = ({
       await updateProjectName.mutateAsync({ id: project.id, name })
     } catch (error) {
       toast.error((error as Error).message)
-      setName(project!.name)
+      setName(project.name)
     } finally {
       setEditing(false)
     }
@@ -154,12 +154,11 @@ export function NavProjects({ projects }: { projects: Project[] }) {
           />
         ))}
 
-        <SidebarMenuButton
-          className="text-center"
-          onClick={() => createProject.mutate()}
-        >
-          <Plus size={4} />
-          <span>Create Project</span>
+        <SidebarMenuButton className="mt-2" asChild>
+          <Button onClick={() => createProject.mutate()}>
+            <Plus size={4} />
+            <span>Create Project</span>
+          </Button>
         </SidebarMenuButton>
       </SidebarMenu>
     </SidebarGroup>

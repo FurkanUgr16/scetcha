@@ -45,7 +45,7 @@ export const Navbar = ({ user }: UserProps) => {
                 aria-label="home"
                 className="flex items-center space-x-2"
               >
-                <img src="/logo.png" alt="logo" className="size-7.5" />
+                <img src="/logo.png" alt="logo" width={30} height={34} />
                 <h1 className="text-2xl font-semibold">Scetcha</h1>
               </Link>
 
@@ -125,7 +125,7 @@ export const Navbar = ({ user }: UserProps) => {
                   <>
                     <Button
                       asChild
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       className={cn(isScrolled && 'lg:hidden')}
                     >

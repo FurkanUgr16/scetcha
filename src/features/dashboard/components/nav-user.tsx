@@ -122,7 +122,11 @@ export function NavUser({ user }: UserProps) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout} disabled={isPending}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={logout}
+              disabled={isPending}
+            >
               <LogOut />
               Log out
             </DropdownMenuItem>
