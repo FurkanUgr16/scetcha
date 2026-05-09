@@ -1,7 +1,10 @@
 import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
 import { AppHeader } from '#/features/dashboard/components/app-header'
 import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
-import { useSuspenseProjects } from '#/features/dashboard/hooks/use-projects'
+import {
+  useSuspenseProjects,
+  projectsQueryOptions,
+} from '#/features/dashboard/hooks/use-projects'
 import { getSession } from '#/lib/auth.functions'
 import {
   createFileRoute,
@@ -10,7 +13,6 @@ import {
   useParams,
 } from '@tanstack/react-router'
 import { Suspense } from 'react'
-import { projectsQueryOptions } from '#/features/dashboard/hooks/use-projects'
 
 export const Route = createFileRoute('/_dashboard')({
   beforeLoad: async ({ location }) => {

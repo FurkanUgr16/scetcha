@@ -1,10 +1,4 @@
 import {
-  queryOptions,
-  useMutation,
-  useSuspenseQuery,
-} from '@tanstack/react-query'
-import { useQueryClient } from '@tanstack/react-query'
-import {
   getProject,
   createProject,
   deleteProject,
@@ -13,6 +7,12 @@ import {
 } from '../data/project'
 import { toast } from 'sonner'
 import { useRouter } from '@tanstack/react-router'
+import {
+  queryOptions,
+  useMutation,
+  useSuspenseQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 export const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],

@@ -1,12 +1,4 @@
-import {
-  Card,
-  CardTitle,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardAction,
-  CardFooter,
-} from '#/components/ui/card'
+import { Card, CardHeader } from '#/components/ui/card'
 import { Skeleton } from '#/components/ui/skeleton'
 import {
   Empty,
@@ -19,25 +11,29 @@ import {
 import { Button } from '#/components/ui/button'
 
 import type { Project } from '#/generated/prisma/client'
-import { SquareArrowOutUpRight, FolderX, Workflow } from 'lucide-react'
+import { Waypoints, FolderX, Plus } from 'lucide-react'
 import { useCreateProject } from '../hooks/use-projects'
 import { Link } from '@tanstack/react-router'
 
 export const EmptyProject = () => {
   const createProject = useCreateProject()
   return (
-    <Empty className="flex items-center justify-center h-full">
+    <Empty className="flex items-center justify-center h-full w-full">
       <EmptyHeader>
         <EmptyMedia variant={'icon'}>
           <FolderX />
         </EmptyMedia>
         <EmptyTitle>No Projects Yet</EmptyTitle>
         <EmptyDescription>
-          You have no projects yet. Create one to get started.
+          You haven&apos;t created any projects yet. Get started by creating
+          your first project.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button onClick={() => createProject.mutate()}>Create Project</Button>
+        <Button onClick={() => createProject.mutate()}>
+          <Plus />
+          Create Project
+        </Button>
       </EmptyContent>
     </Empty>
   )
@@ -45,18 +41,16 @@ export const EmptyProject = () => {
 
 export const ProjectSkeleton = () => {
   return (
-    <div className="grid grid-cols-4 gap-4 m-4">
+    <div className="grid grid-cols-4 p-4">
       {[1, 2, 3, 4].map((i) => (
-        <Card className="pt-0" key={i}>
-          <CardHeader>
-            <Skeleton className="aspect-square" />
-          </CardHeader>
-          <CardContent>
-            <CardTitle>
-              <Skeleton className="h-5 w-full " />
-            </CardTitle>
-          </CardContent>
-        </Card>
+        <div key={i} className="size-[90%]">
+          <Card className="aspect-square hover:bg-accent">
+            <CardHeader className="flex items-center justify-center h-full">
+              <Skeleton className="size-16 rounded-md" />
+            </CardHeader>
+          </Card>
+          <Skeleton className="mt-4 h-6 w-3/4" />
+        </div>
       ))}
     </div>
   )
@@ -64,19 +58,20 @@ export const ProjectSkeleton = () => {
 
 export const DashboardPage = ({ projects }: { projects: Project[] }) => {
   return (
-    <div className="grid grid-cols-4 gap-4 m-4">
+    <div className="grid grid-cols-4 gap-6 m-4">
       {projects.map((project) => (
         <Link
           to={'/dashboard/project/$projectId'}
           params={{ projectId: project.id }}
           preload={'render'}
+          key={project.id}
         >
-          <Card className="aspect-square p-0 hover:bg-accent " key={project.id}>
+          <Card className="aspect-square hover:bg-accent">
             <CardHeader className="flex items-center justify-center h-full">
-              <Workflow size={50} />
+              <Waypoints size={48} />
             </CardHeader>
           </Card>
-          <p className="mt-2 text-lg">{project.name}</p>
+          <p className="mt-4 text-lg">{project.name}</p>
         </Link>
       ))}
     </div>

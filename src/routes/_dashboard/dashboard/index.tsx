@@ -24,8 +24,11 @@ function RouteComponent() {
   if (projects.length === 0) return <EmptyProject />
 
   return (
-    <Suspense fallback={<ProjectSkeleton />}>
-      <DashboardPage projects={projects} />
-    </Suspense>
+    <div>
+      <h1 className="text-2xl font-semibold m-4">Your Projects</h1>
+      <Suspense fallback={<ProjectSkeleton />}>
+        <DashboardPage projects={projects} />
+      </Suspense>
+    </div>
   )
 }

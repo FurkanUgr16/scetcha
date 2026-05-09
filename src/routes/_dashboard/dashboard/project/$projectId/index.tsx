@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { projectQueryOptionsById } from '#/features/dashboard/hooks/use-projects'
-import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
+import {
+  useSuspenseProjectById,
+  projectQueryOptionsById,
+} from '#/features/dashboard/hooks/use-projects'
+
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
 )({
