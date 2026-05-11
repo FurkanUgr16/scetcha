@@ -84,4 +84,56 @@ model Project {
 
   userId String
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  nodes Node[]
+  connections Connection[]
+}
+
+
+enum NodeType {
+  TEXT_INPUT
+  REFERENCE_IMAGES
+  IMAGE_OUTPUT
+  VIDEO_OUTPUT
+}
+
+model Node {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  name String
+  type NodeType
+  position Json
+  
+  data Json @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outputConnection Connection[] @relation("FromNode")
+  inputConnection Connection[] @relation("ToNode")
+
+  @@index([projectId])
+  @@map("node")
+}
+
+
+model Connection {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sourceNodeId  String
+  sourceNode  Node @relation("FromNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+
+  targetNodeId String
+  targetNode  Node @relation("ToNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  
+  sourceHandle String? // ReactFlow handle id
+  targetHandle String?
+
+  @@unique([sourceNodeId, targetNodeId, sourceHandle, targetHandle])
+  @@index([projectId])
+  @@map("edge")
 }

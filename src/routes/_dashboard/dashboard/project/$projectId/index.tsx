@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import {
-  useSuspenseProjectById,
-  projectQueryOptionsById,
-} from '#/features/dashboard/hooks/use-projects'
+import { projectQueryOptionsById } from '#/features/dashboard/hooks/use-projects'
+import { Suspense } from 'react'
+import { Editor } from '#/features/editor/components/editor'
+import { Spinner } from '#/components/ui/spinner'
 
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
@@ -16,9 +16,20 @@ export const Route = createFileRoute(
   },
 })
 
+const LoadingState = () => {
+  return (
+    <div className="flex items-center justify-center h-screen">
+      <Spinner className="animate-spin w-8 h-8" />
+    </div>
+  )
+}
+
 function RouteComponent() {
   const { projectId } = Route.useParams()
-  const { data: projectData } = useSuspenseProjectById(projectId)
 
-  return <div>Hello /dashboard/project/{projectData.id}!</div>
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <Editor projectId={projectId} />
+    </Suspense>
+  )
 }

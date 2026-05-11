@@ -27,11 +27,13 @@ import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { type UserProps } from '#/lib/types/types'
 import { useTransition } from 'react'
+import { useHasActiveSubscription } from '../hooks/use-subscription'
 
 export function NavUser({ user }: UserProps) {
   const { isMobile } = useSidebar()
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const { hasActiveSubscription, isLoading } = useHasActiveSubscription()
 
   const logout = () => {
     startTransition(async () => {
@@ -104,12 +106,14 @@ export function NavUser({ user }: UserProps) {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Sparkles />
-                Upgrade to Pro
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+            {!isLoading && (
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => router.navigate({ to: '/' })}>
+                  <Sparkles />
+                  {hasActiveSubscription ? 'Upgrade Plan' : 'Upgrade Pro'}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>

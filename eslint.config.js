@@ -8,7 +8,7 @@ export default [
     languageOptions: {
       parserOptions: {
         projects: ['/tsconfig.json'],
-        tsconfigRootDir: import.meta.dirname,
+        tsconfigRootDir: __dirname,
       },
     },
 
