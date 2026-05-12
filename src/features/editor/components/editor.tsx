@@ -10,6 +10,7 @@ import {
   type NodeChange,
   type EdgeChange,
   type Connection,
+  MiniMap,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useTheme } from '#/components/theme-provider'
@@ -63,6 +64,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
         colorMode={mounted ? theme : 'light'}
       >
         <Background />
+        <MiniMap />
       </ReactFlow>
     </div>
   )

@@ -3,7 +3,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { prisma } from '#/db'
 import { polarClient } from './polar'
-import { polar, portal, checkout } from '@polar-sh/better-auth'
+import { polar, portal, checkout, webhooks } from '@polar-sh/better-auth'
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -13,6 +13,16 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      afterDelete: async (user, request) => {
+        await polarClient.customers.deleteExternal({
+          externalId: user.id,
+        })
+      },
+    },
   },
   plugins: [
     polar({
@@ -54,6 +64,9 @@ export const auth = betterAuth({
           authenticatedUsersOnly: true,
         }),
         portal(),
+
+        //TODO: webhook configure
+        //
       ],
     }),
     tanstackStartCookies(),

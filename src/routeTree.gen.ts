@@ -9,17 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as SettingsPricingRouteRouteImport } from './routes/settings/pricing/route'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
+import { Route as SettingsUserIndexRouteImport } from './routes/settings/user/index'
+import { Route as SettingsPricingIndexRouteImport } from './routes/settings/pricing/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardDashboardProjectProjectIdRouteRouteImport } from './routes/_dashboard/dashboard/project/$projectId/route'
 import { Route as DashboardDashboardProjectProjectIdIndexRouteImport } from './routes/_dashboard/dashboard/project/$projectId/index'
 
+const SettingsRouteRoute = SettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
@@ -33,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -43,10 +58,25 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const SettingsPricingRouteRoute = SettingsPricingRouteRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
   id: '/api/inngest',
   path: '/api/inngest',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsUserIndexRoute = SettingsUserIndexRouteImport.update({
+  id: '/user/',
+  path: '/user/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsPricingIndexRoute = SettingsPricingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsPricingRouteRoute,
 } as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
@@ -73,11 +103,16 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
+  '/settings/pricing': typeof SettingsPricingRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
+  '/settings/pricing/': typeof SettingsPricingIndexRoute
+  '/settings/user/': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
@@ -86,8 +121,11 @@ export interface FileRoutesByTo {
   '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
+  '/settings/pricing': typeof SettingsPricingIndexRoute
+  '/settings/user': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 export interface FileRoutesById {
@@ -95,11 +133,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
+  '/settings/pricing': typeof SettingsPricingRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
+  '/settings/pricing/': typeof SettingsPricingIndexRoute
+  '/settings/user/': typeof SettingsUserIndexRoute
   '/_dashboard/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/_dashboard/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
@@ -107,11 +150,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/settings'
     | '/api/inngest'
+    | '/settings/pricing'
     | '/login'
     | '/signup'
+    | '/settings/'
     | '/api/auth/$'
     | '/dashboard/'
+    | '/settings/pricing/'
+    | '/settings/user/'
     | '/dashboard/project/$projectId'
     | '/dashboard/project/$projectId/'
   fileRoutesByTo: FileRoutesByTo
@@ -120,19 +168,27 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/login'
     | '/signup'
+    | '/settings'
     | '/api/auth/$'
     | '/dashboard'
+    | '/settings/pricing'
+    | '/settings/user'
     | '/dashboard/project/$projectId'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/settings'
     | '/api/inngest'
+    | '/settings/pricing'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/settings/'
     | '/api/auth/$'
     | '/_dashboard/dashboard/'
+    | '/settings/pricing/'
+    | '/settings/user/'
     | '/_dashboard/dashboard/project/$projectId'
     | '/_dashboard/dashboard/project/$projectId/'
   fileRoutesById: FileRoutesById
@@ -141,12 +197,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   ApiInngestRouteRoute: typeof ApiInngestRouteRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_dashboard': {
       id: '/_dashboard'
       path: ''
@@ -168,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/_auth/signup': {
       id: '/_auth/signup'
       path: '/signup'
@@ -182,12 +253,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/settings/pricing': {
+      id: '/settings/pricing'
+      path: '/pricing'
+      fullPath: '/settings/pricing'
+      preLoaderRoute: typeof SettingsPricingRouteRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/api/inngest': {
       id: '/api/inngest'
       path: '/api/inngest'
       fullPath: '/api/inngest'
       preLoaderRoute: typeof ApiInngestRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/settings/user/': {
+      id: '/settings/user/'
+      path: '/user'
+      fullPath: '/settings/user/'
+      preLoaderRoute: typeof SettingsUserIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/pricing/': {
+      id: '/settings/pricing/'
+      path: '/'
+      fullPath: '/settings/pricing/'
+      preLoaderRoute: typeof SettingsPricingIndexRouteImport
+      parentRoute: typeof SettingsPricingRouteRoute
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -264,10 +356,38 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
+interface SettingsPricingRouteRouteChildren {
+  SettingsPricingIndexRoute: typeof SettingsPricingIndexRoute
+}
+
+const SettingsPricingRouteRouteChildren: SettingsPricingRouteRouteChildren = {
+  SettingsPricingIndexRoute: SettingsPricingIndexRoute,
+}
+
+const SettingsPricingRouteRouteWithChildren =
+  SettingsPricingRouteRoute._addFileChildren(SettingsPricingRouteRouteChildren)
+
+interface SettingsRouteRouteChildren {
+  SettingsPricingRouteRoute: typeof SettingsPricingRouteRouteWithChildren
+  SettingsIndexRoute: typeof SettingsIndexRoute
+  SettingsUserIndexRoute: typeof SettingsUserIndexRoute
+}
+
+const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsPricingRouteRoute: SettingsPricingRouteRouteWithChildren,
+  SettingsIndexRoute: SettingsIndexRoute,
+  SettingsUserIndexRoute: SettingsUserIndexRoute,
+}
+
+const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
+  SettingsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  SettingsRouteRoute: SettingsRouteRouteWithChildren,
   ApiInngestRouteRoute: ApiInngestRouteRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

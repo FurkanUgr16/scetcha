@@ -108,7 +108,9 @@ export function NavUser({ user }: UserProps) {
             <DropdownMenuSeparator />
             {!isLoading && (
               <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => router.navigate({ to: '/' })}>
+                <DropdownMenuItem
+                  onClick={() => router.navigate({ to: '/settings/pricing' })}
+                >
                   <Sparkles />
                   {hasActiveSubscription ? 'Upgrade Plan' : 'Upgrade Pro'}
                 </DropdownMenuItem>
@@ -116,7 +118,9 @@ export function NavUser({ user }: UserProps) {
             )}
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => router.navigate({ to: '/settings/user' })}
+              >
                 <BadgeCheck />
                 Account
               </DropdownMenuItem>

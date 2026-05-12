@@ -20,7 +20,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  project Project[]
+  projects Project[]
+  creditUsages CreditUsage[]
 
   @@unique([email])
   @@map("user")
@@ -87,6 +88,7 @@ model Project {
 
   nodes Node[]
   connections Connection[]
+  jobs Job[]
 }
 
 
@@ -105,7 +107,6 @@ model Node {
   name String
   type NodeType
   position Json
-  
   data Json @default("{}")
 
   createdAt DateTime @default(now())
@@ -113,6 +114,8 @@ model Node {
 
   outputConnection Connection[] @relation("FromNode")
   inputConnection Connection[] @relation("ToNode")
+  referenceImages ReferenceImage[]
+  jobOutputs JobOutput[]
 
   @@index([projectId])
   @@map("node")
@@ -136,4 +139,89 @@ model Connection {
   @@unique([sourceNodeId, targetNodeId, sourceHandle, targetHandle])
   @@index([projectId])
   @@map("edge")
+}
+
+model ReferenceImage {
+  id String @id @default(cuid())
+  nodeId String
+  node Node @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  url String
+  path String
+  name String
+  size Int
+  mimeType String
+  order Int @default(0)
+  
+  createdAt DateTime @default(now())
+
+  @@index([nodeId])
+  @@map("reference_image")
+}
+
+enum JobType {
+  IMAGE
+  VIDEO
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Job {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId String
+
+  type JobType
+  status JobStatus @default(PENDING)
+  input Json
+  error String? @db.Text
+
+  outputs JobOutput[]
+  creditUsage CreditUsage?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@map("job")
+}
+
+model JobOutput {
+  id String @id @default(cuid())
+  jobId String
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  nodeId String
+  node Node @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  url String
+  path String
+  type JobType
+  mimeType String
+
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@index([nodeId])
+  @@map("job_output")
+}
+
+model CreditUsage {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId String @unique
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  amount Int
+  breakdown Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@map("credit_usage")
 }
