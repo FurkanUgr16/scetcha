@@ -1,25 +1,36 @@
 import { createServerFn } from '@tanstack/react-start'
 import { userMiddlewareFn } from '../middleware/user'
-import { auth } from '#/lib/auth'
-import { redirect } from '@tanstack/react-router'
 import { userSchema } from '../components/user-settings'
-import { getRequestHeaders } from '@tanstack/react-start/server'
+import { userEmailSchema } from '../components/user-delete'
+import { auth } from '#/lib/auth'
 
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([userMiddlewareFn])
-  .handler(async () => {
-    await auth.api.deleteUser()
-    throw redirect({ to: '/signup' })
+  .inputValidator(userEmailSchema)
+  .handler(async ({ context, data }) => {
+    const { headers, session } = context
+
+    if (data.email !== session.user.email) {
+      throw new Error('Email does not match')
+    }
+
+    const { success } = await auth.api.deleteUser({
+      headers,
+      body: {},
+    })
+    return success
   })
 
 export const updateUser = createServerFn({ method: 'POST' })
   .middleware([userMiddlewareFn])
   .inputValidator(userSchema)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { headers } = context
     await auth.api.updateUser({
+      headers: headers,
       body: {
-        name: data.fullName,
-        image: data.image,
+        ...(data.fullName && { name: data.fullName }),
+        ...(data.image && { image: data.image }),
       },
     })
   })

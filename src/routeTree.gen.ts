@@ -10,16 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as PricingRouteRouteImport } from './routes/pricing/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as PricingIndexRouteImport } from './routes/pricing/index'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-import { Route as SettingsPricingRouteRouteImport } from './routes/settings/pricing/route'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
 import { Route as SettingsUserIndexRouteImport } from './routes/settings/user/index'
-import { Route as SettingsPricingIndexRouteImport } from './routes/settings/pricing/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardDashboardProjectProjectIdRouteRouteImport } from './routes/_dashboard/dashboard/project/$projectId/route'
@@ -28,6 +28,11 @@ import { Route as DashboardDashboardProjectProjectIdIndexRouteImport } from './r
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRouteRoute = PricingRouteRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
@@ -48,6 +53,11 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const PricingIndexRoute = PricingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PricingRouteRoute,
+} as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -58,11 +68,6 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const SettingsPricingRouteRoute = SettingsPricingRouteRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
 const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
   id: '/api/inngest',
   path: '/api/inngest',
@@ -72,11 +77,6 @@ const SettingsUserIndexRoute = SettingsUserIndexRouteImport.update({
   id: '/user/',
   path: '/user/',
   getParentRoute: () => SettingsRouteRoute,
-} as any)
-const SettingsPricingIndexRoute = SettingsPricingIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => SettingsPricingRouteRoute,
 } as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
@@ -103,15 +103,15 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/pricing': typeof PricingRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
-  '/settings/pricing': typeof SettingsPricingRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
-  '/settings/pricing/': typeof SettingsPricingIndexRoute
   '/settings/user/': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -121,10 +121,10 @@ export interface FileRoutesByTo {
   '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/pricing': typeof PricingIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
-  '/settings/pricing': typeof SettingsPricingIndexRoute
   '/settings/user': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
@@ -133,15 +133,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/pricing': typeof PricingRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
-  '/settings/pricing': typeof SettingsPricingRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
-  '/settings/pricing/': typeof SettingsPricingIndexRoute
   '/settings/user/': typeof SettingsUserIndexRoute
   '/_dashboard/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/_dashboard/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -150,15 +150,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/pricing'
     | '/settings'
     | '/api/inngest'
-    | '/settings/pricing'
     | '/login'
     | '/signup'
+    | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
     | '/dashboard/'
-    | '/settings/pricing/'
     | '/settings/user/'
     | '/dashboard/project/$projectId'
     | '/dashboard/project/$projectId/'
@@ -168,10 +168,10 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/login'
     | '/signup'
+    | '/pricing'
     | '/settings'
     | '/api/auth/$'
     | '/dashboard'
-    | '/settings/pricing'
     | '/settings/user'
     | '/dashboard/project/$projectId'
   id:
@@ -179,15 +179,15 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/pricing'
     | '/settings'
     | '/api/inngest'
-    | '/settings/pricing'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
     | '/_dashboard/dashboard/'
-    | '/settings/pricing/'
     | '/settings/user/'
     | '/_dashboard/dashboard/project/$projectId'
     | '/_dashboard/dashboard/project/$projectId/'
@@ -197,6 +197,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  PricingRouteRoute: typeof PricingRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   ApiInngestRouteRoute: typeof ApiInngestRouteRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -209,6 +210,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_dashboard': {
@@ -239,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/pricing/': {
+      id: '/pricing/'
+      path: '/'
+      fullPath: '/pricing/'
+      preLoaderRoute: typeof PricingIndexRouteImport
+      parentRoute: typeof PricingRouteRoute
+    }
     '/_auth/signup': {
       id: '/_auth/signup'
       path: '/signup'
@@ -253,13 +268,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/settings/pricing': {
-      id: '/settings/pricing'
-      path: '/pricing'
-      fullPath: '/settings/pricing'
-      preLoaderRoute: typeof SettingsPricingRouteRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
     '/api/inngest': {
       id: '/api/inngest'
       path: '/api/inngest'
@@ -273,13 +281,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/user/'
       preLoaderRoute: typeof SettingsUserIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
-    }
-    '/settings/pricing/': {
-      id: '/settings/pricing/'
-      path: '/'
-      fullPath: '/settings/pricing/'
-      preLoaderRoute: typeof SettingsPricingIndexRouteImport
-      parentRoute: typeof SettingsPricingRouteRoute
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -356,25 +357,24 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
-interface SettingsPricingRouteRouteChildren {
-  SettingsPricingIndexRoute: typeof SettingsPricingIndexRoute
+interface PricingRouteRouteChildren {
+  PricingIndexRoute: typeof PricingIndexRoute
 }
 
-const SettingsPricingRouteRouteChildren: SettingsPricingRouteRouteChildren = {
-  SettingsPricingIndexRoute: SettingsPricingIndexRoute,
+const PricingRouteRouteChildren: PricingRouteRouteChildren = {
+  PricingIndexRoute: PricingIndexRoute,
 }
 
-const SettingsPricingRouteRouteWithChildren =
-  SettingsPricingRouteRoute._addFileChildren(SettingsPricingRouteRouteChildren)
+const PricingRouteRouteWithChildren = PricingRouteRoute._addFileChildren(
+  PricingRouteRouteChildren,
+)
 
 interface SettingsRouteRouteChildren {
-  SettingsPricingRouteRoute: typeof SettingsPricingRouteRouteWithChildren
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsUserIndexRoute: typeof SettingsUserIndexRoute
 }
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
-  SettingsPricingRouteRoute: SettingsPricingRouteRouteWithChildren,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsUserIndexRoute: SettingsUserIndexRoute,
 }
@@ -387,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  PricingRouteRoute: PricingRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   ApiInngestRouteRoute: ApiInngestRouteRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

@@ -1,7 +1,7 @@
 import Pricing from '#/components/pricing'
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/settings/pricing/')({
+export const Route = createFileRoute('/pricing/')({
   component: RouteComponent,
 })
 

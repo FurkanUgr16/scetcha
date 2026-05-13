@@ -3,7 +3,7 @@ import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 
-export const Route = createFileRoute('/settings/pricing')({
+export const Route = createFileRoute('/pricing')({
   component: RouteComponent,
 })
 

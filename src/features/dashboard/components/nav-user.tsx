@@ -109,7 +109,7 @@ export function NavUser({ user }: UserProps) {
             {!isLoading && (
               <DropdownMenuGroup>
                 <DropdownMenuItem
-                  onClick={() => router.navigate({ to: '/settings/pricing' })}
+                  onClick={() => router.navigate({ to: '/pricing' })}
                 >
                   <Sparkles />
                   {hasActiveSubscription ? 'Upgrade Plan' : 'Upgrade Pro'}

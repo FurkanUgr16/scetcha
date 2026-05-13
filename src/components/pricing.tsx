@@ -11,6 +11,9 @@ import {
 import { Check } from 'lucide-react'
 
 export default function Pricing() {
+  {
+    /* TODO: add pricing links */
+  }
   return (
     <section className="py-16 md:py-32">
       <div className="mx-auto max-w-6xl px-6">

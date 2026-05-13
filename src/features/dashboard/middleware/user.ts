@@ -10,6 +10,6 @@ export const userMiddlewareFn = createMiddleware({ type: 'function' }).server(
     if (!session) {
       throw new Error('UNAUTHORIZED')
     }
-    return next({ context: { session } })
+    return next({ context: { session, headers } })
   },
 )
