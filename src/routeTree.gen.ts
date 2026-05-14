@@ -20,6 +20,7 @@ import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
 import { Route as SettingsUserIndexRouteImport } from './routes/settings/user/index'
+import { Route as SettingsBillingIndexRouteImport } from './routes/settings/billing/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardDashboardProjectProjectIdRouteRouteImport } from './routes/_dashboard/dashboard/project/$projectId/route'
@@ -78,6 +79,11 @@ const SettingsUserIndexRoute = SettingsUserIndexRouteImport.update({
   path: '/user/',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsBillingIndexRoute = SettingsBillingIndexRouteImport.update({
+  id: '/billing/',
+  path: '/billing/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
+  '/settings/billing/': typeof SettingsBillingIndexRoute
   '/settings/user/': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
+  '/settings/billing': typeof SettingsBillingIndexRoute
   '/settings/user': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
+  '/settings/billing/': typeof SettingsBillingIndexRoute
   '/settings/user/': typeof SettingsUserIndexRoute
   '/_dashboard/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/_dashboard/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/api/auth/$'
     | '/dashboard/'
+    | '/settings/billing/'
     | '/settings/user/'
     | '/dashboard/project/$projectId'
     | '/dashboard/project/$projectId/'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/auth/$'
     | '/dashboard'
+    | '/settings/billing'
     | '/settings/user'
     | '/dashboard/project/$projectId'
   id:
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/api/auth/$'
     | '/_dashboard/dashboard/'
+    | '/settings/billing/'
     | '/settings/user/'
     | '/_dashboard/dashboard/project/$projectId'
     | '/_dashboard/dashboard/project/$projectId/'
@@ -282,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsUserIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/billing/': {
+      id: '/settings/billing/'
+      path: '/billing'
+      fullPath: '/settings/billing/'
+      preLoaderRoute: typeof SettingsBillingIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
       path: '/dashboard'
@@ -371,11 +390,13 @@ const PricingRouteRouteWithChildren = PricingRouteRoute._addFileChildren(
 
 interface SettingsRouteRouteChildren {
   SettingsIndexRoute: typeof SettingsIndexRoute
+  SettingsBillingIndexRoute: typeof SettingsBillingIndexRoute
   SettingsUserIndexRoute: typeof SettingsUserIndexRoute
 }
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsIndexRoute: SettingsIndexRoute,
+  SettingsBillingIndexRoute: SettingsBillingIndexRoute,
   SettingsUserIndexRoute: SettingsUserIndexRoute,
 }
 

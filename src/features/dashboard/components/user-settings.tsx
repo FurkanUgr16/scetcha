@@ -14,9 +14,29 @@ import UserDelete from './user-delete'
 import { Separator } from '#/components/ui/separator'
 import UserImage from './user-image'
 
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024
+const getBase64Size = (base64String: string) => {
+  const base64Data = base64String.split(',')[1] || base64String
+
+  return (base64Data.length * 3) / 4
+}
+
 export const userSchema = z.object({
   fullName: z.string().min(2, 'Name must be at least 2 characters'),
-  image: z.string().optional(),
+  image: z
+    .string()
+    .optional()
+    .refine(
+      (val) => {
+        if (!val) return true
+
+        const size = getBase64Size(val)
+        return size <= MAX_IMAGE_SIZE
+      },
+      {
+        message: 'Image size should be less than 2MB',
+      },
+    ),
 })
 
 const UserSettings = () => {
@@ -30,6 +50,7 @@ const UserSettings = () => {
     } as z.infer<typeof userSchema>,
     validators: {
       onSubmit: userSchema,
+      onChange: userSchema,
     },
     onSubmit: async ({ value }) => {
       await userUpdate.mutateAsync(value)
@@ -52,16 +73,18 @@ const UserSettings = () => {
         }}
       >
         <FieldGroup>
-          {/* TODO: user image upload */}
-
           <userForm.Field
             name="image"
             children={(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
+
               return (
                 <Field>
-                  <UserImage onChange={field.handleChange} />
+                  <UserImage
+                    key={user?.image}
+                    onChange={(value) => field.handleChange(value)}
+                  />
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )

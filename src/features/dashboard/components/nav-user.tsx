@@ -124,7 +124,9 @@ export function NavUser({ user }: UserProps) {
                 <BadgeCheck />
                 Account
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => router.navigate({ to: '/settings/billing' })}
+              >
                 <CreditCard />
                 Billing
               </DropdownMenuItem>

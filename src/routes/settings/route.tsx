@@ -24,7 +24,7 @@ type sidebarNavItemProps = {
 
 const sidebarNavItems: sidebarNavItemProps['items'] = linkOptions([
   { title: 'Personal Info', icon: User, to: '/settings/user' },
-  { title: 'Subscription & Billing', icon: Wallet, to: '/settings' },
+  { title: 'Subscription & Billing', icon: Wallet, to: '/settings/billing' },
 ])
 
 function RouteComponent() {

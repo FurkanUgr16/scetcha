@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import { ImageIcon, X } from 'lucide-react'
 import { Avatar, AvatarImage } from '#/components/ui/avatar'
 import {
@@ -22,14 +22,6 @@ const UserImage = ({ onChange }: UserImageProps) => {
   const { data: user } = useUser()
   const [previewUrl, setPreivewUrl] = useState<string | null>(null)
   const [file, setFile] = useState<File | null>(null)
-
-  useEffect(() => {
-    setFile(null)
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl)
-      setPreivewUrl(null)
-    }
-  }, [user?.image])
 
   const handleImageUpload = useCallback(
     ([image]: File[]) => {
