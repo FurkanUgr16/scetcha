@@ -26,6 +26,7 @@ export const updateUser = createServerFn({ method: 'POST' })
   .inputValidator(userSchema)
   .handler(async ({ data, context }) => {
     const { headers } = context
+
     await auth.api.updateUser({
       headers: headers,
       body: {
