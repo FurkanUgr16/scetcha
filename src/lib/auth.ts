@@ -3,9 +3,17 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { prisma } from '#/db'
 import { polarClient } from './polar'
-import { polar, portal, checkout, webhooks } from '@polar-sh/better-auth'
+import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
 
 export const auth = betterAuth({
+  baseURL: {
+    allowedHosts: ['localhost:3000', process.env.BETTER_AUTH_URL as string],
+  },
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+    },
+  },
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
@@ -32,6 +40,10 @@ export const auth = betterAuth({
         checkout({
           products: [
             {
+              productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
+              slug: 'Free',
+            },
+            {
               productId: '3bb5445d-5355-42e5-a201-6e056f2a40f4',
               slug: 'Starter',
             },
@@ -41,32 +53,40 @@ export const auth = betterAuth({
             },
             {
               productId: '99386abb-82a2-42b3-b062-40f4b6362803',
-              slug: '500-credits',
+              slug: '400-credits',
             },
             {
               productId: '1101ccda-7bed-4156-81a4-ecdd25f24eb2',
-              slug: '1000-credits',
+              slug: '800-credits',
             },
             {
               productId: '3df69f35-8891-4399-875d-683aa82e7534',
-              slug: '1500-credits',
+              slug: '1200-credits',
             },
             {
               productId: '813fa479-0870-4353-8746-0bd3600b672e',
-              slug: '2000-credits',
+              slug: '1600-credits',
             },
             {
               productId: 'd31cbd8d-ef59-42db-9627-8576c23abe86',
               slug: 'custom-credits',
             },
           ],
-          successUrl: process.env.POLAR_SUCCESS_URL,
+          successUrl:
+            process.env.POLAR_SUCCESS_URL || 'http://localhost:3000/dashboard',
           authenticatedUsersOnly: true,
         }),
         portal(),
-
-        //TODO: webhook configure
-        //
+        usage(),
+        webhooks({
+          secret: process.env.POLAR_WEBHOOK_SECRET as string,
+          onCustomerCreated: async (payload) => {
+            await polarClient.subscriptions.create({
+              customerId: payload.data.id,
+              productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
+            })
+          },
+        }),
       ],
     }),
     tanstackStartCookies(),

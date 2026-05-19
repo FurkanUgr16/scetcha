@@ -1,19 +1,87 @@
-import { Link } from '@tanstack/react-router'
 import { Button } from './ui/button'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from './ui/card'
 import { Check } from 'lucide-react'
+import { Badge } from './ui/badge'
+import { Separator } from './ui/separator'
+import { useHasActiveSubscription } from '#/features/dashboard/hooks/use-subscription'
+import { authClient } from '#/lib/auth-client'
+
+type PlansType = {
+  name: string
+  slug: string
+  productId: string
+  price: string
+  description: string
+  credits: string
+  variant:
+    | 'link'
+    | 'outline'
+    | 'default'
+    | 'secondary'
+    | 'ghost'
+    | 'destructive'
+  recomended?: boolean
+  isFreeTrialEnabled?: boolean
+}
+
+const PLANS: PlansType[] = [
+  {
+    name: 'Free',
+    slug: 'Free',
+    productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
+    price: '$0 / mo',
+    description: 'Explore Scetcha',
+    credits: '200 Montly Credits',
+    variant: 'outline' as const,
+    isFreeTrialEnabled: false,
+  },
+  {
+    name: 'Starter',
+    slug: 'Starter',
+    productId: '3bb5445d-5355-42e5-a201-6e056f2a40f4',
+    price: '$24 / mo',
+    description: 'For creators who create content occasionally',
+    credits: '2000 Montly Credits',
+    variant: 'default' as const,
+    recomended: true,
+    isFreeTrialEnabled: true,
+  },
+  {
+    name: 'Pro',
+    slug: 'Pro',
+    productId: '3d6506e2-0102-45af-89c3-3ca0120188f8',
+    price: '$48 / mo',
+    description: 'For creators who create content daily',
+    credits: '4000 Montly Credits',
+    variant: 'outline' as const,
+    isFreeTrialEnabled: true,
+  },
+]
 
 export default function Pricing() {
-  {
-    /* TODO: add pricing links */
+  const { subscription, hasActiveSubscription } = useHasActiveSubscription()
+
+  const activeSlug = subscription
+    ? PLANS.find((plan) => subscription.productId === plan.productId)?.slug
+    : null
+
+  const handleCheckout = async (slug: string) => {
+    await authClient.checkout({ slug })
   }
+
+  const getButtonLabel = (slug: string) => {
+    if (activeSlug === slug) return 'Current Plan'
+    if (hasActiveSubscription) return 'Upgrade Plan'
+
+    return 'Get Started'
+  }
+
   return (
     <section className="py-16 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
@@ -21,125 +89,67 @@ export default function Pricing() {
           <h1 className="text-center text-4xl font-semibold lg:text-5xl">
             Pricing that Scales with You
           </h1>
-          <p>
-            Gemini is evolving to be more than just the models. It supports an
-            entire to the APIs and platforms helping developers and businesses
-            innovate.
-          </p>
         </div>
 
-        {/* Kartların eşit boyda uzaması için grid items-stretch varsayılan gelir, h-full kartlara verilir */}
         <div className="mt-8 grid gap-6 md:mt-20 md:grid-cols-3">
-          {/* FREE CARD */}
-          <Card className="flex h-full flex-col">
-            <CardHeader>
-              <CardTitle className="font-medium">Free</CardTitle>
-              <span className="my-3 block text-2xl font-semibold">$0 / mo</span>
-              <CardDescription className="text-sm">Per editor</CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              <hr className="border-dashed" />
-              <ul className="list-outside space-y-3 text-sm">
-                {[
-                  'Basic Analytics Dashboard',
-                  '5GB Cloud Storage',
-                  'Email and Chat Support',
-                ].map((item, index) => (
-                  <li key={index} className="flex items-center gap-2">
-                    <Check className="size-3" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-
-            <CardFooter className="mt-auto">
-              <Button asChild variant="outline" className="w-full">
-                <Link to={'/'}>Get Started</Link>
-              </Button>
-            </CardFooter>
-          </Card>
-
-          {/* PRO CARD */}
-          {/* overflow-visible eklendi (badge kesilmesin diye) ve h-full verildi */}
-          <Card className="relative flex h-full flex-col overflow-visible border-primary shadow-lg">
-            {/* Ortalamak için left-1/2 -translate-x-1/2 kullanıldı ve background düzeltildi */}
-            <span className="absolute -top-3 left-1/2 flex h-6 w-fit -translate-x-1/2 items-center rounded-full bg-gradient-to-br from-purple-400 to-amber-300 px-3 py-1 text-xs font-medium text-amber-950 ring-1 ring-inset ring-white/20 ring-offset-1 ring-offset-gray-950/5">
-              Popular
-            </span>
-
-            <CardHeader>
-              <CardTitle className="font-medium">Pro</CardTitle>
-              <span className="my-3 block text-2xl font-semibold">
-                $19 / mo
-              </span>
-              <CardDescription className="text-sm">Per editor</CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              <hr className="border-dashed" />
-              <ul className="list-outside space-y-3 text-sm">
-                {[
-                  'Everything in Free Plan',
-                  '5GB Cloud Storage',
-                  'Email and Chat Support',
-                  'Access to Community Forum',
-                  'Single User Access',
-                  'Access to Basic Templates',
-                  'Mobile App Access',
-                  '1 Custom Report Per Month',
-                  'Monthly Product Updates',
-                  'Standard Security Features',
-                ].map((item, index) => (
-                  <li key={index} className="flex items-center gap-2">
-                    <Check className="size-3" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-
-            {/* mt-auto eklendi, buton hep en altta kalacak */}
-            <CardFooter className="mt-auto">
-              <Button asChild className="w-full">
-                <Link to="/">Get Started</Link>
-              </Button>
-            </CardFooter>
-          </Card>
-
-          {/* STARTUP CARD */}
-          <Card className="flex h-full flex-col">
-            <CardHeader>
-              <CardTitle className="font-medium">Startup</CardTitle>
-              <span className="my-3 block text-2xl font-semibold">
-                $29 / mo
-              </span>
-              <CardDescription className="text-sm">Per editor</CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              <hr className="border-dashed" />
-              <ul className="list-outside space-y-3 text-sm">
-                {[
-                  'Everything in Pro Plan',
-                  '5GB Cloud Storage',
-                  'Email and Chat Support',
-                ].map((item, index) => (
-                  <li key={index} className="flex items-center gap-2">
-                    <Check className="size-3" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-
-            <CardFooter className="mt-auto">
-              <Button asChild variant="outline" className="w-full">
-                <Link to="/">Get Started</Link>
-              </Button>
-            </CardFooter>
-          </Card>
+          {PLANS.map((plan) => {
+            const isActive = activeSlug === plan.slug
+            const label = getButtonLabel(plan.slug)
+            return (
+              <Card key={plan.slug} className="flex flex-col">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="font-medium">{plan.name}</CardTitle>
+                    {plan.recomended && (
+                      <Badge className="font-medium">Recomended</Badge>
+                    )}
+                  </div>
+                  <span className="my-3 block text-2xl font-semibold">
+                    {plan.price}
+                  </span>
+                  <CardDescription className="text-sm">
+                    {plan.description}
+                  </CardDescription>
+                  <Button
+                    className="mt-4 w-full"
+                    variant={isActive ? 'outline' : plan.variant}
+                    disabled={isActive}
+                    onClick={() => {
+                      !isActive && handleCheckout(plan.slug)
+                    }}
+                  >
+                    {label}
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Separator />
+                  <ul className="list-outside space-y-3 text-sm">
+                    {[
+                      'Access All AI models',
+                      plan.isFreeTrialEnabled && '14 Days Free Trial',
+                      plan.name !== 'Free' &&
+                        plan.name !== 'Pro' &&
+                        'Everything in Free',
+                      plan.name !== 'Free' &&
+                        plan.name !== 'Starter' &&
+                        'Everything in Starter',
+                      plan.credits,
+                    ]
+                      .filter(Boolean)
+                      .map((item, index) => (
+                        <li
+                          className="flex items-center gap-2"
+                          key={`item-${index}`}
+                        >
+                          <Check className="size-3" />
+                          {item}
+                        </li>
+                      ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
       </div>
     </section>
