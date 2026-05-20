@@ -5,6 +5,8 @@ import { prisma } from '#/db'
 import { polarClient } from './polar'
 import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
 
+const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
+
 export const auth = betterAuth({
   baseURL: {
     allowedHosts: ['localhost:3000', process.env.BETTER_AUTH_URL as string],
@@ -83,7 +85,42 @@ export const auth = betterAuth({
           onCustomerCreated: async (payload) => {
             await polarClient.subscriptions.create({
               customerId: payload.data.id,
-              productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
+              productId: FREE_SUB,
+            })
+          },
+          onSubscriptionUpdated: async (payload) => {
+            const customerId = payload.data.customerId
+            const updatedProductId = payload.data.productId
+
+            if (updatedProductId === FREE_SUB) {
+              const state = await polarClient.customers.getState({
+                id: customerId,
+              })
+              const otherSubs = state.activeSubscriptions.filter(
+                (subs) =>
+                  subs.productId !== updatedProductId &&
+                  subs.productId !== payload.data.productId,
+              )
+
+              for (const sub of otherSubs) {
+                await polarClient.subscriptions.update({
+                  id: sub.id,
+                  subscriptionUpdate: {
+                    cancelAtPeriodEnd: true,
+                  },
+                })
+              }
+            }
+          },
+          onSubscriptionRevoked: async (payload) => {
+            const productId = payload.data.productId
+            const customerId = payload.data.customerId
+
+            if (productId === FREE_SUB) return
+
+            await polarClient.subscriptions.create({
+              productId: FREE_SUB,
+              customerId,
             })
           },
         }),
