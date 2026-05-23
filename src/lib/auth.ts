@@ -6,6 +6,12 @@ import { polarClient } from './polar'
 import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
 
 const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
+// const CREDIT_PACKAGE: Record<string, number> = {
+//   '99386abb-82a2-42b3-b062-40f4b6362803': 400,
+//   '1101ccda-7bed-4156-81a4-ecdd25f24eb2': 800,
+//   '3df69f35-8891-4399-875d-683aa82e7534': 1200,
+//   '813fa479-0870-4353-8746-0bd3600b672e': 1600,
+// }
 
 export const auth = betterAuth({
   baseURL: {
