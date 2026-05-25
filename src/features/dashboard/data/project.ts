@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { projectFnMiddeware } from '../middleware/project'
 import { prisma } from '#/db'
 import * as z from 'zod'
+import { NodeType } from '#/generated/prisma/enums'
 
 // get all project
 export const getProject = createServerFn({ method: 'GET' })
@@ -40,6 +41,14 @@ export const createProject = createServerFn({ method: 'POST' })
       data: {
         name: 'New Project',
         userId: context.user.id,
+        nodes: {
+          create: {
+            name: NodeType.TEXT_INPUT,
+            type: NodeType.TEXT_INPUT,
+            position: { x: 0, y: 0 },
+            data: {}
+          }
+        }
       },
     })
     return { id: project.id }
