@@ -4,6 +4,23 @@ import { prisma } from '#/db'
 import * as z from 'zod'
 import { NodeType } from '#/generated/prisma/enums'
 
+
+type NodeData = {
+  id: string
+  type: NodeType
+  position: { x: number; y: number }
+  data: Record<string, string | number | boolean | null>
+}
+
+type EdgeData = {
+  id: string
+  source: string
+  target: string
+  sourceHandle: string | null
+  targetHandle: string | null
+}
+
+
 // get all project
 export const getProject = createServerFn({ method: 'GET' })
   .middleware([projectFnMiddeware])
@@ -29,8 +46,29 @@ export const getProjectById = createServerFn({ method: 'GET' })
         userId: context.user.id,
         id: data.id,
       },
+      include: { nodes: true, connections: true }
     })
-    return project
+
+    const nodes: NodeData[] = project.nodes.map((node) => ({
+      id: node.id,
+      type: node.type,
+      position: node.position as { x: number, y: number },
+      data: (node.data as Record<string, string | number | boolean | null>) || {}
+    }))
+
+    const edges: EdgeData[] = project.connections.map((connection) => ({
+      id: connection.id,
+      source: connection.sourceNodeId,
+      target: connection.targetNodeId,
+      sourceHandle: connection.sourceHandle,
+      targetHandle: connection.targetHandle
+    }))
+
+    return {
+      project,
+      nodes,
+      edges
+    }
   })
 
 // create project

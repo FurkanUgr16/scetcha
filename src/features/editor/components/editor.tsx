@@ -17,10 +17,10 @@ import '@xyflow/react/dist/style.css'
 import { useTheme } from '#/components/theme-provider'
 import { useCredits } from '#/features/dashboard/hooks/use-credits'
 import { Spinner } from '#/components/ui/spinner'
-import { useSuspenseWorkflow } from '../hooks/use-workflow'
+import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 
 export const Editor = ({ projectId }: { projectId: string }) => {
-  const { data: workflow } = useSuspenseWorkflow(projectId)
+  const { data: workflow } = useSuspenseProjectById(projectId)
   const { theme } = useTheme()
   const [nodes, setNodes] = useState<Node[]>(workflow.nodes)
   const [edges, setEdges] = useState<Edge[]>(workflow.edges)
