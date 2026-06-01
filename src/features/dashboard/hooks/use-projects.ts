@@ -13,6 +13,8 @@ import {
   useSuspenseQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { updateProject } from '../data/project'
+import type { NodeType } from '#/generated/prisma/enums'
 
 export const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],
@@ -68,6 +70,27 @@ export const useUpdateProjectName = () => {
     onError: (error: Error) => {
       toast.error(`Failed to update project name ${error.message}`)
     },
+  })
+}
+
+export const useUpdateProject = () => {
+  return useMutation({
+    mutationFn: async (data: {
+      id: string,
+      nodes: Array<{
+        id: string,
+        type: NodeType,
+        position: { x: number, y: number },
+        data: Record<string, any>
+      }>,
+      edges: Array<{
+        source: string,
+        target: string,
+        sourceHandle: string | null,
+        targetHandle: string | null
+      }>
+
+    }) => updateProject({ data })
   })
 }
 

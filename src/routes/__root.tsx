@@ -15,6 +15,8 @@ import { ThemeProvider } from '#/components/theme-provider'
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { Toaster } from '#/components/ui/sonner'
 
+import { Provider } from "jotai"
+
 interface MyRouterContext {
   queryClient: QueryClient
 }
@@ -52,7 +54,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="antialiased">
         <ThemeProvider>
           <TooltipProvider>
-            {children}
+            <Provider>
+              {children}
+            </Provider>
             <Toaster closeButton expand position="top-center" />
           </TooltipProvider>
         </ThemeProvider>

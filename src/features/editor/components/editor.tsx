@@ -10,7 +10,6 @@ import {
   type NodeChange,
   type EdgeChange,
   type Connection,
-  MiniMap,
   Panel,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
@@ -18,60 +17,130 @@ import { useTheme } from '#/components/theme-provider'
 import { useCredits } from '#/features/dashboard/hooks/use-credits'
 import { Spinner } from '#/components/ui/spinner'
 import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
+import { Card, CardContent } from '#/components/ui/card'
+import { Button } from '#/components/ui/button'
+import { Link } from '@tanstack/react-router'
+import { editorAtom } from '#/features/nodes/store/atom'
+import { useSetAtom } from 'jotai'
+import { nodeTypes } from '#/features/nodes'
+import { Controls } from './controls'
+import { useDebouncedCallback } from 'use-debounce'
+import { useUpdateProject } from '#/features/dashboard/hooks/use-projects'
+import { useAtomValue } from 'jotai'
+import type { NodeType } from '#/generated/prisma/enums'
+import { toast } from 'sonner'
+import { EditorHeader } from './editor-header'
+import EditorUserSettings from './editor-user-settings'
 
 export const Editor = ({ projectId }: { projectId: string }) => {
-  const { data: workflow } = useSuspenseProjectById(projectId)
+  const { data: project } = useSuspenseProjectById(projectId)
   const { theme } = useTheme()
-  const [nodes, setNodes] = useState<Node[]>(workflow.nodes)
-  const [edges, setEdges] = useState<Edge[]>(workflow.edges)
+  const [nodes, setNodes] = useState<Node[]>(project.nodes)
+  const [edges, setEdges] = useState<Edge[]>(project.edges)
   const [mounted, setMounted] = useState(false)
-  const { data: credits, isLoading: creditLoading } = useCredits()
+  const [activeTool, setActiveTool] = useState<'select' | 'pan'>('select')
+  const [isSaved, setIsSaved] = useState(false)
+
+  const updateProject = useUpdateProject()
+  const editor = useAtomValue(editorAtom)
+
+  const debounced = useDebouncedCallback(async () => {
+    if (!editor) {
+      toast.error('Editor instance is not ready yet')
+      return
+    }
+
+    const nodes = editor.getNodes()
+    const edges = editor.getEdges()
+
+    try {
+      await updateProject.mutateAsync({
+        id: projectId,
+        nodes: nodes.map((node) => ({
+          id: node.id,
+          position: node.position,
+          type: node.type as NodeType,
+          data: node.data || {},
+        })),
+        edges: edges.map((edge) => ({
+          source: edge.source,
+          sourceHandle: edge.sourceHandle || 'main',
+          target: edge.target,
+          targetHandle: edge.targetHandle || 'main',
+        })),
+      })
+      setIsSaved(true)
+    } catch (error) {
+      toast.error((error as Error).message)
+      setIsSaved(false)
+    }
+  }, 1000)
+
+  const setEditorInstance = useSetAtom(editorAtom)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) =>
-      setNodes((nodeSnapshot) => applyNodeChanges(changes, nodeSnapshot)),
-    [],
+    (changes: NodeChange[]) => {
+      setNodes((nodeSnapshot) => applyNodeChanges(changes, nodeSnapshot))
+      setIsSaved(false)
+      debounced()
+    },
+    [debounced],
   )
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) =>
-      setEdges((edgeSnapshot) => applyEdgeChanges(changes, edgeSnapshot)),
-    [],
+    (changes: EdgeChange[]) => {
+      setEdges((edgeSnapshot) => applyEdgeChanges(changes, edgeSnapshot))
+      setIsSaved(false)
+      debounced()
+    },
+    [debounced],
   )
 
   const onConnect = useCallback(
-    (changes: Connection) =>
-      setEdges((edgeSnapshot) => addEdge(changes, edgeSnapshot)),
-    [],
+    (changes: Connection) => {
+      setEdges((edgeSnapshot) => addEdge(changes, edgeSnapshot))
+      setIsSaved(false)
+      debounced()
+    },
+    [debounced],
   )
 
   return (
     <div className="size-full">
       <ReactFlow
+        fitView
+        fitViewOptions={{
+          padding: 0.4,
+          maxZoom: 0.8,
+        }}
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        fitView
+        nodeTypes={nodeTypes}
+        onInit={setEditorInstance}
+        panOnDrag={activeTool === 'pan'}
+        snapGrid={[10, 10]}
+        snapToGrid
+        panOnScroll
+        selectionOnDrag={activeTool === 'select'}
         proOptions={{
           hideAttribution: true,
         }}
         colorMode={mounted ? theme : 'light'}
       >
         <Background />
-        <MiniMap />
-        <Panel position="top-right">
-          {creditLoading ? (
-            <Spinner className="animate-spin" />
-          ) : (
-            `Current Credits: ${credits?.result?.items?.[0].balance || 0}`
-          )}
-        </Panel>
+        <EditorUserSettings
+          isSaved={isSaved}
+          isSaving={updateProject.isPending}
+        />
+        <Controls activeTool={activeTool} setActiveTool={setActiveTool} />
+        <EditorHeader projectId={projectId} />
       </ReactFlow>
     </div>
   )

@@ -5,6 +5,7 @@ import * as z from 'zod'
 import { NodeType } from '#/generated/prisma/enums'
 
 
+
 type NodeData = {
   id: string
   type: NodeType
@@ -79,14 +80,6 @@ export const createProject = createServerFn({ method: 'POST' })
       data: {
         name: 'New Project',
         userId: context.user.id,
-        nodes: {
-          create: {
-            name: NodeType.TEXT_INPUT,
-            type: NodeType.TEXT_INPUT,
-            position: { x: 0, y: 0 },
-            data: {}
-          }
-        }
       },
     })
     return { id: project.id }
@@ -114,6 +107,73 @@ export const updateProjectName = createServerFn({
       },
     })
   })
+
+//update node
+export const updateProject = createServerFn({ method: "POST" })
+  .middleware([projectFnMiddeware])
+  .inputValidator(z.object({
+    id: z.string(),
+    nodes: z.array(
+      z.object({
+        id: z.string(),
+        type: z.nativeEnum(NodeType),
+        position: z.object({ x: z.number(), y: z.number() }),
+        data: z.record(z.string(), z.any()).optional(),
+      })
+    ),
+    edges: z.array(
+      z.object({
+        source: z.string(),
+        target: z.string(),
+        sourceHandle: z.string().nullish(),
+        targetHandle: z.string().nullish(),
+
+      })
+    )
+  }))
+  .handler(async ({ context, data }) => {
+    const { id, edges, nodes } = data
+
+    const project = await prisma.project.findUniqueOrThrow({
+      where: { id, userId: context.user.id }
+    })
+    return await prisma.$transaction(async (tx) => {
+      await tx.node.deleteMany({
+        where: { projectId: id }
+      })
+
+      await tx.node.createMany({
+        data: nodes.map((node) => ({
+          id: node.id,
+          projectId: id,
+          name: node.type || "unknown",
+          type: node.type,
+          position: node.position,
+          data: node.data || {}
+        }))
+      })
+
+      await tx.connection.createMany({
+        data: edges.map((edge) => ({
+          projectId: id,
+          sourceNodeId: edge.source,
+          targetNodeId: edge.target,
+          sourceHandle: edge.sourceHandle || "main",
+          targetHandle: edge.targetHandle || "main"
+        }))
+      })
+      await tx.project.update({
+        where: { id },
+        data: {
+          updatedAt: new Date()
+        }
+      })
+      return project
+    })
+
+
+  })
+
 
 // delete project
 export const deleteProject = createServerFn({ method: 'POST' })

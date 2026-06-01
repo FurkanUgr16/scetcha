@@ -46,7 +46,7 @@ function RouteComponent() {
     <SidebarProvider>
       <AppSidebar projects={projects} user={user} />
       <SidebarInset>
-        <AppHeader projectId={projectId} />
+        <AppHeader />
         <Suspense fallback={<p>Loading...</p>}>
           <main className="flex-1">
             <Outlet />
