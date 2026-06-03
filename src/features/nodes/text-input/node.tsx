@@ -48,7 +48,6 @@ export const TextInputNode = memo(({ id, data }: NodeProps) => {
           type="source"
           position={Position.Right}
           id={'main'}
-          // React Flow'un / BaseHandle'ın varsayılan boyutlarını ezip ikonu merkeze hizalıyoruz
           className="!w-8 !h-8 !bg-background !border-2 !border-border flex items-center justify-center !-right-6 !top-4  transition-colors hover:!border-primary"
         >
           <TypeIcon className="w-4 h-4 text-muted-foreground pointer-events-none" />

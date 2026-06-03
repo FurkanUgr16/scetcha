@@ -1,20 +1,19 @@
-import { Panel } from "@xyflow/react"
-import { Button } from "#/components/ui/button"
-import { Navigation, ImageIcon, Video, Upload, Hand } from "lucide-react"
-import { TextNode } from "./add-node"
-
+import { Panel } from '@xyflow/react'
+import { Button } from '#/components/ui/button'
+import { Navigation, ImageIcon, Video, Hand } from 'lucide-react'
+import { ReferenceImages, TextNode } from './add-node'
 
 type ControlsProps = {
-  activeTool: "select" | "pan",
-  setActiveTool: (value: "select" | "pan",) => void
-
+  activeTool: 'select' | 'pan'
+  setActiveTool: (value: 'select' | 'pan') => void
 }
 
 export const Controls = ({ activeTool, setActiveTool }: ControlsProps) => {
-
   return (
-    <Panel position="bottom-center" className="mb-6 flex items-center gap-4 pointer-events-none">
-
+    <Panel
+      position="bottom-center"
+      className="mb-6 flex items-center gap-4 pointer-events-none"
+    >
       {/* Sol Araç Grubu (Navigasyon & Etkileşim) */}
       <div className="flex items-center gap-1 bg-background/80 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border pointer-events-auto">
         <Button
@@ -34,15 +33,21 @@ export const Controls = ({ activeTool, setActiveTool }: ControlsProps) => {
           <Hand className="w-5 h-5" />
         </Button>
         <TextNode />
-        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-secondary">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-xl hover:bg-secondary"
+        >
           <ImageIcon className="w-5 h-5" />
         </Button>
-        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-secondary">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-xl hover:bg-secondary"
+        >
           <Video className="w-5 h-5" />
         </Button>
-        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-secondary">
-          <Upload className="w-5 h-5" />
-        </Button>
+        <ReferenceImages />
       </div>
     </Panel>
   )

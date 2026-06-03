@@ -10,9 +10,10 @@ export const Route = createFileRoute(
   component: RouteComponent,
   notFoundComponent: () => <div>Project not found</div>,
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
+    const project = await context.queryClient.ensureQueryData(
       projectQueryOptionsById(params.projectId),
     )
+    return project
   },
 })
 
@@ -25,11 +26,11 @@ const LoadingState = () => {
 }
 
 function RouteComponent() {
-  const { projectId } = Route.useParams()
+  const { project } = Route.useLoaderData()
 
   return (
     <Suspense fallback={<LoadingState />}>
-      <Editor projectId={projectId} />
+      <Editor projectId={project.id} />
     </Suspense>
   )
 }

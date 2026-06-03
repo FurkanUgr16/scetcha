@@ -10,16 +10,11 @@ import {
   type NodeChange,
   type EdgeChange,
   type Connection,
-  Panel,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useTheme } from '#/components/theme-provider'
-import { useCredits } from '#/features/dashboard/hooks/use-credits'
-import { Spinner } from '#/components/ui/spinner'
+
 import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
-import { Card, CardContent } from '#/components/ui/card'
-import { Button } from '#/components/ui/button'
-import { Link } from '@tanstack/react-router'
 import { editorAtom } from '#/features/nodes/store/atom'
 import { useSetAtom } from 'jotai'
 import { nodeTypes } from '#/features/nodes'
