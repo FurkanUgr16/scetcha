@@ -123,7 +123,11 @@ const UserSettings = () => {
           </Field>
 
           <div className="flex items-center justify-end gap-4">
-            <Button variant={'ghost'} type="button">
+            <Button
+              onClick={() => userForm.reset()}
+              variant={'ghost'}
+              type="button"
+            >
               Cancel
             </Button>
             <Button disabled={userUpdate.isPending} type="submit">

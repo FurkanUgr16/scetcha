@@ -23,6 +23,7 @@
   },
   "registries": {
     "@tailark": "https://tailark.com/r/{name}.json",
-    "@diceui": "https://diceui.com/r/{name}.json"
+    "@diceui": "https://diceui.com/r/{name}.json",
+    "@shark": "https://shark.vini.one/r/{name}.json"
   }
 }
