@@ -27,7 +27,7 @@ import { Separator } from '#/components/ui/separator'
 
 export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
   const { updateNodeData } = useReactFlow()
-  const [file, setFile] = useState<File | null>(null)
+  const [key, setKey] = useState(0)
 
   const uploadImage = useUploadReferenceImage()
   const deleteImage = useDeleteReferenceImage()
@@ -36,7 +36,6 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
     ([file]: File[]) => {
       if (!file) return
 
-      setFile(file)
       uploadImage.mutate(
         {
           nodeId: id,
@@ -52,8 +51,11 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
           },
           onError: (error) => {
             toast.error(error.message)
-            updateNodeData(id, { imageUrl: null })
-            setFile(null)
+            updateNodeData(id, {
+              imageUrl: null,
+              imageName: null,
+              imageSize: null,
+            })
           },
         },
       )
@@ -64,22 +66,34 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
   const handleImageDelete = useCallback(() => {
     deleteImage.mutate(id, {
       onSuccess: () => {
-        updateNodeData(id, { imageUrl: null })
-        setFile(null)
+        updateNodeData(id, { imageUrl: null, imageName: null, imageSize: null })
+        setKey((k) => k + 1)
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => {
+        toast.error(error.message)
+      },
     })
   }, [id, deleteImage, updateNodeData])
 
   return (
-    <BaseNode>
+    <BaseNode className="max-w-[300px]">
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>Reference Image</BaseNodeHeaderTitle>
       </BaseNodeHeader>
       <BaseNodeContent>
         <FileUpload
-          onFileChange={({ acceptedFiles }) => handleImageSave(acceptedFiles)}
-          accept="image/*"
+          key={key}
+          onFileChange={({ acceptedFiles, rejectedFiles }) => {
+            if (rejectedFiles.length > 0) {
+              console.error(rejectedFiles)
+              const errorMessage = rejectedFiles[0].errors[0].replace(/_/g, ' ')
+              toast.error(errorMessage)
+              setKey((k) => k + 1)
+              return
+            }
+            handleImageSave(acceptedFiles)
+          }}
+          accept="image/png,image/jpeg"
           maxFiles={1}
           maxFileSize={5 * 1024 * 1024}
         >
@@ -90,17 +104,22 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
               ) : (
                 <Image
                   src={data.imageUrl as string}
-                  width={200}
-                  height={200}
+                  width={300}
+                  height={300}
                   layout="constrained"
                   alt={data.imageUrl as string}
                   className="nodrag"
                 />
               )}
               <Separator />
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <p className="text-sm">{data?.imageName as string}</p>
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex flex-col flex-1 min-w-0">
+                  <p
+                    className="text-sm truncate block"
+                    title={data?.imageName as string}
+                  >
+                    {data?.imageName as string}
+                  </p>
                   <p className="text-muted-foreground text-xs">
                     {((data?.imageSize as number) / 1024).toFixed(1)}KB
                   </p>

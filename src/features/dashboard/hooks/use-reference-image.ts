@@ -45,10 +45,9 @@ export const useUploadReferenceImage = () => {
         },
       })
     },
-    onSuccess: (data, { nodeId }) => {
-      console.log('onSuccess triggered, data:', data) // ← ekle
+    onSuccess: ({ name }) => {
       queryClient.invalidateQueries({
-        queryKey: ['referenceImage', nodeId],
+        queryKey: ['referenceImage', name],
       })
     },
     onError: (error) => {
@@ -64,9 +63,9 @@ export const useDeleteReferenceImage = () => {
     mutationFn: async (nodeId: string) => {
       await deleteReferenceImage({ data: { nodeId } })
     },
-    onSuccess: (_, nodeId) => {
+    onSuccess: (_, name) => {
       queryClient.invalidateQueries({
-        queryKey: ['referenceImage', nodeId],
+        queryKey: ['referenceImage', name],
       })
     },
   })
