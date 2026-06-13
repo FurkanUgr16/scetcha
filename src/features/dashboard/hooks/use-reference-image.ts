@@ -45,9 +45,9 @@ export const useUploadReferenceImage = () => {
         },
       })
     },
-    onSuccess: ({ name }) => {
+    onSuccess: (_, { nodeId }) => {
       queryClient.invalidateQueries({
-        queryKey: ['referenceImage', name],
+        queryKey: ['referenceImage', nodeId],
       })
     },
     onError: (error) => {
@@ -63,9 +63,9 @@ export const useDeleteReferenceImage = () => {
     mutationFn: async (nodeId: string) => {
       await deleteReferenceImage({ data: { nodeId } })
     },
-    onSuccess: (_, name) => {
+    onSuccess: (_, nodeId) => {
       queryClient.invalidateQueries({
-        queryKey: ['referenceImage', name],
+        queryKey: ['referenceImage', nodeId],
       })
     },
   })

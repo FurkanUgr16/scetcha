@@ -25,30 +25,24 @@ type UserImageProps = {
 
 const UserImage = ({ onChange }: UserImageProps) => {
   const { data: user } = useUser()
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [file, setFile] = useState<File | null>(null)
 
   const handleImageUpload = useCallback(
     ([acceptedFiles]: File[]) => {
       if (!acceptedFiles) return
       setFile(acceptedFiles)
-      if (previewUrl) URL.revokeObjectURL(previewUrl)
-
-      setPreviewUrl(URL.createObjectURL(acceptedFiles))
 
       const reader = new FileReader()
       reader.onloadend = () => onChange(reader.result as string)
       reader.readAsDataURL(acceptedFiles)
     },
-    [onChange, previewUrl],
+    [onChange],
   )
 
   const handleImageDelete = useCallback(() => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
-    setPreviewUrl(null)
     setFile(null)
     onChange(undefined)
-  }, [previewUrl, onChange])
+  }, [onChange])
 
   return (
     <FileUpload
@@ -62,7 +56,6 @@ const UserImage = ({ onChange }: UserImageProps) => {
         <Avatar className="size-20 border-2 border-background">
           <AvatarImage
             src={
-              previewUrl ||
               user?.image ||
               `https://api.dicebear.com/9.x/glass/svg?seed=${user?.name}`
             }
@@ -77,7 +70,7 @@ const UserImage = ({ onChange }: UserImageProps) => {
           </FileUploadTrigger>
         </FileUploadDropzone>
       </div>
-      {file && previewUrl && (
+      {file && (
         <div className="flex gap-4">
           <div className="size-20 shrink-0" />
           <FileUploadItemGroup className="flex-1">

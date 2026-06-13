@@ -1,0 +1,60 @@
+import type { Model } from '../type'
+
+export const googleModels: Model[] = [
+  {
+    id: 'fal-ai/nano-banana',
+    modelName: 'Nano Banana',
+    modelType: 'textToImage',
+    baseConst: 0.039,
+  },
+  {
+    id: 'fal-ai/nano-banana/edit',
+    modelName: 'Nano Banana',
+    modelType: 'imageEdit',
+    baseConst: 0.039,
+  },
+  {
+    id: 'fal-ai/nano-banana-2',
+    modelName: 'Nano Banana 2',
+    modelType: 'textToImage',
+    baseConst: 0.08,
+    resolutionOptions: {
+      '1k': 1,
+      '2k': 1.5,
+      '4k': 2,
+    },
+  },
+  {
+    id: 'fal-ai/nano-banana-2/edit',
+    modelName: 'Nano Banana 2',
+    modelType: 'imageEdit',
+    baseConst: 0.08,
+    resolutionOptions: {
+      '1k': 1,
+      '2k': 1.5,
+      '4k': 2,
+    },
+  },
+  {
+    id: 'fal-ai/nano-banana-pro',
+    modelName: 'Nano Banana Pro',
+    modelType: 'textToImage',
+    baseConst: 0.15,
+    resolutionOptions: {
+      '1k': 1,
+      '2k': 1,
+      '4k': 2,
+    },
+  },
+  {
+    id: 'fal-ai/nano-banana-pro/edit',
+    modelName: 'Nano Banana Pro',
+    modelType: 'imageEdit',
+    baseConst: 0.15,
+    resolutionOptions: {
+      '1k': 1,
+      '2k': 1,
+      '4k': 2,
+    },
+  },
+] as const
