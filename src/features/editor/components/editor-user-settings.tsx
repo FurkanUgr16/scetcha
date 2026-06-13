@@ -4,6 +4,7 @@ import { useCredits } from '#/features/dashboard/hooks/use-credits'
 import { Panel } from '@xyflow/react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '#/components/ui/button'
+import { ExternalLink } from 'lucide-react'
 
 import { useUser } from '#/features/dashboard/hooks/use-user'
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
@@ -24,7 +25,7 @@ const EditorUserSettings = ({ isSaved, isSaving }: EditorUserSettingsProps) => {
     <Panel position="top-right">
       <Card>
         <CardContent className="flex  items-center gap-4">
-          <Button>
+          <Button variant={'link'} className="text-white">
             {creditLoading ? (
               <Spinner className="animate-spin" />
             ) : (

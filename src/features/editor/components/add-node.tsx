@@ -3,8 +3,6 @@ import { NodeType } from '#/generated/prisma/enums'
 import { Type, Upload, type LucideIcon } from 'lucide-react'
 import { createId } from '@paralleldrive/cuid2'
 import { useReactFlow } from '@xyflow/react'
-import { Suspense } from 'react'
-import { Spinner } from '#/components/ui/spinner'
 
 type AddNodeProps = {
   icon: LucideIcon
@@ -50,9 +48,5 @@ export const TextNode = () => {
 }
 
 export const ReferenceImages = () => {
-  return (
-    <Suspense fallback={<Spinner className="animate-spin" />}>
-      <AddNode icon={Upload} type={NodeType.REFERENCE_IMAGES} />
-    </Suspense>
-  )
+  return <AddNode icon={Upload} type={NodeType.REFERENCE_IMAGES} />
 }

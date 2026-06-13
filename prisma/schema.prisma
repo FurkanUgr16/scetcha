@@ -95,7 +95,7 @@ model Project {
 enum NodeType {
   TEXT_INPUT
   REFERENCE_IMAGES
-  IMAGE_OUTPUT
+  GOOGLE_IAMGE_OUTPUT
   VIDEO_OUTPUT
 }
 
@@ -103,7 +103,7 @@ model Node {
   id String @id @default(cuid())
   projectId String
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  
+
   name String
   type NodeType
   position Json
@@ -132,7 +132,7 @@ model Connection {
 
   targetNodeId String
   targetNode  Node @relation("ToNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
-  
+
   sourceHandle String? // ReactFlow handle id
   targetHandle String?
 
@@ -151,7 +151,7 @@ model ReferenceImage {
   size Int
   mimeType String
   order Int @default(0)
-  
+
   createdAt DateTime @default(now())
 
   @@index([nodeId])
