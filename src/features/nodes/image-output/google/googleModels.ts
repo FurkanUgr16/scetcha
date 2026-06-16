@@ -1,6 +1,7 @@
 import type { Model } from '../type'
+import { withProvider } from '../type'
 
-export const googleModels: Model[] = [
+export const googleModels: Model[] = withProvider('google', [
   {
     id: 'fal-ai/nano-banana',
     modelName: 'Nano Banana',
@@ -8,8 +9,8 @@ export const googleModels: Model[] = [
     baseConst: 0.039,
   },
   {
-    id: 'fal-ai/nano-banana/edit',
-    modelName: 'Nano Banana',
+    id: 'fal-ai/nano-banana/edit (Edit)',
+    modelName: 'Nano Banana (Edit)',
     modelType: 'imageEdit',
     baseConst: 0.039,
   },
@@ -26,7 +27,7 @@ export const googleModels: Model[] = [
   },
   {
     id: 'fal-ai/nano-banana-2/edit',
-    modelName: 'Nano Banana 2',
+    modelName: 'Nano Banana 2 (Edit)',
     modelType: 'imageEdit',
     baseConst: 0.08,
     resolutionOptions: {
@@ -48,7 +49,7 @@ export const googleModels: Model[] = [
   },
   {
     id: 'fal-ai/nano-banana-pro/edit',
-    modelName: 'Nano Banana Pro',
+    modelName: 'Nano Banana Pro (Edit)',
     modelType: 'imageEdit',
     baseConst: 0.15,
     resolutionOptions: {
@@ -57,4 +58,4 @@ export const googleModels: Model[] = [
       '4k': 2,
     },
   },
-] as const
+] as const)

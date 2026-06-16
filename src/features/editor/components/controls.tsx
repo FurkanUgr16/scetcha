@@ -1,7 +1,7 @@
 import { Panel } from '@xyflow/react'
 import { Button } from '#/components/ui/button'
-import { Navigation, ImageIcon, Video, Hand } from 'lucide-react'
-import { ReferenceImages, TextNode } from './add-node'
+import { Navigation, Video, Hand } from 'lucide-react'
+import { ImageModels, ReferenceImages, TextNode } from './add-node'
 
 type ControlsProps = {
   activeTool: 'select' | 'pan'
@@ -33,13 +33,7 @@ export const Controls = ({ activeTool, setActiveTool }: ControlsProps) => {
           <Hand className="w-5 h-5" />
         </Button>
         <TextNode />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-xl hover:bg-secondary"
-        >
-          <ImageIcon className="w-5 h-5" />
-        </Button>
+        <ImageModels />
         <Button
           variant="ghost"
           size="icon"

@@ -1,6 +1,6 @@
 import { Textarea } from '#/components/ui/textarea'
 import { useReactFlow, Position, type NodeProps } from '@xyflow/react'
-import { memo, useCallback, useState, useEffect } from 'react'
+import { memo, useCallback, useEffect } from 'react'
 import { Type as TypeIcon } from 'lucide-react'
 import {
   BaseNode,
@@ -9,27 +9,17 @@ import {
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
 import { BaseHandle } from '#/components/base-handle'
+import { useNodeData } from '../image-output/hooks/use-nodedata'
+
+type TextInputNodeData = {
+  prompt: string
+}
 
 export const TextInputNode = memo(({ id, data }: NodeProps) => {
-  const { updateNodeData } = useReactFlow()
-  const [prompt, setPrompt] = useState((data?.prompt as string) || '')
-
-  useEffect(() => {
-    setPrompt((data?.prompt as string) || '')
-  }, [data?.prompt])
-
-  const handleChange = useCallback(
-    (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setPrompt(event.target.value)
-    },
-    [],
-  )
-
-  const handleBlur = useCallback(() => {
-    if (prompt !== data?.prompt) {
-      updateNodeData(id, { prompt })
-    }
-  }, [id, prompt, data?.prompt, updateNodeData])
+  const [nodeData, setNodeData] = useNodeData<TextInputNodeData>(id, {
+    prompt: '',
+    ...(data as Partial<TextInputNodeData>),
+  })
 
   return (
     <BaseNode>
@@ -38,17 +28,19 @@ export const TextInputNode = memo(({ id, data }: NodeProps) => {
       </BaseNodeHeader>
       <BaseNodeContent>
         <Textarea
-          value={prompt}
-          onChange={handleChange}
-          onBlur={handleBlur}
+          value={nodeData.prompt}
+          onChange={(e) => setNodeData({ prompt: e.target.value })}
           placeholder="enter any prompt..."
           className="nodrag text-sm resize-none min-h-24"
         />
         <BaseHandle
           type="source"
           position={Position.Right}
-          id={'main'}
+          id="source-text"
           className="!w-8 !h-8 !bg-background !border-2 !border-border flex items-center justify-center !-right-6 !top-4  transition-colors hover:!border-primary"
+          isValidConnection={(connection) =>
+            connection.targetHandle === 'target-text'
+          }
         >
           <TypeIcon className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>

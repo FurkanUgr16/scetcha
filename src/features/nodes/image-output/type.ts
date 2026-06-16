@@ -1,4 +1,5 @@
 export type Model = {
+  modelProvider: string
   id: string
   modelName: string
   modelType: 'textToImage' | 'imageEdit' | 'textToVideo' | 'imageToVideo'
@@ -8,4 +9,11 @@ export type Model = {
     '2k': number
     '4k': number
   }
+}
+
+export const withProvider = (
+  provider: string,
+  models: Omit<Model, 'modelProvider'>[],
+) => {
+  return models.map((model) => ({ ...model, modelProvider: provider }))
 }

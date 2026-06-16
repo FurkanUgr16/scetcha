@@ -24,9 +24,22 @@ import {
 import { toast } from 'sonner'
 import { Spinner } from '#/components/ui/spinner'
 import { Separator } from '#/components/ui/separator'
+import { useNodeData } from '../image-output/hooks/use-nodedata'
+
+type ReferenceImageNodeData = {
+  imageUrl: string | null
+  imageName: string | null
+  imageSize: number | null
+}
 
 export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
-  const { updateNodeData } = useReactFlow()
+  const [nodeData, setNodeData] = useNodeData<ReferenceImageNodeData>(id, {
+    imageUrl: null,
+    imageName: null,
+    imageSize: null,
+    ...(data as Partial<ReferenceImageNodeData>),
+  })
+
   const [key, setKey] = useState(0)
 
   const uploadImage = useUploadReferenceImage()
@@ -43,7 +56,7 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
         },
         {
           onSuccess: ({ url, name, size }) => {
-            updateNodeData(id, {
+            setNodeData({
               imageUrl: url,
               imageName: name,
               imageSize: size,
@@ -51,7 +64,7 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
           },
           onError: (error) => {
             toast.error(error.message)
-            updateNodeData(id, {
+            setNodeData({
               imageUrl: null,
               imageName: null,
               imageSize: null,
@@ -60,20 +73,20 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
         },
       )
     },
-    [id, uploadImage, updateNodeData],
+    [id, uploadImage, setNodeData],
   )
 
   const handleImageDelete = useCallback(() => {
     deleteImage.mutate(id, {
       onSuccess: () => {
-        updateNodeData(id, { imageUrl: null, imageName: null, imageSize: null })
+        setNodeData({ imageUrl: null, imageName: null, imageSize: null })
         setKey((k) => k + 1)
       },
       onError: (error) => {
         toast.error(error.message)
       },
     })
-  }, [id, deleteImage, updateNodeData])
+  }, [id, deleteImage, setNodeData])
 
   return (
     <BaseNode className="max-w-[300px]">
@@ -97,17 +110,17 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
           maxFiles={1}
           maxFileSize={5 * 1024 * 1024}
         >
-          {data?.imageUrl ? (
+          {nodeData?.imageUrl ? (
             <div className="flex flex-col justify-center gap-2">
               {uploadImage.isPending ? (
                 <Spinner className="animate-spin" />
               ) : (
                 <Image
-                  src={data.imageUrl as string}
+                  src={nodeData.imageUrl as string}
                   width={300}
                   height={300}
                   layout="constrained"
-                  alt={data.imageUrl as string}
+                  alt={(nodeData.imageUrl as string) || 'reference image'}
                   className="nodrag"
                 />
               )}
@@ -116,12 +129,12 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
                 <div className="flex flex-col flex-1 min-w-0">
                   <p
                     className="text-sm truncate block"
-                    title={data?.imageName as string}
+                    title={nodeData?.imageName as string}
                   >
-                    {data?.imageName as string}
+                    {nodeData?.imageName as string}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    {((data?.imageSize as number) / 1024).toFixed(1)}KB
+                    {((nodeData?.imageSize as number) / 1024).toFixed(1)}KB
                   </p>
                 </div>
                 <Button
@@ -152,8 +165,11 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
         <BaseHandle
           type="source"
           position={Position.Right}
-          id={'main'}
+          id="source-image"
           className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center !-right-6 !top-4  transition-colors hover:!border-primary"
+          isValidConnection={(connection) =>
+            connection.targetHandle === 'target-image'
+          }
         >
           <ImageIcon className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>

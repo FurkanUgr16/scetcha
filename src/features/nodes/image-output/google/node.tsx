@@ -1,14 +1,169 @@
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { ImageNodeTemplate } from '../image-node-template'
-
+import { calculateCredits } from '#/features/dashboard/lib/credits'
 import { googleModels } from './googleModels'
-import type { Model } from '../type'
+import { Image } from '@unpic/react'
+import { ImageOffIcon } from 'lucide-react'
 
-export const GoogleImageNode = memo(() => {
-  const [selectedModel, setSelectedModel] = useState<Model>(googleModels[0])
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '#/components/ui/select'
+import { type NodeProps } from '@xyflow/react'
+import { useNodeData } from '../hooks/use-nodedata'
+import { useReactFlow } from '@xyflow/react'
+
+type GoogleNodeData = {
+  selectedModelId: string
+  resolution: '1k' | '2k' | '4k'
+  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4'
+  imageUrl: string | null
+}
+
+export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
+  const ASPECT_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:4']
+
+  const { setEdges } = useReactFlow()
+  const [nodeData, setNodeData] = useNodeData<GoogleNodeData>(id, {
+    selectedModelId: googleModels[0].id,
+    resolution: '1k',
+    aspectRatio: '1:1',
+    imageUrl: null,
+    ...(data as Partial<GoogleNodeData>),
+  })
+
+  const handleModelChange = (val: string) => {
+    const newModel = googleModels.find((model) => model.id === val)
+    if (newModel && newModel.modelType !== 'imageEdit') {
+      setEdges((edges) =>
+        edges.filter(
+          (edge) =>
+            !(edge.target === id && edge.targetHandle === 'target-image'),
+        ),
+      )
+    }
+
+    setNodeData({ selectedModelId: val as string })
+  }
+
+  const selectedModel = googleModels.find(
+    (model) => model.id === nodeData.selectedModelId,
+  )!
+
+  const cost = calculateCredits(selectedModel, {
+    resolution: nodeData.resolution,
+  })
+
+  const [w, h] = nodeData.aspectRatio.split(':').map(Number)
+  const unipicRatio = w / h
+  const aspectRatio = nodeData.aspectRatio.replace(':', '/')
+
   return (
-    <ImageNodeTemplate model={selectedModel}>
-      <h1>{selectedModel.modelName}</h1>
+    <ImageNodeTemplate
+      className="min-w-[300px]"
+      cost={cost}
+      selectedModel={selectedModel}
+      id={id}
+    >
+      <div className="flex flex-col  gap-2">
+        <div>
+          {nodeData.imageUrl ? (
+            <Image
+              width={400}
+              aspectRatio={unipicRatio}
+              src={nodeData.imageUrl as string}
+              alt={`${selectedModel.modelName} generated image`}
+              layout="constrained"
+              className="nodrag object-cover"
+            />
+          ) : (
+            <div
+              style={{ aspectRatio }}
+              className="flex flex-col items-center justify-center gap-2 border border-dashed"
+            >
+              <ImageOffIcon className="w-8 h-8 text-muted-foreground" />
+              <span className="text-muted-foreground text-xs">
+                No Image Created
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col justify-center gap-2">
+          <Select value={selectedModel.id} onValueChange={handleModelChange}>
+            <SelectTrigger className="w-full">
+              <SelectValue>{selectedModel.modelName}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectGroup>
+                  {googleModels.map((model) => (
+                    <SelectItem key={model.id} value={model.id}>
+                      {model.modelName}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+
+          <div className="flex items-center  w-full gap-2">
+            {selectedModel.resolutionOptions && (
+              <Select
+                value={nodeData.resolution}
+                onValueChange={(val) =>
+                  setNodeData({ resolution: val as '1k' | '2k' | '4k' })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue>{nodeData.resolution}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(
+                      Object.keys(selectedModel.resolutionOptions) as (
+                        | '1k'
+                        | '2k'
+                        | '4k'
+                      )[]
+                    ).map((res) => (
+                      <SelectItem key={res} value={res}>
+                        {res}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+
+            <Select
+              value={nodeData.aspectRatio}
+              onValueChange={(val) =>
+                setNodeData({
+                  aspectRatio: val as '1:1' | '16:9' | '9:16' | '4:3' | '3:4',
+                })
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue>{nodeData.aspectRatio}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {ASPECT_RATIOS.map((ratio) => (
+                    <SelectItem key={ratio} value={ratio}>
+                      {ratio}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
     </ImageNodeTemplate>
   )
 })
