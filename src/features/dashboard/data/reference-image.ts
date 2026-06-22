@@ -4,21 +4,6 @@ import { prisma } from '#/db'
 import * as z from 'zod'
 import { createServerFn } from '@tanstack/react-start'
 
-// export const getReferenceImage = createServerFn({ method: 'GET' })
-//   .middleware([projectFnMiddeware])
-//   .inputValidator(z.object({ nodeId: z.string() }))
-//   .handler(async ({ context, data }) => {
-//     return await prisma.referenceImage.findFirst({
-//       where: {
-//         nodeId: data.nodeId,
-//         node: {
-//           project: { userId: context.user.id },
-//         },
-//       },
-//       orderBy: { order: 'asc' },
-//     })
-//   })
-
 export const uploadReferenceImage = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
   .inputValidator(

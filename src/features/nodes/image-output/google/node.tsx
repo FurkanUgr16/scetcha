@@ -36,6 +36,8 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
     ...(data as Partial<GoogleNodeData>),
   })
 
+  //get other datas from previous node
+
   const handleModelChange = (val: string) => {
     const newModel = googleModels.find((model) => model.id === val)
     if (newModel && newModel.modelType !== 'imageEdit') {
@@ -64,7 +66,7 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   return (
     <ImageNodeTemplate
-      className="min-w-[300px]"
+      className="min-w-100"
       cost={cost}
       selectedModel={selectedModel}
       id={id}

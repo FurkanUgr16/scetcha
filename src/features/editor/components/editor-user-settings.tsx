@@ -4,19 +4,24 @@ import { useCredits } from '#/features/dashboard/hooks/use-credits'
 import { Panel } from '@xyflow/react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '#/components/ui/button'
-import { ExternalLink } from 'lucide-react'
 
 import { useUser } from '#/features/dashboard/hooks/use-user'
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import { Separator } from '#/components/ui/separator'
 import { Cloud, CloudCheck } from 'lucide-react'
+import { ExecuteWorkflowButton } from './execute-workflow-button'
 
 type EditorUserSettingsProps = {
   isSaved: boolean
   isSaving: boolean
+  projectId: string
 }
 
-const EditorUserSettings = ({ isSaved, isSaving }: EditorUserSettingsProps) => {
+const EditorUserSettings = ({
+  isSaved,
+  isSaving,
+  projectId,
+}: EditorUserSettingsProps) => {
   const { data: credits, isLoading: creditLoading } = useCredits()
 
   const { data: user } = useUser()
@@ -24,7 +29,11 @@ const EditorUserSettings = ({ isSaved, isSaving }: EditorUserSettingsProps) => {
   return (
     <Panel position="top-right">
       <Card>
-        <CardContent className="flex  items-center gap-4">
+        <CardContent className="flex justify-center items-center gap-4">
+          <ExecuteWorkflowButton projectId={projectId} />
+
+          <Separator orientation="vertical" />
+
           <Button variant={'link'} className="text-white">
             {creditLoading ? (
               <Spinner className="animate-spin" />

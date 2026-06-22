@@ -17,7 +17,7 @@ import { useTheme } from '#/components/theme-provider'
 import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 import { editorAtom } from '#/features/nodes/store/atom'
 import { useSetAtom } from 'jotai'
-import { nodeTypes } from '#/features/nodes'
+import { nodeComponents } from '#/features/nodes'
 import { Controls } from './controls'
 import { useDebouncedCallback } from 'use-debounce'
 import { useUpdateProject } from '#/features/dashboard/hooks/use-projects'
@@ -117,7 +117,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        nodeTypes={nodeTypes}
+        nodeTypes={nodeComponents}
         onInit={setEditorInstance}
         panOnDrag={activeTool === 'pan'}
         snapGrid={[10, 10]}
@@ -133,6 +133,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
         <EditorUserSettings
           isSaved={isSaved}
           isSaving={updateProject.isPending}
+          projectId={projectId}
         />
         <Controls activeTool={activeTool} setActiveTool={setActiveTool} />
         <EditorHeader projectId={projectId} />

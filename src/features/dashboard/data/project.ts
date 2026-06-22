@@ -3,6 +3,7 @@ import { projectFnMiddeware } from '../middleware/project'
 import { prisma } from '#/db'
 import * as z from 'zod'
 import { NodeType } from '#/generated/prisma/enums'
+import { sendProjectExecution } from '../lib/project-execution'
 
 type NodeData = {
   id: string
@@ -192,4 +193,25 @@ export const deleteProject = createServerFn({ method: 'POST' })
         id: data.id,
       },
     })
+  })
+
+// execute project
+export const executeProject = createServerFn({ method: 'POST' })
+  .middleware([projectFnMiddeware])
+  .inputValidator(
+    z.object({
+      id: z.string(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const project = await prisma.project.findUniqueOrThrow({
+      where: {
+        userId: context.user.id,
+        id: data.id,
+      },
+    })
+
+    await sendProjectExecution({ projectId: project.id })
+
+    return project
   })

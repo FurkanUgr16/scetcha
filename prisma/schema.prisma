@@ -174,13 +174,17 @@ model Job {
   id String @id @default(cuid())
   projectId String
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
   userId String
 
   type JobType
   status JobStatus @default(PENDING)
   input Json
-  error String? @db.Text
 
+  error String? @db.Text
+  errorStack String? @db.Text
+
+  inngestEventId String @unique
   outputs JobOutput[]
   creditUsage CreditUsage?
 

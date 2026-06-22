@@ -15,6 +15,7 @@ import {
 } from '@tanstack/react-query'
 import { updateProject } from '../data/project'
 import type { NodeType } from '#/generated/prisma/enums'
+import { executeProject } from '../data/project'
 
 export const projectsQueryOptions = queryOptions({
   queryKey: ['projects'],
@@ -76,21 +77,20 @@ export const useUpdateProjectName = () => {
 export const useUpdateProject = () => {
   return useMutation({
     mutationFn: async (data: {
-      id: string,
+      id: string
       nodes: Array<{
-        id: string,
-        type: NodeType,
-        position: { x: number, y: number },
+        id: string
+        type: NodeType
+        position: { x: number; y: number }
         data: Record<string, any>
-      }>,
+      }>
       edges: Array<{
-        source: string,
-        target: string,
-        sourceHandle: string | null,
+        source: string
+        target: string
+        sourceHandle: string | null
         targetHandle: string | null
       }>
-
-    }) => updateProject({ data })
+    }) => updateProject({ data }),
   })
 }
 
@@ -109,6 +109,21 @@ export const useDeleteProject = () => {
     },
     onError: (error: Error) => {
       toast.error(`Failed to delete project ${error.message}`)
+    },
+  })
+}
+
+// execute project
+export const useExecuteProject = () => {
+  return useMutation({
+    mutationFn: async ({ projectId }: { projectId: string }) => {
+      await executeProject({ data: { id: projectId } })
+    },
+    onSuccess: () => {
+      toast.success('Project executed successfully')
+    },
+    onError: (error) => {
+      toast.error(`Failed to execute project ${error.message}`)
     },
   })
 }

@@ -13,7 +13,7 @@ import {
   FileUploadTitle,
   FileUploadDescription,
 } from '#/components/ui/file-upload'
-import { Position, useReactFlow, type NodeProps } from '@xyflow/react'
+import { Position, type NodeProps } from '@xyflow/react'
 import { Image as ImageIcon, Trash2 } from 'lucide-react'
 import { Image } from '@unpic/react'
 import { Button } from '#/components/ui/button'

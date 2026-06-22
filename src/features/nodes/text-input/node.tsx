@@ -1,6 +1,6 @@
 import { Textarea } from '#/components/ui/textarea'
-import { useReactFlow, Position, type NodeProps } from '@xyflow/react'
-import { memo, useCallback, useEffect } from 'react'
+import { Position, type NodeProps } from '@xyflow/react'
+import { memo } from 'react'
 import { Type as TypeIcon } from 'lucide-react'
 import {
   BaseNode,
@@ -22,7 +22,7 @@ export const TextInputNode = memo(({ id, data }: NodeProps) => {
   })
 
   return (
-    <BaseNode>
+    <BaseNode className="min-w-75">
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>Text</BaseNodeHeaderTitle>
       </BaseNodeHeader>
