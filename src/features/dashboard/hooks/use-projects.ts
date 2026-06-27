@@ -29,9 +29,6 @@ export const projectQueryOptionsById = (id: string) =>
     enabled: !!id,
   })
 
-export const useSuspenseProjects = () => {
-  return useSuspenseQuery(projectsQueryOptions)
-}
 export const useSuspenseProjectById = (id: string) => {
   return useSuspenseQuery(projectQueryOptionsById(id))
 }
@@ -123,7 +120,7 @@ export const useExecuteProject = () => {
       toast.success('Project executed successfully')
     },
     onError: (error) => {
-      toast.error(`Failed to execute project ${error.message}`)
+      toast.error(`Failed to execute project: ${error.message}`)
     },
   })
 }

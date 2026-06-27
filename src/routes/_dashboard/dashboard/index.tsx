@@ -5,21 +5,19 @@ import {
   DashboardPage,
   ProjectSkeleton,
 } from '#/features/dashboard/components/dashboard'
-import {
-  projectsQueryOptions,
-  useSuspenseProjects,
-} from '#/features/dashboard/hooks/use-projects'
+import { projectsQueryOptions } from '#/features/dashboard/hooks/use-projects'
 
 export const Route = createFileRoute('/_dashboard/dashboard/')({
   component: RouteComponent,
   loader: async ({ context }) => {
     const { queryClient } = context
-    queryClient.ensureQueryData(projectsQueryOptions)
+    const projects = await queryClient.ensureQueryData(projectsQueryOptions)
+    return projects
   },
 })
 
 function RouteComponent() {
-  const { data: projects } = useSuspenseProjects()
+  const projects = Route.useLoaderData()
 
   if (projects.length === 0) return <EmptyProject />
 

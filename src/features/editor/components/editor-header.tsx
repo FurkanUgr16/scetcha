@@ -11,7 +11,6 @@ import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 import { Suspense } from 'react'
 import { Spinner } from '#/components/ui/spinner'
 import { Card } from '#/components/ui/card'
-import { Cloud, CloudCheck } from 'lucide-react'
 
 type EditorHeaderProps = {
   projectId: string

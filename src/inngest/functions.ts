@@ -3,7 +3,7 @@ import { inngest } from './client'
 import { prisma } from '#/db'
 import { topologicalSort } from '#/features/dashboard/lib/project-execution'
 import { NodeType } from '#/generated/prisma/enums'
-import { getExecutor } from '#/features/nodes'
+import { getExecutor } from '#/features/nodes/lib/executor'
 
 export const executeProject = inngest.createFunction(
   {
@@ -11,7 +11,7 @@ export const executeProject = inngest.createFunction(
     triggers: [{ event: 'projects/execute.project' }],
   },
   async ({ event, step }) => {
-    const { projectId } = event.data.projectId
+    const { projectId } = event.data
     const inngestEventId = event.id
 
     if (!projectId || !inngestEventId)
@@ -50,8 +50,8 @@ export const executeProject = inngest.createFunction(
         where: { inngestEventId, projectId },
         data: {
           status: 'COMPLETED',
-          outputs: context,
           updatedAt: new Date(),
+          outputs: context,
         },
       })
     })

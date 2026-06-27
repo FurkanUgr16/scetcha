@@ -4,10 +4,9 @@ type TextInputExecutorParams = Record<string, unknown>
 
 export const TextInputExecutor: ProjectExecution<
   TextInputExecutorParams
-> = async ({ data, context, nodeId }) => {
+> = async ({ data, context }) => {
   return {
     ...context,
-    data,
-    nodeId,
+    prompt: (data as { prompt: string }).prompt,
   }
 }

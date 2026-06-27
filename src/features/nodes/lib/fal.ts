@@ -1,0 +1,25 @@
+import { toast } from 'sonner'
+import type { Model } from '../image-output/type'
+import { fal } from '@fal-ai/client'
+
+fal.config({
+  credentials: process.env.FAL_KEY,
+})
+
+type modelExecution = {
+  modelId: Model['id']
+  input: {
+    prompt: string
+    referenceImageUrl?: string
+    aspectRatio?: string
+    resolution?: string
+  }
+}
+
+export const executeModel = async (execution: modelExecution) => {
+  const { modelId, input } = execution
+  const result = await fal.subscribe(modelId, {
+    input,
+  })
+  return result
+}

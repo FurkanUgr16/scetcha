@@ -211,7 +211,9 @@ export const executeProject = createServerFn({ method: 'POST' })
       },
     })
 
-    await sendProjectExecution({ projectId: project.id })
+    await sendProjectExecution({
+      projectId: project.id,
+    })
 
     return project
   })

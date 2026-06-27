@@ -24,6 +24,7 @@
   "dependencies": {
     "@ark-ui/react": "^5.37.0",
     "@base-ui/react": "^1.4.1",
+    "@fal-ai/client": "^1.10.1",
     "@fontsource-variable/dm-sans": "^5.2.8",
     "@paralleldrive/cuid2": "^3.3.0",
     "@polar-sh/better-auth": "^1.8.3",
