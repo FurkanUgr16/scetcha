@@ -4,6 +4,7 @@ import { calculateCredits } from '#/features/dashboard/lib/credits'
 import { googleModels } from './googleModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 
 import {
   Select,
@@ -16,6 +17,7 @@ import {
 import { type NodeProps } from '@xyflow/react'
 import { useNodeData } from '../hooks/use-nodedata'
 import { useReactFlow } from '@xyflow/react'
+import { Spinner } from '#/components/ui/spinner'
 
 type GoogleNodeData = {
   selectedModelId: string
@@ -26,6 +28,7 @@ type GoogleNodeData = {
 
 export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   const ASPECT_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:4']
+  const status = (data.generationStatus as string) || 'STARTED'
 
   const { setEdges } = useReactFlow()
   const [nodeData, setNodeData] = useNodeData<GoogleNodeData>(id, {
@@ -66,14 +69,26 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   return (
     <ImageNodeTemplate
-      className="min-w-100"
+      className={`min-w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
     >
       <div className="flex flex-col  gap-2">
         <div>
-          {nodeData.imageUrl ? (
+          {status === 'PENDING' ? (
+            <div className="space-y-2" style={{ aspectRatio }}>
+              <Spinner className="w-8 h-8 text-muted-foreground animate-spin" />
+              <p className="text-muted-foreground text-xs">Generating...</p>
+            </div>
+          ) : status === 'FAILED' ? (
+            <div style={{ aspectRatio }}>
+              <CircleAlert className="w-8 h-8 text-destructive" />
+              <p className="text-destructive text-xs">
+                Failed to generate image.
+              </p>
+            </div>
+          ) : nodeData.imageUrl ? (
             <Image
               width={400}
               aspectRatio={unipicRatio}

@@ -3,6 +3,7 @@ import { projectQueryOptionsById } from '#/features/dashboard/hooks/use-projects
 import { Suspense } from 'react'
 import { Editor } from '#/features/editor/components/editor'
 import { Spinner } from '#/components/ui/spinner'
+import { ReactFlowProvider } from '@xyflow/react'
 
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
@@ -29,8 +30,10 @@ function RouteComponent() {
   const { project } = Route.useLoaderData()
 
   return (
-    <Suspense fallback={<LoadingState />}>
-      <Editor projectId={project.id} />
-    </Suspense>
+    <ReactFlowProvider>
+      <Suspense fallback={<LoadingState />}>
+        <Editor projectId={project.id} />
+      </Suspense>
+    </ReactFlowProvider>
   )
 }

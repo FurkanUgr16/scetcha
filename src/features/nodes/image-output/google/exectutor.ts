@@ -17,6 +17,7 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
   context,
   step,
   userId,
+  publish,
 }) => {
   const model = googleModels.find((m) => m.id === data.selectedModelId)
   const resolution = data.resolution
@@ -44,19 +45,39 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
 
   console.log('context', context)
 
+  await publish({
+    nodeId,
+    status: 'STARTED',
+  })
+
   // fal ai
   const result = await step.run(`generate-${nodeId}`, async () => {
-    const execute = await executeModel({
-      modelId: model.id,
-      input: {
-        prompt: context.prompt as string,
-        referenceImageUrl: context.referenceImageUrl as string | undefined,
-        resolution,
-        aspectRatio,
-      },
-    })
-    return execute
+    try {
+      await publish({
+        nodeId,
+        status: 'PENDING',
+      })
+      const execute = await executeModel({
+        modelId: model.id,
+        input: {
+          prompt: context.prompt as string,
+          referenceImageUrl: context.referenceImageUrl as string | undefined,
+          resolution,
+          aspectRatio,
+        },
+      })
+      return execute
+    } catch (error) {
+      await publish({
+        nodeId,
+        status: 'FAILED',
+      })
+      throw error
+    }
   })
+  const imageUrl = (result as any)?.data?.images?.[0]?.url
+
+  console.log('imageUrl', imageUrl)
 
   console.log('result', result)
 
@@ -80,5 +101,13 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
     return ingested
   })
 
-  return { ...context, imageUrl: result?.images[0]?.url }
+  await publish({
+    nodeId,
+    status: 'COMPLETED',
+    imageUrl,
+  })
+
+  console.log('context', context, 'result', result)
+
+  return { ...context, imageUrl }
 }

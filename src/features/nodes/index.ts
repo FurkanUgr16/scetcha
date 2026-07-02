@@ -6,5 +6,5 @@ import { GoogleImageNode } from './image-output/google/node'
 export const nodeComponents = {
   [NodeType.TEXT_INPUT]: TextInputNode,
   [NodeType.REFERENCE_IMAGES]: ReferenceImageNode,
-  [NodeType.GOOGLE_IAMGE_OUTPUT]: GoogleImageNode,
+  [NodeType.GOOGLE_IMAGE_OUTPUT]: GoogleImageNode,
 }

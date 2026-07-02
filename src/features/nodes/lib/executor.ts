@@ -8,7 +8,7 @@ import { NonRetriableError } from 'inngest'
 export const executors: Record<NodeType, ProjectExecution> = {
   [NodeType.TEXT_INPUT]: TextInputExecutor,
   [NodeType.REFERENCE_IMAGES]: ReferenceImageExecutor,
-  [NodeType.GOOGLE_IAMGE_OUTPUT]: GoogleImageExecutor as ProjectExecution,
+  [NodeType.GOOGLE_IMAGE_OUTPUT]: GoogleImageExecutor as ProjectExecution,
 }
 
 export const getExecutor = (nodeType: NodeType): ProjectExecution => {

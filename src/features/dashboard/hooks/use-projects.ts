@@ -112,11 +112,14 @@ export const useDeleteProject = () => {
 
 // execute project
 export const useExecuteProject = () => {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async ({ projectId }: { projectId: string }) => {
       await executeProject({ data: { id: projectId } })
     },
-    onSuccess: () => {
+    onSuccess: (_, { projectId }) => {
+      queryClient.invalidateQueries({ queryKey: ['projects', projectId] })
       toast.success('Project executed successfully')
     },
     onError: (error) => {

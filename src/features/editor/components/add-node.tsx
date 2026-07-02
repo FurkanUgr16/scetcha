@@ -84,7 +84,7 @@ export const ImageModels = () => {
           <DropdownMenuItem>
             <AddNode
               icon={'/logos/google-logo.png'}
-              type={NodeType.GOOGLE_IAMGE_OUTPUT}
+              type={NodeType.GOOGLE_IMAGE_OUTPUT}
               label="Google Models"
             />
           </DropdownMenuItem>

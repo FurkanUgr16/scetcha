@@ -10,10 +10,10 @@ import {
   type NodeChange,
   type EdgeChange,
   type Connection,
+  useReactFlow,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useTheme } from '#/components/theme-provider'
-
 import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 import { editorAtom } from '#/features/nodes/store/atom'
 import { useSetAtom } from 'jotai'
@@ -26,6 +26,9 @@ import type { NodeType } from '#/generated/prisma/enums'
 import { toast } from 'sonner'
 import { EditorHeader } from './editor-header'
 import EditorUserSettings from './editor-user-settings'
+import { useRealtime } from 'inngest/react'
+import { projectExecutionChannel } from '#/inngest/channels/project-execution'
+import { fetchProjectRealTime } from '#/features/nodes/lib/realtime'
 
 export const Editor = ({ projectId }: { projectId: string }) => {
   const { data: project } = useSuspenseProjectById(projectId)
@@ -35,6 +38,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
   const [mounted, setMounted] = useState(false)
   const [activeTool, setActiveTool] = useState<'select' | 'pan'>('select')
   const [isSaved, setIsSaved] = useState(false)
+  const channel = projectExecutionChannel({ projectId })
 
   const updateProject = useUpdateProject()
   const editor = useAtomValue(editorAtom)
@@ -72,6 +76,27 @@ export const Editor = ({ projectId }: { projectId: string }) => {
   }, 1000)
 
   const setEditorInstance = useSetAtom(editorAtom)
+
+  const { updateNodeData } = useReactFlow()
+
+  const { messages } = useRealtime({
+    channel,
+    topics: ['status'],
+    token: () => fetchProjectRealTime({ data: { projectId } }),
+  })
+
+  useEffect(() => {
+    const latest = messages.byTopic.status
+    if (!latest) return
+
+    const { nodeId, status, error, imageUrl } = latest.data
+
+    updateNodeData(nodeId, {
+      generationStatus: status,
+      ...(imageUrl ? { imageUrl } : {}),
+      ...(error ? { error } : {}),
+    })
+  }, [messages])
 
   useEffect(() => {
     setMounted(true)

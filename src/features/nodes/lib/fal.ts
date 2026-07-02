@@ -21,5 +21,6 @@ export const executeModel = async (execution: modelExecution) => {
   const result = await fal.subscribe(modelId, {
     input,
   })
+  console.log('executeModel result', result)
   return result
 }
