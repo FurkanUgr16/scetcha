@@ -10,6 +10,7 @@ export const executeProject = inngest.createFunction(
   {
     id: 'execute-project',
     triggers: [{ event: 'projects/execute.project' }],
+    retries: process.env.NODE_ENV === '' ? 3 : 0,
   },
   async ({ event, step }) => {
     const { projectId } = event.data

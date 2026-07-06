@@ -4,10 +4,8 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle,
   BaseNodeContent,
-  BaseNodeFooter,
 } from '#/components/base-node'
 import { ImageIcon, Type } from 'lucide-react'
-import { Button } from '#/components/ui/button'
 import type { Model } from './type'
 import { useUpdateNodeInternals } from '@xyflow/react'
 import { useEffect } from 'react'
@@ -84,9 +82,6 @@ export const ImageNodeTemplate = ({
           </BaseHandle>
         )}
       </BaseNodeContent>
-      <BaseNodeFooter className="flex items-end">
-        <Button size={'xs'}>Run Model</Button>
-      </BaseNodeFooter>
     </BaseNode>
   )
 }

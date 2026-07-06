@@ -14,9 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select'
-import { type NodeProps } from '@xyflow/react'
+import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../hooks/use-nodedata'
-import { useReactFlow } from '@xyflow/react'
 import { Spinner } from '#/components/ui/spinner'
 
 type GoogleNodeData = {
@@ -52,7 +51,7 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
       )
     }
 
-    setNodeData({ selectedModelId: val as string })
+    setNodeData({ selectedModelId: val })
   }
 
   const selectedModel = googleModels.find(
@@ -69,7 +68,7 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   return (
     <ImageNodeTemplate
-      className={`min-w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
+      className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
@@ -77,12 +76,18 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
       <div className="flex flex-col  gap-2">
         <div>
           {status === 'PENDING' ? (
-            <div className="space-y-2" style={{ aspectRatio }}>
+            <div
+              className=" flex flex-col items-center justify-center space-y-2"
+              style={{ aspectRatio }}
+            >
               <Spinner className="w-8 h-8 text-muted-foreground animate-spin" />
               <p className="text-muted-foreground text-xs">Generating...</p>
             </div>
           ) : status === 'FAILED' ? (
-            <div style={{ aspectRatio }}>
+            <div
+              className=" flex flex-col items-center justify-center space-y-2"
+              style={{ aspectRatio }}
+            >
               <CircleAlert className="w-8 h-8 text-destructive" />
               <p className="text-destructive text-xs">
                 Failed to generate image.
@@ -117,13 +122,11 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectGroup>
-                  {googleModels.map((model) => (
-                    <SelectItem key={model.id} value={model.id}>
-                      {model.modelName}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
+                {googleModels.map((model) => (
+                  <SelectItem key={model.id} value={model.id}>
+                    {model.modelName}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>

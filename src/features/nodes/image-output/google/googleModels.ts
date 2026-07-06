@@ -15,6 +15,18 @@ export const googleModels: Model[] = withProvider('google', [
     baseConst: 0.039,
   },
   {
+    id: 'google/nano-banana-2-lite',
+    modelName: 'Nano Banana 2 Lite',
+    modelType: 'textToImage',
+    baseConst: 0.3125,
+  },
+  {
+    id: 'google/nano-banana-lite/edit',
+    modelName: 'Nano Banana 2 Lite (Edit)',
+    modelType: 'imageEdit',
+    baseConst: 0.3125,
+  },
+  {
     id: 'fal-ai/nano-banana-2',
     modelName: 'Nano Banana 2',
     modelType: 'textToImage',

@@ -1,0 +1,112 @@
+import type { ProjectExecution } from '../../types/project-type'
+import { openAiModels } from './openaiModels'
+import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { NonRetriableError } from 'inngest'
+import { executeModel } from '../../lib/fal'
+import { polarClient } from '#/lib/polar'
+import type { SizeOption } from './node'
+import { getResolutionConst } from './node'
+
+type OpenAiImageData = {
+  selectedModelId: string
+  sizeOption: SizeOption
+  quality: 'low' | 'medium' | 'high'
+  width: number
+  height: number
+}
+
+export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
+  data,
+  context,
+  nodeId,
+  publish,
+  step,
+  userId,
+}) => {
+  const model = openAiModels.find((m) => m.id === data.selectedModelId)
+  const sizeOption = data.sizeOption
+  const quality = data.quality
+  const resolution = getResolutionConst(data.width, data.height)
+
+  if (!model) {
+    throw new NonRetriableError(`Model not found: ${data.selectedModelId}`)
+  }
+
+  const cost = calculateCredits(model, { quality, resolution })
+
+  const balance = await step.run('check-balance', async () => {
+    const state = await polarClient.customers.getStateExternal({
+      externalId: userId,
+    })
+
+    return state?.activeMeters[0]?.balance ?? 0
+  })
+
+  if (balance < cost) {
+    throw new NonRetriableError('Insufficient balance')
+  }
+
+  await publish({
+    nodeId,
+    status: 'STARTED',
+  })
+
+  const result = await step.run(`generate-${nodeId}`, async () => {
+    try {
+      await publish({
+        nodeId,
+        status: 'PENDING',
+      })
+
+      const execute = await executeModel({
+        modelId: model.id,
+        input: {
+          prompt: context.prompt as string,
+          referenceImageUrl: context.referenceImageUrl as string | undefined,
+          resolution,
+          quality,
+        },
+      })
+      return execute
+    } catch (error) {
+      await publish({
+        nodeId,
+        status: 'FAILED',
+      })
+      throw new NonRetriableError((error as Error).message)
+    }
+  })
+
+  const imageUrl = (result as any)?.data?.images?.[0]?.url
+
+  console.log('imageUrl', imageUrl)
+
+  console.log('result', result)
+
+  await step.run('ingest-credits', async () => {
+    const ingested = await polarClient.events.ingest({
+      events: [
+        {
+          name: 'openai-image-gen',
+          externalCustomerId: userId,
+          metadata: {
+            cost,
+            model: model.id,
+            resolution,
+            quality,
+          },
+        },
+      ],
+    })
+    console.log('ingested', ingested)
+    return ingested
+  })
+
+  await publish({
+    nodeId,
+    status: 'COMPLETED',
+    imageUrl,
+  })
+
+  return { ...context, imageUrl }
+}

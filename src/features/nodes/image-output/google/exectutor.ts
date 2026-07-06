@@ -72,7 +72,7 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
         nodeId,
         status: 'FAILED',
       })
-      throw error
+      throw new NonRetriableError((error as Error).message)
     }
   })
   const imageUrl = (result as any)?.data?.images?.[0]?.url

@@ -1,4 +1,3 @@
-import { toast } from 'sonner'
 import type { Model } from '../image-output/type'
 import { fal } from '@fal-ai/client'
 
@@ -13,6 +12,7 @@ type modelExecution = {
     referenceImageUrl?: string
     aspectRatio?: string
     resolution?: string
+    quality?: 'low' | 'medium' | 'high'
   }
 }
 

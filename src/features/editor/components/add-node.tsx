@@ -88,6 +88,13 @@ export const ImageModels = () => {
               label="Google Models"
             />
           </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/openai-logo.png'}
+              type={NodeType.OPENAI_IMAGE_OUTPUT}
+              label="OpenAI Models"
+            />
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

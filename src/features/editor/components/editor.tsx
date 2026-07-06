@@ -29,6 +29,7 @@ import EditorUserSettings from './editor-user-settings'
 import { useRealtime } from 'inngest/react'
 import { projectExecutionChannel } from '#/inngest/channels/project-execution'
 import { fetchProjectRealTime } from '#/features/nodes/lib/realtime'
+import { useRef } from 'react'
 
 export const Editor = ({ projectId }: { projectId: string }) => {
   const { data: project } = useSuspenseProjectById(projectId)
@@ -78,6 +79,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
   const setEditorInstance = useSetAtom(editorAtom)
 
   const { updateNodeData } = useReactFlow()
+  const lastMessageRef = useRef<string | null>(null)
 
   const { messages } = useRealtime({
     channel,
@@ -88,15 +90,18 @@ export const Editor = ({ projectId }: { projectId: string }) => {
   useEffect(() => {
     const latest = messages.byTopic.status
     if (!latest) return
+    const messageKey = `${latest.data.nodeId}-${latest.data.status}-${latest.data.imageUrl ?? ''}`
+
+    if (lastMessageRef.current === messageKey) return
+    lastMessageRef.current = messageKey
 
     const { nodeId, status, error, imageUrl } = latest.data
-
     updateNodeData(nodeId, {
       generationStatus: status,
       ...(imageUrl ? { imageUrl } : {}),
       ...(error ? { error } : {}),
     })
-  }, [messages])
+  }, [messages, updateNodeData])
 
   useEffect(() => {
     setMounted(true)

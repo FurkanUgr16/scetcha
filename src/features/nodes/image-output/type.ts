@@ -9,6 +9,12 @@ export type Model = {
     '2k': number
     '4k': number
   }
+
+  qualityOptions?: {
+    low: number
+    medium: number
+    high: number
+  }
 }
 
 export const withProvider = (
