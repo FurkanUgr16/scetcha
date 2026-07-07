@@ -17,22 +17,18 @@ type CostParams = {
   quality?: 'low' | 'medium' | 'high'
 }
 export const calculateCredits = (model: Model, params: CostParams) => {
-  const { resolution, duration, quality } = params
+  const { resolution, duration = 0, quality } = params
   const baseCost = Math.ceil(model.baseConst * 100)
 
   const resolutionCost = model.resolutionOptions?.[resolution ?? '1k'] ?? 1
 
   const qualityCost = model.qualityOptions?.[quality ?? 'high'] ?? 1
 
-  const durationCost = duration ?? 0
+  const totalCost = baseCost * resolutionCost * qualityCost
 
-  let totalCost = baseCost * resolutionCost
-
-  if (durationCost && durationCost > 0) {
-    return totalCost * durationCost
-  } else if (qualityCost) {
-    return totalCost * qualityCost
+  if (duration > 0) {
+    return totalCost * duration
   }
 
-  return Math.ceil(totalCost * 100)
+  return Math.ceil(totalCost)
 }

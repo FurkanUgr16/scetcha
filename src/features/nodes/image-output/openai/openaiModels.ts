@@ -14,8 +14,8 @@ export const openAiModels: Model[] = withProvider('openai', [
     },
 
     qualityOptions: {
-      low: 0.03,
-      medium: 0.25,
+      low: 0.08,
+      medium: 0.29,
       high: 1,
     },
   },

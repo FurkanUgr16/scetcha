@@ -1,0 +1,107 @@
+import type { ProjectExecution } from '../../types/project-type'
+import { klingModels } from './klingModels'
+import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { NonRetriableError } from 'inngest'
+import { executeModel } from '../../lib/fal'
+import { polarClient } from '#/lib/polar'
+
+type KlingImageData = {
+  selectedModelId: string
+  resolution: '1k' | '2k' | '4k'
+  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4' | '3:2' | '2:3' | '21: 9'
+}
+
+export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
+  data,
+  context,
+  nodeId,
+  publish,
+  step,
+  userId,
+}) => {
+  const model = klingModels.find((m) => m.id === data.selectedModelId)
+  const { resolution, aspectRatio } = data
+
+  if (!model) {
+    throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
+  }
+
+  const cost = calculateCredits(model, { resolution })
+
+  const balance = await step.run('check-balance', async () => {
+    const state = await polarClient.customers.getStateExternal({
+      externalId: userId,
+    })
+    console.log('state', state)
+    return state?.activeMeters[0]?.balance ?? 0
+  })
+
+  if (balance < cost) {
+    throw new NonRetriableError('Insufficient balance')
+  }
+
+  console.log('context', context)
+
+  await publish({
+    nodeId,
+    status: 'STARTED',
+  })
+
+  const result = await step.run(`generate-${nodeId}`, async () => {
+    try {
+      await publish({
+        nodeId,
+        status: 'PENDING',
+      })
+
+      const execute = await executeModel({
+        modelId: model.id,
+        input: {
+          prompt: context.prompt as string,
+          referenceImageUrl: context.referenceImageUrl as string,
+          aspectRatio,
+          resolution,
+        },
+      })
+      return execute
+    } catch (error) {
+      await publish({
+        nodeId,
+        status: 'FAILED',
+      })
+      throw new NonRetriableError((error as Error).message)
+    }
+  })
+  const imageUrl = (result as any)?.data?.images?.[0]?.url
+
+  console.log('imageUrl', imageUrl)
+
+  await step.run('ingest-credits', async () => {
+    const ingested = await polarClient.events.ingest({
+      events: [
+        {
+          name: 'kling-image-gen',
+          externalCustomerId: userId,
+          metadata: {
+            cost,
+            modelId: model.id,
+            resolution,
+            aspectRatio,
+          },
+        },
+      ],
+    })
+    console.log('ingested', ingested)
+    return ingested
+  })
+
+  await publish({
+    nodeId,
+    status: 'COMPLETED',
+    imageUrl,
+  })
+
+  console.log('context', context, 'result', result)
+
+  return { ...context, imageUrl }
+}

@@ -20,11 +20,10 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
   publish,
 }) => {
   const model = googleModels.find((m) => m.id === data.selectedModelId)
-  const resolution = data.resolution
-  const aspectRatio = data.aspectRatio
+  const { resolution, aspectRatio } = data
 
   if (!model) {
-    throw new Error(`Unknown model: ${data.selectedModelId}`)
+    throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
   }
 
   const cost = calculateCredits(model, { resolution })

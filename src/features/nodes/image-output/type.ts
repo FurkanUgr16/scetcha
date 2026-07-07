@@ -5,16 +5,12 @@ export type Model = {
   modelType: 'textToImage' | 'imageEdit' | 'textToVideo' | 'imageToVideo'
   baseConst: number
   resolutionOptions?: {
-    '1k': number
-    '2k': number
-    '4k': number
+    '1k'?: number
+    '2k'?: number
+    '4k'?: number
   }
 
-  qualityOptions?: {
-    low: number
-    medium: number
-    high: number
-  }
+  qualityOptions?: Record<'low' | 'medium' | 'high', number>
 }
 
 export const withProvider = (

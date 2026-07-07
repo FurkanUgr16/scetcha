@@ -19,14 +19,24 @@ import {
 import { Input } from '#/components/ui/input'
 
 const PRESET_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  default: { width: 1024, height: 1024 },
-  'square-hd': { width: 2048, height: 2048 },
+  square_hd: { width: 2048, height: 2048 },
   square: { width: 1024, height: 1024 },
-  'portrait-3-4': { width: 768, height: 1024 },
-  'portrait-9-16': { width: 576, height: 1024 },
-  'landscape-4-3': { width: 1024, height: 768 },
-  'landscape-16-9': { width: 1024, height: 576 },
+  portrait_4_3: { width: 768, height: 1024 },
+  portrait_16_9: { width: 576, height: 1024 },
+  landscape_4_3: { width: 1024, height: 768 },
+  landscape_16_9: { width: 1024, height: 576 },
   auto: { width: 1024, height: 1024 },
+}
+
+const SIZE_OPTION_LABELS: Record<string, string> = {
+  square_hd: 'Square HD',
+  square: 'Square',
+  portrait_4_3: 'Portrait 3:4',
+  portrait_16_9: 'Portrait 9:16',
+  landscape_4_3: 'Landscape 4:3',
+  landscape_16_9: 'Landscape 16:9',
+  auto: 'Auto',
+  custom: 'Custom',
 }
 
 export type SizeOption = keyof typeof PRESET_DIMENSIONS | 'custom'
@@ -48,7 +58,7 @@ export const getResolutionConst = (w: number, h: number) => {
   return '4k'
 }
 
-export const OpenAiNode = memo(({ data, id }: NodeProps) => {
+export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
   const status = (data.generationStatus as string) || 'STARTED'
   const { setEdges } = useReactFlow()
 
@@ -105,6 +115,8 @@ export const OpenAiNode = memo(({ data, id }: NodeProps) => {
   const toCapitalize = (str: string) => {
     return str.charAt(0).toUpperCase() + str.slice(1)
   }
+
+  const getSizeLabel = (option: string) => SIZE_OPTION_LABELS[option] ?? option
 
   return (
     <ImageNodeTemplate
@@ -202,13 +214,15 @@ export const OpenAiNode = memo(({ data, id }: NodeProps) => {
             onValueChange={handleSizeOptionChange}
           >
             <SelectTrigger className="w-full">
-              <SelectValue>{toCapitalize(nodeData.sizeOption)}</SelectValue>
+              <SelectValue>
+                {toCapitalize(getSizeLabel(nodeData.sizeOption))}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {Object.keys(PRESET_DIMENSIONS).map((option) => (
                   <SelectItem key={option} value={option}>
-                    {toCapitalize(option)}
+                    {getSizeLabel(option)}
                   </SelectItem>
                 ))}
                 <SelectItem key="custom" value="custom">
@@ -243,3 +257,5 @@ export const OpenAiNode = memo(({ data, id }: NodeProps) => {
     </ImageNodeTemplate>
   )
 })
+
+OpenAiImageNode.displayName = 'OpenAiImageNode'

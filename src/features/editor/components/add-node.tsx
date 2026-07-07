@@ -95,6 +95,13 @@ export const ImageModels = () => {
               label="OpenAI Models"
             />
           </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/kling-logo.png'}
+              type={NodeType.KLING_IMAGE_OUTPUT}
+              label="Kling Models"
+            />
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

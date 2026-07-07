@@ -24,9 +24,8 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
   userId,
 }) => {
   const model = openAiModels.find((m) => m.id === data.selectedModelId)
-  const sizeOption = data.sizeOption
-  const quality = data.quality
-  const resolution = getResolutionConst(data.width, data.height)
+  const { sizeOption, quality, width, height } = data
+  const resolution = getResolutionConst(width, height)
 
   if (!model) {
     throw new NonRetriableError(`Model not found: ${data.selectedModelId}`)
