@@ -18,9 +18,10 @@ type AddNodeProps = {
   icon: LucideIcon | string
   type: NodeType
   label?: string
+  className?: string
 }
 
-const AddNode = ({ icon: Icon, type, label }: AddNodeProps) => {
+const AddNode = ({ icon: Icon, type, label, className }: AddNodeProps) => {
   const { setNodes, screenToFlowPosition } = useReactFlow()
 
   const handleAddNode = () => {
@@ -51,7 +52,7 @@ const AddNode = ({ icon: Icon, type, label }: AddNodeProps) => {
     >
       {typeof Icon === 'string' ? (
         <div className="flex items-center justify-center gap-2">
-          <img src={Icon} width={20} height={20} />
+          <img src={Icon} width={20} height={20} className={className} />
           <span>{label}</span>
         </div>
       ) : (
@@ -83,23 +84,33 @@ export const ImageModels = () => {
           <DropdownMenuSeparator />
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/google-logo.png'}
+              icon={'/logos/google-logo.svg'}
               type={NodeType.GOOGLE_IMAGE_OUTPUT}
               label="Google Models"
             />
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/openai-logo.png'}
+              icon={'/logos/openai-logo.svg'}
               type={NodeType.OPENAI_IMAGE_OUTPUT}
               label="OpenAI Models"
+              className="dark:invert"
             />
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/kling-logo.png'}
+              icon={'/logos/kling-logo.svg'}
               type={NodeType.KLING_IMAGE_OUTPUT}
               label="Kling Models"
+              className="dark:invert"
+            />
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/xai-logo.svg'}
+              type={NodeType.XAI_IMAGE_OUTPUT}
+              label="XAI Models"
+              className="dark:invert"
             />
           </DropdownMenuItem>
         </DropdownMenuGroup>

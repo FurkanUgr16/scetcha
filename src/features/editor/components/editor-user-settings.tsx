@@ -34,12 +34,12 @@ const EditorUserSettings = ({
 
           <Separator orientation="vertical" />
 
-          <Button variant={'link'} className="text-white">
+          <Button variant={'ghost'} className="text-white">
             {creditLoading ? (
               <Spinner className="animate-spin" />
             ) : (
               <Link to="/settings/billing">
-                Total Credits: {credits?.result?.items[0]?.balance}
+                {credits?.result?.items[0]?.balance} Credits
               </Link>
             )}
           </Button>

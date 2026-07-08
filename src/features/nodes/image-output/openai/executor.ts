@@ -6,6 +6,7 @@ import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
 import type { SizeOption } from './node'
 import { getResolutionConst } from './node'
+import type { ImagesType } from '../type'
 
 type OpenAiImageData = {
   selectedModelId: string
@@ -66,7 +67,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
           quality,
         },
       })
-      return execute
+      return execute as unknown as ImagesType
     } catch (error) {
       await publish({
         nodeId,
@@ -76,7 +77,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
     }
   })
 
-  const imageUrl = (result as any)?.data?.images?.[0]?.url
+  const imageUrl = result.images[0].url
 
   console.log('imageUrl', imageUrl)
 
@@ -93,6 +94,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
             model: model.id,
             resolution,
             quality,
+            sizeOption,
           },
         },
       ],

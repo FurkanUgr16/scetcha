@@ -1,3 +1,6 @@
+import { setContext } from '@sentry/tanstackstart-react'
+import { Type } from 'lucide-react'
+
 export type Model = {
   modelProvider: string
   id: string
@@ -18,4 +21,17 @@ export const withProvider = (
   models: Omit<Model, 'modelProvider'>[],
 ) => {
   return models.map((model) => ({ ...model, modelProvider: provider }))
+}
+
+export type ImagesType = {
+  images: [
+    {
+      url: string
+      content_type: 'image/jpeg'
+      file_name?: string
+      file_size?: number
+      width?: number
+      height?: number
+    },
+  ]
 }

@@ -17,7 +17,7 @@ import { useTheme } from '#/components/theme-provider'
 import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 import { editorAtom } from '#/features/nodes/store/atom'
 import { useSetAtom } from 'jotai'
-import { nodeComponents } from '#/features/nodes'
+import { nodeComponents } from '#/features/nodes/nodeComponents'
 import { Controls } from './controls'
 import { useDebouncedCallback } from 'use-debounce'
 import { useUpdateProject } from '#/features/dashboard/hooks/use-projects'
@@ -30,6 +30,7 @@ import { useRealtime } from 'inngest/react'
 import { projectExecutionChannel } from '#/inngest/channels/project-execution'
 import { fetchProjectRealTime } from '#/features/nodes/lib/realtime'
 import { useRef } from 'react'
+import { useCreditsMutation } from '#/features/dashboard/hooks/use-credits'
 
 export const Editor = ({ projectId }: { projectId: string }) => {
   const { data: project } = useSuspenseProjectById(projectId)
@@ -40,6 +41,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
   const [activeTool, setActiveTool] = useState<'select' | 'pan'>('select')
   const [isSaved, setIsSaved] = useState(false)
   const channel = projectExecutionChannel({ projectId })
+  const invalidateCredits = useCreditsMutation()
 
   const updateProject = useUpdateProject()
   const editor = useAtomValue(editorAtom)
@@ -101,7 +103,10 @@ export const Editor = ({ projectId }: { projectId: string }) => {
       ...(imageUrl ? { imageUrl } : {}),
       ...(error ? { error } : {}),
     })
-  }, [messages, updateNodeData])
+    if (status === 'COMPLETED') {
+      invalidateCredits()
+    }
+  }, [messages, updateNodeData, invalidateCredits])
 
   useEffect(() => {
     setMounted(true)

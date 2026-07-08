@@ -136,7 +136,7 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
               <Select
                 value={nodeData.resolution}
                 onValueChange={(val) =>
-                  setNodeData({ resolution: val as '1k' | '2k' | '4k' })
+                  setNodeData({ resolution: val as typeof nodeData.resolution })
                 }
               >
                 <SelectTrigger className="w-full">
@@ -145,11 +145,9 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
                 <SelectContent>
                   <SelectGroup>
                     {(
-                      Object.keys(selectedModel.resolutionOptions) as (
-                        | '1k'
-                        | '2k'
-                        | '4k'
-                      )[]
+                      Object.keys(
+                        selectedModel.resolutionOptions,
+                      ) as (typeof nodeData.resolution)[]
                     ).map((res) => (
                       <SelectItem key={res} value={res}>
                         {res}

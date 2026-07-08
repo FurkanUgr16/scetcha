@@ -25,6 +25,7 @@ import { toast } from 'sonner'
 import { Spinner } from '#/components/ui/spinner'
 import { Separator } from '#/components/ui/separator'
 import { useNodeData } from '../image-output/hooks/use-nodedata'
+import { CircleCheckBig } from 'lucide-react'
 
 type ReferenceImageNodeData = {
   imageUrl: string | null
@@ -88,10 +89,21 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
     })
   }, [id, deleteImage, setNodeData])
 
+  const status = (data.generationStatus as string) || 'STARTED'
+
   return (
-    <BaseNode className="max-w-[300px]">
+    <BaseNode
+      className={`min-w-75 transition-colors duration-300 ${status === 'COMPLETED' && 'ring-2 ring-green-500'}`}
+    >
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>Reference Image</BaseNodeHeaderTitle>
+        {status === 'PENDING' ? (
+          <Spinner className="w-8 h-8 text-muted-foreground animate-spin" />
+        ) : (
+          status === 'COMPLETED' && (
+            <CircleCheckBig className="w-8 h-8 text-green-500" />
+          )
+        )}
       </BaseNodeHeader>
       <BaseNodeContent>
         <FileUpload

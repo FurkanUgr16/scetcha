@@ -10,6 +10,8 @@ import {
 } from '#/components/base-node'
 import { BaseHandle } from '#/components/base-handle'
 import { useNodeData } from '../image-output/hooks/use-nodedata'
+import { Spinner } from '#/components/ui/spinner'
+import { CircleCheckBig } from 'lucide-react'
 
 type TextInputNodeData = {
   prompt: string
@@ -21,10 +23,21 @@ export const TextInputNode = memo(({ id, data }: NodeProps) => {
     ...(data as Partial<TextInputNodeData>),
   })
 
+  const status = (data.generationStatus as string) || 'STARTED'
+
   return (
-    <BaseNode className="min-w-75">
-      <BaseNodeHeader>
+    <BaseNode
+      className={`w-100 transition-colors duration-300 ${status === 'COMPLETED' && 'ring-2 ring-green-500'}`}
+    >
+      <BaseNodeHeader className="space-x-2">
         <BaseNodeHeaderTitle>Text</BaseNodeHeaderTitle>
+        {status === 'PENDING' ? (
+          <Spinner className="w-8 h-8 text-muted-foreground animate-spin" />
+        ) : (
+          status === 'COMPLETED' && (
+            <CircleCheckBig className="w-8 h-8 text-green-500" />
+          )
+        )}
       </BaseNodeHeader>
       <BaseNodeContent>
         <Textarea

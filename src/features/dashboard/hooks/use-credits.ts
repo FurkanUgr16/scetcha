@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getCredits } from '../lib/credits'
 
 export const useCredits = () => {
@@ -6,4 +6,13 @@ export const useCredits = () => {
     queryKey: ['credits'],
     queryFn: getCredits,
   })
+}
+
+export const useCreditsMutation = () => {
+  const queryClient = useQueryClient()
+
+  return () =>
+    queryClient.invalidateQueries({
+      queryKey: ['credits'],
+    })
 }

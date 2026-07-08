@@ -4,6 +4,7 @@ import { calculateCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
 import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
+import type { ImagesType } from '../type'
 
 type GoogleImageData = {
   selectedModelId: (typeof googleModels)[number]['id']
@@ -65,7 +66,7 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
           aspectRatio,
         },
       })
-      return execute
+      return execute as unknown as ImagesType
     } catch (error) {
       await publish({
         nodeId,
@@ -74,7 +75,7 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
       throw new NonRetriableError((error as Error).message)
     }
   })
-  const imageUrl = (result as any)?.data?.images?.[0]?.url
+  const imageUrl = result.images[0]?.url
 
   console.log('imageUrl', imageUrl)
 
