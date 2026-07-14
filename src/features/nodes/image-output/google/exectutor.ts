@@ -66,7 +66,7 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
           aspectRatio,
         },
       })
-      return execute as unknown as ImagesType
+      return execute
     } catch (error) {
       await publish({
         nodeId,

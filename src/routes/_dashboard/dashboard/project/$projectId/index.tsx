@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { Editor } from '#/features/editor/components/editor'
 import { Spinner } from '#/components/ui/spinner'
 import { ReactFlowProvider } from '@xyflow/react'
+import { useSuspenseProjectById } from '#/features/dashboard/hooks/use-projects'
 
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
@@ -11,10 +12,9 @@ export const Route = createFileRoute(
   component: RouteComponent,
   notFoundComponent: () => <div>Project not found</div>,
   loader: async ({ context, params }) => {
-    const project = await context.queryClient.ensureQueryData(
+    await context.queryClient.ensureQueryData(
       projectQueryOptionsById(params.projectId),
     )
-    return project
   },
 })
 
@@ -27,8 +27,10 @@ const LoadingState = () => {
 }
 
 function RouteComponent() {
-  const { project } = Route.useLoaderData()
-
+  const { projectId } = Route.useParams()
+  const {
+    data: { project },
+  } = useSuspenseProjectById(projectId)
   return (
     <ReactFlowProvider>
       <Suspense fallback={<LoadingState />}>

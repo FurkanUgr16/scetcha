@@ -67,7 +67,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
           quality,
         },
       })
-      return execute as unknown as ImagesType
+      return execute
     } catch (error) {
       await publish({
         nodeId,

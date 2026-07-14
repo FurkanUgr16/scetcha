@@ -29,6 +29,10 @@ export const projectQueryOptionsById = (id: string) =>
     enabled: !!id,
   })
 
+export const useSuspenseProjects = () => {
+  return useSuspenseQuery(projectsQueryOptions)
+}
+
 export const useSuspenseProjectById = (id: string) => {
   return useSuspenseQuery(projectQueryOptionsById(id))
 }
@@ -72,6 +76,8 @@ export const useUpdateProjectName = () => {
 }
 
 export const useUpdateProject = () => {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async (data: {
       id: string
@@ -88,6 +94,13 @@ export const useUpdateProject = () => {
         targetHandle: string | null
       }>
     }) => updateProject({ data }),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ['projects', id] })
+    },
+    onError: (error: Error, { id }) => {
+      toast.error(`Failed to update project ${error.message}`)
+      queryClient.invalidateQueries({ queryKey: ['projects', id] })
+    },
   })
 }
 

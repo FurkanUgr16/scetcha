@@ -1,4 +1,4 @@
-import type { Model } from '../image-output/type'
+import type { ImagesType, Model } from '../image-output/type'
 import { fal } from '@fal-ai/client'
 
 fal.config({
@@ -22,5 +22,5 @@ export const executeModel = async (execution: modelExecution) => {
     input,
   })
   console.log('executeModel result', result)
-  return result
+  return result as unknown as ImagesType
 }

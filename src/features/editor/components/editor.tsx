@@ -76,7 +76,7 @@ export const Editor = ({ projectId }: { projectId: string }) => {
       toast.error((error as Error).message)
       setIsSaved(false)
     }
-  }, 1000)
+  }, 1500)
 
   const setEditorInstance = useSetAtom(editorAtom)
 

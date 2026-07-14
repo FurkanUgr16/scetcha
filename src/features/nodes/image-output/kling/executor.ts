@@ -64,7 +64,7 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
           resolution,
         },
       })
-      return execute as unknown as ImagesType
+      return execute
     } catch (error) {
       await publish({
         nodeId,

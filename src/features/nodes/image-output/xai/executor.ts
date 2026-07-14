@@ -71,7 +71,7 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
           aspectRatio,
         },
       })
-      return execute as unknown as ImagesType
+      return execute
     } catch (error) {
       await publish({
         nodeId,
