@@ -4,6 +4,7 @@ import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
 import {
   projectsQueryOptions,
   useSuspenseProjects,
+  SIDEBAR_PARAMS,
 } from '#/features/dashboard/hooks/use-projects'
 import { getSession } from '#/lib/auth.functions'
 import {
@@ -28,14 +29,18 @@ export const Route = createFileRoute('/_dashboard')({
     return { user: session.user }
   },
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(projectsQueryOptions)
+    const { queryClient } = context
+    await queryClient.ensureQueryData(projectsQueryOptions(SIDEBAR_PARAMS))
   },
   component: RouteComponent,
 })
 
 function RouteComponent() {
   const { user } = Route.useRouteContext()
-  const { data: projects } = useSuspenseProjects()
+
+  const {
+    data: { projects },
+  } = useSuspenseProjects(SIDEBAR_PARAMS)
   const { projectId } = useParams({ strict: false })
 
   if (projectId) {

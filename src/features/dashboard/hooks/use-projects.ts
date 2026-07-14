@@ -16,11 +16,26 @@ import {
 import { updateProject } from '../data/project'
 import type { NodeType } from '#/generated/prisma/enums'
 import { executeProject } from '../data/project'
+import { useQueryStates } from 'nuqs'
+import { paginationParams, type PaginationParams } from '../lib/params'
+import { PAGINATION } from '#/lib/pagination'
 
-export const projectsQueryOptions = queryOptions({
-  queryKey: ['projects'],
-  queryFn: () => getProject(),
-})
+export const useProjectsParams = () => {
+  return useQueryStates(paginationParams)
+}
+
+export const projectsQueryOptions = (
+  params: PaginationParams = {
+    page: PAGINATION.DEFAULT_PAGE,
+    pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+    search: '',
+  },
+) => {
+  return queryOptions({
+    queryKey: ['projects', params],
+    queryFn: () => getProject({ data: params }),
+  })
+}
 
 export const projectQueryOptionsById = (id: string) =>
   queryOptions({
@@ -29,8 +44,14 @@ export const projectQueryOptionsById = (id: string) =>
     enabled: !!id,
   })
 
-export const useSuspenseProjects = () => {
-  return useSuspenseQuery(projectsQueryOptions)
+export const SIDEBAR_PARAMS: PaginationParams = {
+  page: 1,
+  pageSize: 100,
+  search: '',
+}
+
+export const useSuspenseProjects = (params?: PaginationParams) => {
+  return useSuspenseQuery(projectsQueryOptions(params))
 }
 
 export const useSuspenseProjectById = (id: string) => {
@@ -112,7 +133,14 @@ export const useDeleteProject = () => {
     mutationFn: ({ id }: { id: string }) => deleteProject({ data: { id } }),
     onSuccess: async () => {
       toast.success('Project deleted successfully')
-      router.navigate({ to: '/dashboard' })
+      router.navigate({
+        to: '/dashboard',
+        search: {
+          page: PAGINATION.DEFAULT_PAGE,
+          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+          search: '',
+        },
+      })
       await queryClient.invalidateQueries({
         queryKey: ['projects'],
       })

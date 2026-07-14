@@ -4,6 +4,7 @@ import { prisma } from '#/db'
 import * as z from 'zod'
 import { NodeType } from '#/generated/prisma/enums'
 import { sendProjectExecution } from '../lib/project-execution'
+import { searchSchema } from '../lib/params'
 
 type NodeData = {
   id: string
@@ -22,17 +23,41 @@ type EdgeData = {
 
 // get all project
 export const getProject = createServerFn({ method: 'GET' })
+  .inputValidator(searchSchema)
   .middleware([projectFnMiddeware])
-  .handler(async ({ context }) => {
-    const projects = await prisma.project.findMany({
-      where: {
-        userId: context.user.id,
-      },
-      orderBy: {
-        createdAt: 'asc',
-      },
-    })
-    return projects
+  .handler(async ({ context, data }) => {
+    const { page, pageSize, search } = data
+    const [projects, totalProjects] = await Promise.all([
+      prisma.project.findMany({
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        where: {
+          userId: context.user.id,
+          name: { contains: search, mode: 'insensitive' },
+        },
+        orderBy: {
+          updatedAt: 'desc',
+        },
+      }),
+      prisma.project.count({
+        where: {
+          userId: context.user.id,
+          name: { contains: search, mode: 'insensitive' },
+        },
+      }),
+    ])
+    const totalPages = Math.ceil(totalProjects / pageSize)
+    const hasNextPage = page < totalPages
+    const hasPreviousPage = page > 1
+    return {
+      projects,
+      page,
+      pageSize,
+      totalProjects,
+      totalPages,
+      hasNextPage,
+      hasPreviousPage,
+    }
   })
 
 // get project by id
