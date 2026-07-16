@@ -6,19 +6,19 @@ import {
   BaseNodeContent,
   BaseNodeFooter,
 } from '#/components/base-node'
-import { ImageIcon, Type } from 'lucide-react'
-import type { Model } from './type'
-import { useUpdateNodeInternals } from '@xyflow/react'
+import { Image, Type } from 'lucide-react'
+
+import { useUpdateNodeInternals, Position } from '@xyflow/react'
 import { useEffect } from 'react'
-import { Position } from '@xyflow/react'
 import { Button } from '#/components/ui/button'
 import { Download } from 'lucide-react'
 import { Spinner } from '#/components/ui/spinner'
+import type { ImageModel } from './type'
 
 type ImageNodeTemplateProps = {
   id: string
   children: React.ReactNode
-  selectedModel: Model
+  selectedModel: ImageModel
   cost: number
   className?: string
   onDownload: () => void
@@ -64,7 +64,7 @@ export const ImageNodeTemplate = ({
             connection.targetHandle === 'target-image'
           }
         >
-          <ImageIcon className="w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
 
         <BaseHandle
@@ -88,7 +88,7 @@ export const ImageNodeTemplate = ({
               connection.sourceHandle === 'source-image'
             }
           >
-            <ImageIcon className="w-4 h-4 text-muted-foreground pointer-events-none" />
+            <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
           </BaseHandle>
         )}
       </BaseNodeContent>

@@ -1,7 +1,7 @@
-import type { Model } from '../type'
-import { withProvider } from '../type'
+import type { ImageModel } from '../type'
+import { withImageProvider } from '../type'
 
-export const openAiModels: Model[] = withProvider('openai', [
+export const openAiModels: ImageModel[] = withImageProvider('openai', [
   {
     id: 'openai/gpt-image-2',
     modelName: 'GPT Image 2',

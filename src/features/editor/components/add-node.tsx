@@ -12,7 +12,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '#/components/ui/dropdown-menu'
-import { ImageIcon } from 'lucide-react'
+import { Image } from 'lucide-react'
+import { Video } from 'lucide-react'
 
 type AddNodeProps = {
   icon: LucideIcon | string
@@ -75,7 +76,7 @@ export const ImageModels = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-xl">
-          <ImageIcon className="w-5 h-5" />
+          <Image className="w-5 h-5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-full">
@@ -117,4 +118,8 @@ export const ImageModels = () => {
       </DropdownMenuContent>
     </DropdownMenu>
   )
+}
+
+export const VideoModels = () => {
+  return <AddNode icon={Video} type={NodeType.VIDEO_OUTPUT} />
 }

@@ -1,7 +1,7 @@
-import type { Model } from '../type'
-import { withProvider } from '../type'
+import type { ImageModel } from '../type'
+import { withImageProvider } from '../type'
 
-export const googleModels: Model[] = withProvider('google', [
+export const googleModels: ImageModel[] = withImageProvider('google', [
   {
     id: 'fal-ai/nano-banana',
     modelName: 'Nano Banana',

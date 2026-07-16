@@ -1,4 +1,5 @@
 import type { ProjectExecution } from '../types/project-type'
+import { JobStatus } from '#/generated/prisma/enums'
 
 type ReferenceImageExecutorParams = Record<string, unknown>
 
@@ -7,7 +8,7 @@ export const ReferenceImageExecutor: ProjectExecution<
 > = async ({ data, nodeId, context, publish }) => {
   await publish({
     nodeId,
-    status: 'PENDING',
+    status: JobStatus.PENDING,
   })
   const result = {
     ...context,
@@ -16,7 +17,7 @@ export const ReferenceImageExecutor: ProjectExecution<
   }
   await publish({
     nodeId,
-    status: 'COMPLETED',
+    status: JobStatus.COMPLETED,
   })
   return result
 }

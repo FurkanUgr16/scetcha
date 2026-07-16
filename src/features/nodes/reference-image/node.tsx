@@ -26,6 +26,7 @@ import { Spinner } from '#/components/ui/spinner'
 import { Separator } from '#/components/ui/separator'
 import { useNodeData } from '../image-output/hooks/use-nodedata'
 import { CircleCheckBig } from 'lucide-react'
+import type { JobStatus } from '#/generated/prisma/enums'
 
 type ReferenceImageNodeData = {
   imageUrl: string | null
@@ -89,7 +90,7 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
     })
   }, [id, deleteImage, setNodeData])
 
-  const status = (data.generationStatus as string) || 'STARTED'
+  const status = data.generationStatus as JobStatus
 
   return (
     <BaseNode

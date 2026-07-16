@@ -12,6 +12,7 @@ import { BaseHandle } from '#/components/base-handle'
 import { useNodeData } from '../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { CircleCheckBig } from 'lucide-react'
+import type { JobStatus } from '#/generated/prisma/enums'
 
 type TextInputNodeData = {
   prompt: string
@@ -23,7 +24,7 @@ export const TextInputNode = memo(({ id, data }: NodeProps) => {
     ...(data as Partial<TextInputNodeData>),
   })
 
-  const status = (data.generationStatus as string) || 'STARTED'
+  const status = data.generationStatus as JobStatus
 
   return (
     <BaseNode

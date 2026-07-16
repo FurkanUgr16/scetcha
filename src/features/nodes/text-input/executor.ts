@@ -1,4 +1,5 @@
 import type { ProjectExecution } from '../types/project-type'
+import { JobStatus } from '#/generated/prisma/enums'
 
 type TextInputExecutorParams = Record<string, unknown>
 
@@ -7,7 +8,7 @@ export const TextInputExecutor: ProjectExecution<
 > = async ({ data, context, publish, nodeId }) => {
   await publish({
     nodeId,
-    status: 'PENDING',
+    status: JobStatus.PENDING,
   })
   const result = {
     ...context,
@@ -15,7 +16,7 @@ export const TextInputExecutor: ProjectExecution<
   }
   await publish({
     nodeId,
-    status: 'COMPLETED',
+    status: JobStatus.COMPLETED,
   })
 
   return result

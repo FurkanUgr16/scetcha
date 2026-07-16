@@ -1,7 +1,7 @@
-import { withProvider } from '../type'
-import type { Model } from '../type'
+import { withImageProvider } from '../type'
+import type { ImageModel } from '../type'
 
-export const xaiModels: Model[] = withProvider('xai', [
+export const xaiModels: ImageModel[] = withImageProvider('xai', [
   {
     id: 'xai/grok-imagine-image',
     modelName: 'Grok Imagine',

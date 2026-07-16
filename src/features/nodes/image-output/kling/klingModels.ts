@@ -1,7 +1,7 @@
-import type { Model } from '../type'
-import { withProvider } from '../type'
+import type { ImageModel } from '../type'
+import { withImageProvider } from '../type'
 
-export const klingModels: Model[] = withProvider('kling', [
+export const klingModels: ImageModel[] = withImageProvider('kling', [
   {
     id: 'fal-ai/kling-image/v3/text-to-image',
     modelName: 'Kling Image v3',

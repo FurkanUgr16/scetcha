@@ -1,11 +1,8 @@
-import { setContext } from '@sentry/tanstackstart-react'
-import { Type } from 'lucide-react'
-
-export type Model = {
+export type ImageModel = {
   modelProvider: string
   id: string
   modelName: string
-  modelType: 'textToImage' | 'imageEdit' | 'textToVideo' | 'imageToVideo'
+  modelType: 'textToImage' | 'imageEdit'
   baseConst: number
   resolutionOptions?: {
     '1k'?: number
@@ -16,10 +13,10 @@ export type Model = {
   qualityOptions?: Record<'low' | 'medium' | 'high', number>
 }
 
-export const withProvider = (
+export const withImageProvider = (
   provider: string,
-  models: Omit<Model, 'modelProvider'>[],
-) => {
+  models: Omit<ImageModel, 'modelProvider'>[],
+): ImageModel[] => {
   return models.map((model) => ({ ...model, modelProvider: provider }))
 }
 
