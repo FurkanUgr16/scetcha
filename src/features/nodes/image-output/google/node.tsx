@@ -5,6 +5,8 @@ import { googleModels } from './googleModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
 import { CircleAlert } from 'lucide-react'
+import { useImageDownload } from '../hooks/use-image-download'
+import type { JobStatus } from '#/generated/prisma/enums'
 
 import {
   Select,
@@ -27,7 +29,7 @@ type GoogleNodeData = {
 
 export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   const ASPECT_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:4']
-  const status = (data.generationStatus as string) || 'STARTED'
+  const status = data.generationStatus as JobStatus
 
   const { setEdges } = useReactFlow()
   const [nodeData, setNodeData] = useNodeData<GoogleNodeData>(id, {
@@ -37,6 +39,8 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
     imageUrl: null,
     ...(data as Partial<GoogleNodeData>),
   })
+
+  const downloadImage = useImageDownload()
 
   //get other datas from previous node
 
@@ -66,12 +70,22 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   const unipicRatio = w / h
   const aspectRatio = nodeData.aspectRatio.replace(':', '/')
 
+  const handleDownload = () => {
+    if (!nodeData.imageUrl) return
+    downloadImage.mutate(nodeData.imageUrl)
+  }
+
   return (
     <ImageNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
+      onDownload={handleDownload}
+      disabled={
+        !nodeData.imageUrl || downloadImage.isPending || status !== 'COMPLETED'
+      }
+      loading={downloadImage.isPending}
     >
       <div className="flex flex-col  gap-2">
         <div>

@@ -5,6 +5,7 @@ import { NonRetriableError } from 'inngest'
 import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
 import type { ImagesType } from '../type'
+import { JobStatus } from '#/generated/prisma/enums'
 
 type KlingImageData = {
   selectedModelId: string
@@ -43,16 +44,11 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
 
   console.log('context', context)
 
-  await publish({
-    nodeId,
-    status: 'STARTED',
-  })
-
   const result = await step.run(`generate-${nodeId}`, async () => {
     try {
       await publish({
         nodeId,
-        status: 'PENDING',
+        status: JobStatus.PENDING,
       })
 
       const execute = await executeModel({
@@ -64,11 +60,11 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
           resolution,
         },
       })
-      return execute
+      return execute as unknown as ImagesType
     } catch (error) {
       await publish({
         nodeId,
-        status: 'FAILED',
+        status: JobStatus.FAILED,
       })
       throw new NonRetriableError((error as Error).message)
     }
@@ -98,7 +94,7 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
 
   await publish({
     nodeId,
-    status: 'COMPLETED',
+    status: JobStatus.COMPLETED,
     imageUrl,
   })
 

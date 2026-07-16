@@ -16,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select'
+import type { JobStatus } from '#/generated/prisma/enums'
+import { useImageDownload } from '../hooks/use-image-download'
 
 type KlingNodeProps = {
   selectedModelId: string
@@ -25,7 +27,7 @@ type KlingNodeProps = {
 }
 
 export const KlingImageNode = memo(({ data, id }: NodeProps) => {
-  const status = (data.generationStatus as string) || 'STARTED'
+  const status = data.generationStatus as JobStatus
 
   const { setEdges } = useReactFlow()
 
@@ -36,6 +38,9 @@ export const KlingImageNode = memo(({ data, id }: NodeProps) => {
     imageUrl: null,
     ...(data as Partial<KlingNodeProps>),
   })
+
+  const downloadImage = useImageDownload()
+
   const ASPECT_RATIOS = [
     '1:1',
     '16:9',
@@ -73,12 +78,22 @@ export const KlingImageNode = memo(({ data, id }: NodeProps) => {
   const unipicRatio = w / h
   const aspectRatio = nodeData.aspectRatio.replace(':', '/')
 
+  const handleDownload = () => {
+    if (!nodeData.imageUrl) return
+    downloadImage.mutate(nodeData.imageUrl)
+  }
+
   return (
     <ImageNodeTemplate
       id={id}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
+      onDownload={handleDownload}
+      loading={downloadImage.isPending}
+      disabled={
+        !nodeData.imageUrl || downloadImage.isPending || status !== 'COMPLETED'
+      }
     >
       <div className="flex flex-col gap-2">
         <div>

@@ -13,6 +13,7 @@ type modelExecution = {
     aspectRatio?: string
     resolution?: string
     quality?: 'low' | 'medium' | 'high'
+    duration?: number
   }
 }
 
@@ -22,5 +23,5 @@ export const executeModel = async (execution: modelExecution) => {
     input,
   })
   console.log('executeModel result', result)
-  return result as unknown as ImagesType
+  return result
 }

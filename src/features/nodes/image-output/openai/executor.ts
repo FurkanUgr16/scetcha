@@ -7,6 +7,7 @@ import { polarClient } from '#/lib/polar'
 import type { SizeOption } from './node'
 import { getResolutionConst } from './node'
 import type { ImagesType } from '../type'
+import { JobStatus } from '#/generated/prisma/enums'
 
 type OpenAiImageData = {
   selectedModelId: string
@@ -46,16 +47,11 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
     throw new NonRetriableError('Insufficient balance')
   }
 
-  await publish({
-    nodeId,
-    status: 'STARTED',
-  })
-
   const result = await step.run(`generate-${nodeId}`, async () => {
     try {
       await publish({
         nodeId,
-        status: 'PENDING',
+        status: JobStatus.PENDING,
       })
 
       const execute = await executeModel({
@@ -67,11 +63,11 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
           quality,
         },
       })
-      return execute
+      return execute as unknown as ImagesType
     } catch (error) {
       await publish({
         nodeId,
-        status: 'FAILED',
+        status: JobStatus.FAILED,
       })
       throw new NonRetriableError((error as Error).message)
     }
@@ -105,7 +101,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
 
   await publish({
     nodeId,
-    status: 'COMPLETED',
+    status: JobStatus.COMPLETED,
     imageUrl,
   })
 

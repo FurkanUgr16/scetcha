@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import { Input } from '#/components/ui/input'
+import type { JobStatus } from '#/generated/prisma/enums'
+import { useImageDownload } from '../hooks/use-image-download'
 
 const PRESET_DIMENSIONS: Record<string, { width: number; height: number }> = {
   square_hd: { width: 2048, height: 2048 },
@@ -59,7 +61,7 @@ export const getResolutionConst = (w: number, h: number) => {
 }
 
 export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
-  const status = (data.generationStatus as string) || 'STARTED'
+  const status = data.generationStatus as JobStatus
   const { setEdges } = useReactFlow()
 
   const [nodeData, setNodeData] = useNodeData<OpenAiNodeData>(id, {
@@ -71,6 +73,8 @@ export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
     imageUrl: null,
     ...(data as Partial<OpenAiNodeData>),
   })
+
+  const downloadImage = useImageDownload()
 
   const handleSizeOptionChange = (val: SizeOption) => {
     const option = val as SizeOption
@@ -118,12 +122,22 @@ export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
 
   const getSizeLabel = (option: string) => SIZE_OPTION_LABELS[option] ?? option
 
+  const handleDownload = () => {
+    if (!nodeData.imageUrl) return
+    downloadImage.mutate(nodeData.imageUrl)
+  }
+
   return (
     <ImageNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
+      onDownload={handleDownload}
+      disabled={
+        !nodeData.imageUrl || downloadImage.isPending || status !== 'COMPLETED'
+      }
+      loading={downloadImage.isPending}
     >
       <div className="flex flex-col gap-2">
         <div>

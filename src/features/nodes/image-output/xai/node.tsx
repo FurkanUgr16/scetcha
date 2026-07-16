@@ -5,6 +5,8 @@ import { xaiModels } from './xaiModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
 import { CircleAlert } from 'lucide-react'
+import type { JobStatus } from '#/generated/prisma/enums'
+import { useImageDownload } from '../hooks/use-image-download'
 
 import {
   Select,
@@ -43,7 +45,10 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
     imageUrl: null,
     ...(data as Partial<XaiNodeData>),
   })
-  const status = (data.generationStatus as string) || 'STARTED'
+
+  const downloadImage = useImageDownload()
+
+  const status = data.generationStatus as JobStatus
 
   const ASPECT_RATIO = [
     '1:1',
@@ -82,12 +87,22 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
   const unipicRatio = w / h
   const aspectRatio = nodeData.aspectRatio.replace(':', '/')
 
+  const handleDownload = () => {
+    if (!nodeData.imageUrl) return
+    downloadImage.mutate(nodeData.imageUrl)
+  }
+
   return (
     <ImageNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
+      onDownload={handleDownload}
+      disabled={
+        !nodeData.imageUrl || downloadImage.isPending || status !== 'COMPLETED'
+      }
+      loading={downloadImage.isPending}
     >
       <div className="flex flex-col gap-2">
         <div>

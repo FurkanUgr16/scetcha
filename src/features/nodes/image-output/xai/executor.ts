@@ -5,6 +5,7 @@ import { NonRetriableError } from 'inngest'
 import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
 import type { ImagesType } from '../type'
+import { JobStatus } from '#/generated/prisma/enums'
 
 type XAIImageData = {
   selectedModelId: (typeof xaiModels)[number]['id']
@@ -50,16 +51,11 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
     throw new NonRetriableError('Insufficient balance')
   }
 
-  await publish({
-    nodeId,
-    status: 'STARTED',
-  })
-
   const result = await step.run(`generate-${nodeId}`, async () => {
     try {
       await publish({
         nodeId,
-        status: 'PENDING',
+        status: JobStatus.PENDING,
       })
 
       const execute = await executeModel({
@@ -71,11 +67,11 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
           aspectRatio,
         },
       })
-      return execute
+      return execute as unknown as ImagesType
     } catch (error) {
       await publish({
         nodeId,
-        status: 'FAILED',
+        status: JobStatus.FAILED,
       })
       throw new NonRetriableError((error as Error).message)
     }
@@ -108,7 +104,7 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
 
   await publish({
     nodeId,
-    status: 'COMPLETED',
+    status: JobStatus.COMPLETED,
     imageUrl,
   })
 
