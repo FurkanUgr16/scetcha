@@ -1,6 +1,6 @@
 import type { ProjectExecution } from '../../types/project-type'
 import { openAiModels } from './openaiModels'
-import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
 import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
@@ -33,7 +33,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
     throw new NonRetriableError(`Model not found: ${data.selectedModelId}`)
   }
 
-  const cost = calculateCredits(model, { quality, resolution })
+  const cost = calculateImageCredits(model, { quality, resolution })
 
   const balance = await step.run('check-balance', async () => {
     const state = await polarClient.customers.getStateExternal({
@@ -55,15 +55,17 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
       })
 
       const execute = await executeModel({
-        modelId: model.id,
-        input: {
-          prompt: context.prompt as string,
-          referenceImageUrl: context.referenceImageUrl as string | undefined,
-          resolution,
-          quality,
+        data: {
+          modelId: model.id,
+          input: {
+            prompt: context.prompt as string,
+            referenceImageUrl: context.referenceImageUrl as string | undefined,
+            resolution,
+            quality,
+          },
         },
       })
-      return execute as unknown as ImagesType
+      return execute as unknown as Awaited<ImagesType>
     } catch (error) {
       await publish({
         nodeId,

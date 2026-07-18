@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ImageNodeTemplate } from '../image-node-template'
-import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { xaiModels } from './xaiModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
@@ -64,7 +64,9 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
 
   const selectedModel = xaiModels.find(
     (model) => model.id === nodeData.selectedModelId,
-  )!
+  )
+
+  if (!selectedModel) throw new Error('Please select a model')
 
   const handleModelChange = (val: string) => {
     const newModel = xaiModels.find((model) => model.id === val)
@@ -79,7 +81,7 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
     setNodeData({ selectedModelId: val })
   }
 
-  const cost = calculateCredits(selectedModel, {
+  const cost = calculateImageCredits(selectedModel, {
     resolution: nodeData.resolution,
   })
 

@@ -5,7 +5,7 @@ import { GoogleImageNode } from './image-output/google/node'
 import { OpenAiImageNode } from './image-output/openai/node'
 import { KlingImageNode } from './image-output/kling/node'
 import { XaiImageNode } from './image-output/xai/node'
-import { VideoOutputNode } from './video-output/video-node-template'
+import { GoogleVideoNode } from './video-output/google/node'
 
 export const nodeComponents = {
   [NodeType.TEXT_INPUT]: TextInputNode,
@@ -14,5 +14,5 @@ export const nodeComponents = {
   [NodeType.OPENAI_IMAGE_OUTPUT]: OpenAiImageNode,
   [NodeType.KLING_IMAGE_OUTPUT]: KlingImageNode,
   [NodeType.XAI_IMAGE_OUTPUT]: XaiImageNode,
-  [NodeType.VIDEO_OUTPUT]: VideoOutputNode,
+  [NodeType.GOOGLE_VIDEO_OUTPUT]: GoogleVideoNode,
 }

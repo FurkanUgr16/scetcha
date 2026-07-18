@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ImageNodeTemplate } from '../image-node-template'
-import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { googleModels } from './googleModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
@@ -42,8 +42,6 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   const downloadImage = useImageDownload()
 
-  //get other datas from previous node
-
   const handleModelChange = (val: string) => {
     const newModel = googleModels.find((model) => model.id === val)
     if (newModel && newModel.modelType !== 'imageEdit') {
@@ -60,9 +58,11 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   const selectedModel = googleModels.find(
     (model) => model.id === nodeData.selectedModelId,
-  )!
+  )
 
-  const cost = calculateCredits(selectedModel, {
+  if (!selectedModel) throw new Error('Please select a model')
+
+  const cost = calculateImageCredits(selectedModel, {
     resolution: nodeData.resolution,
   })
 

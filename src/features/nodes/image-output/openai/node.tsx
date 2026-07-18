@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ImageNodeTemplate } from '../image-node-template'
-import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { openAiModels } from './openaiModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
@@ -106,9 +106,10 @@ export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
 
   const selectedModel = openAiModels.find(
     (m) => m.id === nodeData.selectedModelId,
-  )!
+  )
+  if (!selectedModel) throw new Error('Please select a model')
 
-  const cost = calculateCredits(selectedModel, {
+  const cost = calculateImageCredits(selectedModel, {
     resolution: getResolutionConst(nodeData.width, nodeData.height),
     quality: nodeData.quality,
   })

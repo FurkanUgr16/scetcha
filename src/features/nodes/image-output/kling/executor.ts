@@ -1,6 +1,6 @@
 import type { ProjectExecution } from '../../types/project-type'
 import { klingModels } from './klingModels'
-import { calculateCredits } from '#/features/dashboard/lib/credits'
+import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
 import { executeModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
@@ -28,7 +28,7 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
     throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
   }
 
-  const cost = calculateCredits(model, { resolution })
+  const cost = calculateImageCredits(model, { resolution })
 
   const balance = await step.run('check-balance', async () => {
     const state = await polarClient.customers.getStateExternal({
@@ -52,15 +52,17 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
       })
 
       const execute = await executeModel({
-        modelId: model.id,
-        input: {
-          prompt: context.prompt as string,
-          referenceImageUrl: context.referenceImageUrl as string,
-          aspectRatio,
-          resolution,
+        data: {
+          modelId: model.id,
+          input: {
+            prompt: context.prompt as string,
+            referenceImageUrl: context.referenceImageUrl as string,
+            aspectRatio,
+            resolution,
+          },
         },
       })
-      return execute as unknown as ImagesType
+      return execute as unknown as Awaited<ImagesType>
     } catch (error) {
       await publish({
         nodeId,

@@ -1,24 +1,23 @@
-export type VideoModel = {
-  modelProvider: string
-  id: string
-  modelName: string
+import type { Model } from '../types/model-type'
+
+type ResolutionKey = '720p' | '1080p' | '4k'
+
+export type VideoModel = Model & {
   modelType:
     | 'textToVideo'
     | 'imageToVideo'
     | 'firstLastFrameToVideo'
     | 'extendVideo'
     | 'referenceToVideo'
-  baseConst: number
   duration: number
-  resolutionOptions?: {
-    '720p': number
-    '1080p': number
-  }
+  resolutionOptions: Partial<Record<ResolutionKey, number>>
+  audioResolutionOptions?: Partial<Record<ResolutionKey, number>>
+  withAudio?: boolean
 }
 
 export const withVideoProvider = (
   provider: string,
-  models: VideoModel[],
+  models: Omit<VideoModel, 'modelProvider'>[],
 ): VideoModel[] => {
   return models.map((model) => ({ ...model, modelProvider: provider }))
 }

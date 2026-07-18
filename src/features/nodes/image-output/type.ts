@@ -1,9 +1,7 @@
-export type ImageModel = {
-  modelProvider: string
-  id: string
-  modelName: string
+import type { Model } from '../types/model-type'
+
+export type ImageModel = Model & {
   modelType: 'textToImage' | 'imageEdit'
-  baseConst: number
   resolutionOptions?: {
     '1k'?: number
     '2k'?: number
@@ -31,4 +29,13 @@ export type ImagesType = {
       height?: number
     },
   ]
+}
+
+export type VideoType = {
+  video: {
+    url: string
+    content_type: 'video/mp4'
+    file_name?: string
+    file_size?: number
+  }
 }

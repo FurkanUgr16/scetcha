@@ -1,6 +1,6 @@
 import { Panel } from '@xyflow/react'
 import { Button } from '#/components/ui/button'
-import { Navigation, Video, Hand } from 'lucide-react'
+import { Navigation, Hand } from 'lucide-react'
 import { ImageModels, ReferenceImages, TextNode, VideoModels } from './add-node'
 
 type ControlsProps = {

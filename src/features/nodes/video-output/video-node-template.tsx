@@ -15,17 +15,17 @@ import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 
 type VideoNodeTemplateProps = {
-  id?: string
-  children?: React.ReactNode
-  selectedModel?: VideoModel
-  cost?: number
+  id: string
+  children: React.ReactNode
+  selectedModel: VideoModel
+  cost: number
   className?: string
   onDownload?: () => void
   disabled?: boolean
   loading?: boolean
 }
 
-export const VideoOutputNode = ({
+export const VideoNodeTemplate = ({
   id,
   children,
   selectedModel,
@@ -43,12 +43,12 @@ export const VideoOutputNode = ({
   }, [id, updateNodeInternals])
 
   return (
-    <BaseNode className={`${className} h-100`}>
+    <BaseNode className={className}>
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>
           <div className="flex items-center justify-between gap-4">
-            <span>{selectedModel?.modelName ?? 'videoModel'}</span>
-            <span className="text-sm">{Math.round(cost ?? 6)} Credits</span>
+            <span>{selectedModel.modelName}</span>
+            <span className="text-sm">{Math.round(cost)} Credits</span>
           </div>
         </BaseNodeHeaderTitle>
       </BaseNodeHeader>
@@ -78,7 +78,7 @@ export const VideoOutputNode = ({
           <Type className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
 
-        {selectedModel?.modelType !== 'imageToVideo' && (
+        {selectedModel?.modelType === 'imageToVideo' && (
           <BaseHandle
             type="target"
             position={Position.Left}
@@ -92,7 +92,7 @@ export const VideoOutputNode = ({
           </BaseHandle>
         )}
 
-        {selectedModel?.modelType === 'referenceToVideo' && (
+        {selectedModel?.modelType === 'firstLastFrameToVideo' && (
           <>
             <BaseHandle
               type="target"

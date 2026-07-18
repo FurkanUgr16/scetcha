@@ -24,7 +24,7 @@ export const paginationLoader = createLoader(paginationParams)
 export type PaginationParams = inferParserType<typeof paginationParams>
 
 export const searchSchema = z.object({
-  page: z.number().catch(PAGINATION.DEFAULT_PAGE),
+  page: z.coerce.number().catch(PAGINATION.DEFAULT_PAGE),
   pageSize: z
     .number()
     .min(PAGINATION.MIN_PAGE_SIZE)

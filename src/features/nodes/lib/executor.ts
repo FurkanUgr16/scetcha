@@ -4,6 +4,8 @@ import { TextInputExecutor } from '../text-input/executor'
 import { ReferenceImageExecutor } from '../reference-image/executor'
 import { GoogleImageExecutor } from '../image-output/google/exectutor'
 import { OpenAiExecutor } from '../image-output/openai/executor'
+import { KlingImageExecutor } from '../image-output/kling/executor'
+import { XaiExecutor } from '../image-output/xai/executor'
 import { NonRetriableError } from 'inngest'
 
 export const executors: Record<NodeType, ProjectExecution> = {
@@ -11,6 +13,8 @@ export const executors: Record<NodeType, ProjectExecution> = {
   [NodeType.REFERENCE_IMAGES]: ReferenceImageExecutor,
   [NodeType.GOOGLE_IMAGE_OUTPUT]: GoogleImageExecutor as ProjectExecution,
   [NodeType.OPENAI_IMAGE_OUTPUT]: OpenAiExecutor as ProjectExecution,
+  [NodeType.KLING_IMAGE_OUTPUT]: KlingImageExecutor as ProjectExecution,
+  [NodeType.XAI_IMAGE_OUTPUT]: XaiExecutor as ProjectExecution,
 }
 
 export const getExecutor = (nodeType: NodeType): ProjectExecution => {

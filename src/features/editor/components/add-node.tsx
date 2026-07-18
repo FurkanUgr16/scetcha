@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button'
 import { NodeType } from '#/generated/prisma/enums'
-import { Type, Upload, type LucideIcon } from 'lucide-react'
+import { Play, Type, Upload, type LucideIcon } from 'lucide-react'
 import { createId } from '@paralleldrive/cuid2'
 import { useReactFlow } from '@xyflow/react'
 import {
@@ -121,5 +121,26 @@ export const ImageModels = () => {
 }
 
 export const VideoModels = () => {
-  return <AddNode icon={Video} type={NodeType.VIDEO_OUTPUT} />
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="rounded-xl">
+          <Play className="w-5 h-5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-full">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Video Models</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/google-logo.svg'}
+              type={NodeType.GOOGLE_VIDEO_OUTPUT}
+              label="Google Models"
+            />
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 }
