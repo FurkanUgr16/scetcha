@@ -67,42 +67,40 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         },
       })
 
+      await step.run('ingest-credits', async () => {
+        await polarClient.events.ingest({
+          events: [
+            {
+              name: 'google-video-generation',
+              externalCustomerId: userId,
+              metadata: {
+                cost,
+                duration,
+                resolution,
+                withAudio,
+                aspectRatio,
+              },
+            },
+          ],
+        })
+      })
+
+      await publish({
+        nodeId,
+        status: JobStatus.COMPLETED,
+        videoUrl: result.video.url,
+      })
+
       return execute as unknown as Awaited<VideoType>
     } catch (error) {
       await publish({
         status: JobStatus.FAILED,
         nodeId,
       })
+
       throw new NonRetriableError((error as Error).message)
     }
   })
 
-  const videoUrl = result.video.url
-
-  await step.run('ingest-credits', async () => {
-    const ingested = await polarClient.events.ingest({
-      events: [
-        {
-          name: 'google-video-generation',
-          externalCustomerId: userId,
-          metadata: {
-            cost,
-            duration,
-            resolution,
-            withAudio,
-            aspectRatio,
-          },
-        },
-      ],
-    })
-    return ingested
-  })
-
-  await publish({
-    nodeId,
-    status: JobStatus.COMPLETED,
-    videoUrl,
-  })
-
-  return { ...context, videoUrl }
+  return { ...context, videoUrl: result.video.url }
 }

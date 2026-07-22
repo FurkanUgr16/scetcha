@@ -62,6 +62,32 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
           },
         },
       })
+
+      await step.run('ingest-credits', async () => {
+        const ingested = await polarClient.events.ingest({
+          events: [
+            {
+              name: 'kling-image-gen',
+              externalCustomerId: userId,
+              metadata: {
+                cost,
+                modelId: model.id,
+                resolution,
+                aspectRatio,
+              },
+            },
+          ],
+        })
+        console.log('ingested', ingested)
+        return ingested
+      })
+
+      await publish({
+        nodeId,
+        status: JobStatus.COMPLETED,
+        imageUrl,
+      })
+
       return execute as unknown as Awaited<ImagesType>
     } catch (error) {
       await publish({
@@ -74,31 +100,6 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
   const imageUrl = result.images[0]?.url
 
   console.log('imageUrl', imageUrl)
-
-  await step.run('ingest-credits', async () => {
-    const ingested = await polarClient.events.ingest({
-      events: [
-        {
-          name: 'kling-image-gen',
-          externalCustomerId: userId,
-          metadata: {
-            cost,
-            modelId: model.id,
-            resolution,
-            aspectRatio,
-          },
-        },
-      ],
-    })
-    console.log('ingested', ingested)
-    return ingested
-  })
-
-  await publish({
-    nodeId,
-    status: JobStatus.COMPLETED,
-    imageUrl,
-  })
 
   console.log('context', context, 'result', result)
 

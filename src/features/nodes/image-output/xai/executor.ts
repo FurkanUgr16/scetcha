@@ -69,6 +69,32 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
           },
         },
       })
+
+      await step.run('ingest-credits', async () => {
+        const ingested = await polarClient.events.ingest({
+          events: [
+            {
+              name: 'xai-image-gen',
+              externalCustomerId: userId,
+              metadata: {
+                cost,
+                modelId: model.id,
+                resolution,
+                aspectRatio,
+              },
+            },
+          ],
+        })
+        console.log('ingested', ingested)
+        return ingested
+      })
+
+      await publish({
+        nodeId,
+        status: JobStatus.COMPLETED,
+        imageUrl,
+      })
+
       return execute as unknown as Awaited<ImagesType>
     } catch (error) {
       await publish({
@@ -84,31 +110,6 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
   console.log('imageUrl', imageUrl)
 
   console.log('result', result)
-
-  await step.run('ingest-credits', async () => {
-    const ingested = await polarClient.events.ingest({
-      events: [
-        {
-          name: 'xai-image-gen',
-          externalCustomerId: userId,
-          metadata: {
-            cost,
-            modelId: model.id,
-            resolution,
-            aspectRatio,
-          },
-        },
-      ],
-    })
-    console.log('ingested', ingested)
-    return ingested
-  })
-
-  await publish({
-    nodeId,
-    status: JobStatus.COMPLETED,
-    imageUrl,
-  })
 
   console.log('context', context)
 
