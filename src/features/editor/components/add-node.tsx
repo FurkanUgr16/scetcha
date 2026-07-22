@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button'
 import { NodeType } from '#/generated/prisma/enums'
-import { Play, Type, Upload, type LucideIcon } from 'lucide-react'
+import { Type, Upload, Video, type LucideIcon } from 'lucide-react'
 import { createId } from '@paralleldrive/cuid2'
 import { useReactFlow } from '@xyflow/react'
 import {
@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
 } from '#/components/ui/dropdown-menu'
 import { Image } from 'lucide-react'
-import { Video } from 'lucide-react'
 
 type AddNodeProps = {
   icon: LucideIcon | string
@@ -125,7 +124,7 @@ export const VideoModels = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-xl">
-          <Play className="w-5 h-5" />
+          <Video className="w-5 h-5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-full">

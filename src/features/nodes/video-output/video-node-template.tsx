@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useUpdateNodeInternals, Position } from '@xyflow/react'
-import { Type, Image, Play, Clapperboard, Film } from 'lucide-react'
+import { Type, Image, Clapperboard, Film, Video } from 'lucide-react'
 import { BaseHandle } from '#/components/base-handle'
 import {
   BaseNode,
@@ -63,7 +63,7 @@ export const VideoNodeTemplate = ({
             connection.targetHandle === 'target-video'
           }
         >
-          <Play className="w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Video className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
 
         <BaseHandle
@@ -82,13 +82,27 @@ export const VideoNodeTemplate = ({
           <BaseHandle
             type="target"
             position={Position.Left}
-            id="target-video"
+            id="target-image"
             className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
             isValidConnection={(connection) =>
-              connection.sourceHandle === 'source-video'
+              connection.sourceHandle === 'source-image'
             }
           >
             <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
+          </BaseHandle>
+        )}
+
+        {selectedModel.modelType === 'extendVideo' && (
+          <BaseHandle
+            type="target"
+            position={Position.Left}
+            id="target-video"
+            className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
+            isValidConnection={(connection) =>
+              connection.sourceHandle === 'source-extend-video'
+            }
+          >
+            <Video className="w-4 h-4 text-muted-foreground pointer-events-none" />
           </BaseHandle>
         )}
 
@@ -98,7 +112,7 @@ export const VideoNodeTemplate = ({
               type="target"
               position={Position.Left}
               id="target-first-frame"
-              className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[50%]! mt-2! transition-colors hover:border-primary!"
+              className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[80%]! mt-2! transition-colors hover:border-primary!"
               isValidConnection={(connection) =>
                 connection.sourceHandle === 'source-first-frame'
               }
@@ -110,7 +124,7 @@ export const VideoNodeTemplate = ({
               type="target"
               position={Position.Left}
               id="target-last-frame"
-              className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[70%]! mt-2! transition-colors hover:border-primary!"
+              className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[90%]! mt-2! transition-colors hover:border-primary!"
               isValidConnection={(connection) =>
                 connection.sourceHandle === 'source-last-frame'
               }

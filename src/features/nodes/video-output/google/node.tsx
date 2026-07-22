@@ -15,18 +15,22 @@ import {
 } from '#/components/ui/select'
 import { Switch } from '#/components/ui/switch'
 import { Field, FieldLabel } from '#/components/ui/field'
+import { Input } from '#/components/ui/input'
 
 import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
+import type { VideoModel } from '../type'
+import { node } from '@sentry/core'
 
 type GoogleVideoNodeProps = {
   selectedModelId: string
   withAudio: boolean
-  duration: 4 | 6 | 8
+  duration: number
   resolution: '720p' | '1080p' | '4k'
   aspectRatio: '16:9' | '9:16'
+  durationRange: { min: number; max: number }
   videoUrl: string | null
 }
 
@@ -41,7 +45,8 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
     resolution: '720p',
     aspectRatio: '16:9',
     videoUrl: null,
-    duration: 4,
+    duration: googleVideoModels[0].durationOptions![0],
+    durationRange: { min: 7, max: 30 },
     withAudio: false,
     ...(data as Partial<GoogleVideoNodeProps>),
   })
@@ -49,13 +54,34 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
     const newModel = googleVideoModels.find((model) => model.id === val)
     if (!newModel) return
 
+    const getDefaultDuration = (model: VideoModel): number => {
+      if (model.durationOptions) return model.durationOptions[0]
+      if (model.durationRange) return model.durationRange.min
+      return 4
+    }
+
+    const isDurationValid = newModel.durationOptions
+      ? newModel.durationOptions.includes(nodeData.duration)
+      : nodeData.durationRange
+        ? nodeData.duration >= nodeData.durationRange.min &&
+          nodeData.duration <= nodeData.durationRange.max
+        : false
+
     setEdges((edges) =>
       edges.filter((edge) => {
         if (edge.target !== id) return true
 
         if (
           edge.targetHandle === 'target-video' &&
-          newModel.modelType === 'imageToVideo'
+          (newModel.modelType === 'imageToVideo' ||
+            newModel.modelType === 'extendVideo')
+        ) {
+          return false
+        }
+
+        if (
+          edge.targetHandle === 'target-extend-video' &&
+          newModel.modelType !== 'extendVideo'
         ) {
           return false
         }
@@ -72,7 +98,12 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
       }),
     )
 
-    setNodeData({ selectedModelId: val })
+    setNodeData({
+      selectedModelId: val,
+      duration: isDurationValid
+        ? nodeData.duration
+        : getDefaultDuration(newModel),
+    })
   }
 
   const selectedModel = googleVideoModels.find(
@@ -218,25 +249,46 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
             </Field>
           )}
 
-          <Select
-            value={String(nodeData.duration)}
-            onValueChange={(val) =>
-              setNodeData({ duration: Number(val) as 4 | 6 | 8 })
-            }
-          >
-            <SelectTrigger className="w-1/2">
-              <SelectValue>{nodeData.duration}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {([4, 6, 8] as (typeof nodeData.duration)[]).map((dur) => (
-                  <SelectItem key={dur} value={String(dur)}>
-                    {dur}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          {selectedModel.durationOptions ? (
+            <Select
+              value={String(nodeData.duration)}
+              onValueChange={(val) =>
+                setNodeData({
+                  duration: Number(val) as typeof nodeData.duration,
+                })
+              }
+            >
+              <SelectTrigger className="w-1/2">
+                <SelectValue>{nodeData.duration}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {selectedModel.durationOptions.map((dur) => (
+                    <SelectItem key={dur} value={String(dur)}>
+                      {dur}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          ) : (
+            selectedModel.durationRange && (
+              <Input
+                className="w-1/2"
+                type="number"
+                placeholder={String(nodeData.durationRange.min)}
+                min={selectedModel.durationRange.min}
+                max={selectedModel.durationRange.max}
+                value={nodeData.duration}
+                onChange={(e) => {
+                  const { min, max } = selectedModel.durationRange!
+                  const val = Number(e.target.value)
+
+                  setNodeData({ duration: Math.min(Math.max(val, min), max) })
+                }}
+              />
+            )
+          )}
         </div>
       </div>
     </VideoNodeTemplate>

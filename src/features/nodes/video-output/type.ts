@@ -9,7 +9,8 @@ export type VideoModel = Model & {
     | 'firstLastFrameToVideo'
     | 'extendVideo'
     | 'referenceToVideo'
-  duration: number
+  durationOptions?: number[]
+  durationRange?: { min: number; max: number }
   resolutionOptions: Partial<Record<ResolutionKey, number>>
   audioResolutionOptions?: Partial<Record<ResolutionKey, number>>
   withAudio?: boolean
