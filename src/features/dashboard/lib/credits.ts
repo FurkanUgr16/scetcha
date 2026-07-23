@@ -22,13 +22,12 @@ export const calculateImageCredits = (
   params: CostImageParams,
 ) => {
   const { resolution, quality } = params
-  const baseCost = Math.ceil(model.baseConst * 100)
 
   const resolutionCost = model.resolutionOptions?.[resolution ?? '1k'] ?? 1
 
   const qualityCost = model.qualityOptions?.[quality ?? 'high'] ?? 1
 
-  const totalCost = baseCost * resolutionCost * qualityCost
+  const totalCost = model.baseConst * 100 * resolutionCost * qualityCost
 
   return Math.ceil(totalCost)
 }
@@ -44,7 +43,6 @@ export const calculateVideoCredits = (
   params: CostVideoParams,
 ) => {
   const { duration, withAudio, resolution } = params
-  const baseCost = Math.ceil(model.baseConst * 100)
 
   const optionsMap = withAudio
     ? model.audioResolutionOptions
@@ -52,7 +50,7 @@ export const calculateVideoCredits = (
 
   const resolutionCost = optionsMap?.[resolution ?? '720p'] ?? 1
 
-  const totalCost = baseCost * resolutionCost * duration
+  const totalCost = model.baseConst * 100 * resolutionCost * duration
 
   return Math.ceil(totalCost)
 }
