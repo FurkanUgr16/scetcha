@@ -18,7 +18,7 @@ import {
 } from '#/components/ui/select'
 import { Input } from '#/components/ui/input'
 import type { JobStatus } from '#/generated/prisma/enums'
-import { useImageDownload } from '../hooks/use-image-download'
+import { useImageDownload } from '../hooks/use-download'
 
 const PRESET_DIMENSIONS: Record<string, { width: number; height: number }> = {
   square_hd: { width: 2048, height: 2048 },

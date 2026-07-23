@@ -5,7 +5,7 @@ import { googleModels } from './googleModels'
 import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
 import { CircleAlert } from 'lucide-react'
-import { useImageDownload } from '../hooks/use-image-download'
+import { useImageDownload } from '../hooks/use-download'
 import type { JobStatus } from '#/generated/prisma/enums'
 
 import {

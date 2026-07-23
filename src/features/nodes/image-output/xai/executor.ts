@@ -34,7 +34,7 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
   const model = xaiModels.find((m) => m.id === selectedModelId)
 
   if (!model) {
-    throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
+    throw new NonRetriableError(`Unknown model: ${selectedModelId}`)
   }
 
   const cost = calculateImageCredits(model, { resolution })

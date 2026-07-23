@@ -138,6 +138,13 @@ export const VideoModels = () => {
               label="Google Models"
             />
           </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/bytedance-logo.svg'}
+              type={NodeType.BYTEDANCE_VIDEO_OUTPUT}
+              label="Bytedance Models"
+            />
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -7,6 +7,7 @@ import { OpenAiExecutor } from '../image-output/openai/executor'
 import { KlingImageExecutor } from '../image-output/kling/executor'
 import { XaiExecutor } from '../image-output/xai/executor'
 import { googleVideoExecutor } from '../video-output/google/executor'
+import { byteDanceVideoExecutor } from '../video-output/bytedance/executor'
 import { NonRetriableError } from 'inngest'
 
 export const executors: Record<NodeType, ProjectExecution> = {
@@ -17,6 +18,7 @@ export const executors: Record<NodeType, ProjectExecution> = {
   [NodeType.KLING_IMAGE_OUTPUT]: KlingImageExecutor as ProjectExecution,
   [NodeType.XAI_IMAGE_OUTPUT]: XaiExecutor as ProjectExecution,
   [NodeType.GOOGLE_VIDEO_OUTPUT]: googleVideoExecutor as ProjectExecution,
+  [NodeType.BYTEDANCE_VIDEO_OUTPUT]: byteDanceVideoExecutor as ProjectExecution,
 }
 
 export const getExecutor = (nodeType: NodeType): ProjectExecution => {

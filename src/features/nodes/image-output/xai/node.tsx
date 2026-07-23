@@ -6,7 +6,7 @@ import { Image } from '@unpic/react'
 import { ImageOffIcon } from 'lucide-react'
 import { CircleAlert } from 'lucide-react'
 import type { JobStatus } from '#/generated/prisma/enums'
-import { useImageDownload } from '../hooks/use-image-download'
+import { useImageDownload } from '../hooks/use-download'
 
 import {
   Select,

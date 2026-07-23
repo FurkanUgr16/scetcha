@@ -6,6 +6,7 @@ import { OpenAiImageNode } from './image-output/openai/node'
 import { KlingImageNode } from './image-output/kling/node'
 import { XaiImageNode } from './image-output/xai/node'
 import { GoogleVideoNode } from './video-output/google/node'
+import { BytedanceVideoNode } from './video-output/bytedance/node'
 
 export const nodeComponents = {
   [NodeType.TEXT_INPUT]: TextInputNode,
@@ -15,4 +16,5 @@ export const nodeComponents = {
   [NodeType.KLING_IMAGE_OUTPUT]: KlingImageNode,
   [NodeType.XAI_IMAGE_OUTPUT]: XaiImageNode,
   [NodeType.GOOGLE_VIDEO_OUTPUT]: GoogleVideoNode,
+  [NodeType.BYTEDANCE_VIDEO_OUTPUT]: BytedanceVideoNode,
 }

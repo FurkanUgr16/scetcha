@@ -23,7 +23,7 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
   userId,
   publish,
 }) => {
-  const model = googleVideoModels.find((m) => m.id === data.selectedModelId)
+  const model = googleVideoModels.find((m) => m.id === selectedModelId)
 
   const { resolution, duration, selectedModelId, withAudio, aspectRatio } = data
 
@@ -31,7 +31,7 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
   console.log('model', model)
 
   if (!model) {
-    throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
+    throw new NonRetriableError(`Unknown model: ${selectedModelId}`)
   }
 
   const cost = calculateVideoCredits(model, { duration, resolution, withAudio })

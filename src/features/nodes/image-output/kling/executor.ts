@@ -21,11 +21,11 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
   step,
   userId,
 }) => {
-  const model = klingModels.find((m) => m.id === data.selectedModelId)
-  const { resolution, aspectRatio } = data
+  const { resolution, aspectRatio, selectedModelId } = data
+  const model = klingModels.find((m) => m.id === selectedModelId)
 
   if (!model) {
-    throw new NonRetriableError(`Unknown model: ${data.selectedModelId}`)
+    throw new NonRetriableError(`Unknown model: ${selectedModelId}`)
   }
 
   const cost = calculateImageCredits(model, { resolution })

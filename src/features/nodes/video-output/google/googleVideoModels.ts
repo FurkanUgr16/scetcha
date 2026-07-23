@@ -186,4 +186,36 @@ export const googleVideoModels: VideoModel[] = withVideoProvider('google', [
       '1080p': 8,
     },
   },
+  {
+    id: 'google/gemini-omni-flash',
+    modelName: 'Gemini Omni Flash',
+    modelType: 'textToVideo',
+    baseConst: 0.125,
+    durationRange: { min: 3, max: 10 },
+    resolutionOptions: {
+      '720p': 1,
+    },
+    withAudio: false,
+  },
+  {
+    id: 'google/gemini-omni-flash/image-to-video',
+    modelName: 'Gemini Omni Flash (Image to Video)',
+    modelType: 'imageToVideo',
+    baseConst: 0.13,
+    durationRange: { min: 3, max: 10 },
+    resolutionOptions: {
+      '720p': 1,
+    },
+    withAudio: false,
+  },
+  // {
+  //   id: 'google/gemini-omni-flash/edit',
+  //   modelName: 'Gemini Omni Flash (Video Edit)',
+  //   modelType: 'videoEdit',
+  //   baseConst: 0.13,
+  //   resolutionOptions: {
+  //     '720p': 1,
+  //   },
+  //   withAudio: false,
+  // },
 ])

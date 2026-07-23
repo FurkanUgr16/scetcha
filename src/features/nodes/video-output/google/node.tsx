@@ -4,6 +4,7 @@ import { googleVideoModels } from './googleVideoModels'
 
 import { CircleAlert, CameraOff } from 'lucide-react'
 import type { JobStatus } from '#/generated/prisma/enums'
+import { useVideoDownload } from '../../image-output/hooks/use-download'
 
 import {
   Select,
@@ -15,14 +16,13 @@ import {
 } from '#/components/ui/select'
 import { Switch } from '#/components/ui/switch'
 import { Field, FieldLabel } from '#/components/ui/field'
-import { Input } from '#/components/ui/input'
 
 import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import type { VideoModel } from '../type'
-import { node } from '@sentry/core'
+import { Slider } from '#/components/ui/slider'
 
 type GoogleVideoNodeProps = {
   selectedModelId: string
@@ -37,6 +37,7 @@ type GoogleVideoNodeProps = {
 export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
   const ASPECT_RATIO = ['16:9', '9:16']
   const status = data.generationStatus as JobStatus
+  const downloadVideo = useVideoDownload()
 
   const { setEdges } = useReactFlow()
 
@@ -99,10 +100,10 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
     )
 
     setNodeData({
-      selectedModelId: val,
+      selectedModelId: val || nodeData.selectedModelId,
       duration: isDurationValid
         ? nodeData.duration
-        : getDefaultDuration(newModel),
+        : getDefaultDuration(newModel) || nodeData.duration,
     })
   }
 
@@ -120,7 +121,10 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
 
   const aspectRatio = nodeData.aspectRatio.replace(':', '/')
 
-  // implement video downloader
+  const handleDownload = () => {
+    if (!nodeData.videoUrl) return
+    downloadVideo.mutate(nodeData.videoUrl)
+  }
 
   return (
     <VideoNodeTemplate
@@ -128,6 +132,11 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
       cost={cost}
       selectedModel={selectedModel}
       id={id}
+      onDownload={handleDownload}
+      disabled={
+        !nodeData.videoUrl || downloadVideo.isPending || status !== 'COMPLETED'
+      }
+      loading={downloadVideo.isPending}
     >
       <div className="flex flex-col gap-2">
         <div>
@@ -273,20 +282,16 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
             </Select>
           ) : (
             selectedModel.durationRange && (
-              <Input
-                className="w-1/2"
-                type="number"
-                placeholder={String(nodeData.durationRange.min)}
-                min={selectedModel.durationRange.min}
-                max={selectedModel.durationRange.max}
-                value={nodeData.duration}
-                onChange={(e) => {
-                  const { min, max } = selectedModel.durationRange!
-                  const val = Number(e.target.value)
-
-                  setNodeData({ duration: Math.min(Math.max(val, min), max) })
-                }}
-              />
+              <div className="flex items-center w-1/2 gap-3">
+                <Slider
+                  min={selectedModel.durationRange.min}
+                  max={selectedModel.durationRange.max}
+                  defaultValue={[nodeData.duration]}
+                  step={1}
+                  onValueChange={([val]) => setNodeData({ duration: val })}
+                />
+                <span className="text-sm">{nodeData.duration}</span>
+              </div>
             )
           )}
         </div>

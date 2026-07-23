@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import type { JobStatus } from '#/generated/prisma/enums'
-import { useImageDownload } from '../hooks/use-image-download'
+import { useImageDownload } from '../hooks/use-download'
 
 type KlingNodeProps = {
   selectedModelId: string

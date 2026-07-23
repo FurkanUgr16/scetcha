@@ -1,5 +1,5 @@
 import { useReactFlow } from '@xyflow/react'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 export const useNodeData = <T>(id: string, initialData: T) => {
   const { updateNodeData } = useReactFlow()
@@ -12,6 +12,10 @@ export const useNodeData = <T>(id: string, initialData: T) => {
     },
     [id, updateNodeData],
   )
+
+  useEffect(() => {
+    updateNodeData(id, initialData as Partial<Record<string, unknown>>)
+  }, [])
 
   return [data, updateData] as const
 }

@@ -25,12 +25,12 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
   step,
   userId,
 }) => {
-  const model = openAiModels.find((m) => m.id === data.selectedModelId)
-  const { sizeOption, quality, width, height } = data
+  const { sizeOption, quality, width, height, selectedModelId } = data
+  const model = openAiModels.find((m) => m.id === selectedModelId)
   const resolution = getResolutionConst(width, height)
 
   if (!model) {
-    throw new NonRetriableError(`Model not found: ${data.selectedModelId}`)
+    throw new NonRetriableError(`Model not found: ${selectedModelId}`)
   }
 
   const cost = calculateImageCredits(model, { quality, resolution })
