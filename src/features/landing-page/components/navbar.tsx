@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { type UserProps } from '#/lib/types/types'
 import SignoutButton from '../../auth/components/signout-button'
 import { ModeToggle } from '#/components/mode-toggle'
+import { PAGINATION } from '#/lib/pagination'
 
 const menuItems = [
   { name: 'Features', href: '#link' },
@@ -129,7 +130,14 @@ export const Navbar = ({ user }: UserProps) => {
                       size="sm"
                       className={cn(isScrolled && 'lg:hidden')}
                     >
-                      <Link to="/dashboard">
+                      <Link
+                        to="/dashboard"
+                        search={{
+                          page: PAGINATION.DEFAULT_PAGE,
+                          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+                          search: '',
+                        }}
+                      >
                         <span>Dashboard</span>
                       </Link>
                     </Button>

@@ -22,7 +22,7 @@ const modelExecutionSchema = z.object({
 // type modelExecution = z.infer<typeof modelExecutionSchema>
 
 export const executeModel = createServerFn({ method: 'POST' })
-  .inputValidator(modelExecutionSchema)
+  .validator(modelExecutionSchema)
   .middleware([projectFnMiddeware])
   .handler(async ({ data, context }) => {
     const { customer, user } = context

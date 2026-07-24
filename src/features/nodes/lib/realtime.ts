@@ -9,7 +9,7 @@ export const fetchProjectRealTime = createServerFn({
   method: 'POST',
 })
   .middleware([projectFnMiddeware])
-  .inputValidator(z.object({ projectId: z.string() }))
+  .validator(z.object({ projectId: z.string() }))
   .handler(async ({ data }) => {
     return await getClientSubscriptionToken(inngest, {
       channel: projectExecutionChannel({ projectId: data.projectId }),

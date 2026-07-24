@@ -6,7 +6,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 export const uploadReferenceImage = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(
+  .validator(
     z.object({
       nodeId: z.string(),
       name: z.string(),
@@ -66,7 +66,7 @@ export const uploadReferenceImage = createServerFn({ method: 'POST' })
 
 export const deleteReferenceImage = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(z.object({ nodeId: z.string() }))
+  .validator(z.object({ nodeId: z.string() }))
   .handler(async ({ context, data }) => {
     const { nodeId } = data
     const node = await prisma.node.findFirstOrThrow({

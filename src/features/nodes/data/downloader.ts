@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
 export const imageDownloaderServerFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ imageUrl: z.url() }))
+  .validator(z.object({ imageUrl: z.url() }))
   .handler(async ({ data }) => {
     const response = await fetch(data.imageUrl)
     if (!response.ok) {
@@ -15,7 +15,7 @@ export const imageDownloaderServerFn = createServerFn({ method: 'GET' })
   })
 
 export const videoDownloaderServerFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ videoUrl: z.url() }))
+  .validator(z.object({ videoUrl: z.url() }))
   .handler(async ({ data }) => {
     const response = await fetch(data.videoUrl)
     if (!response.ok) {

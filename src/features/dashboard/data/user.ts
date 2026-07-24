@@ -6,7 +6,7 @@ import { auth } from '#/lib/auth'
 
 export const deleteUser = createServerFn({ method: 'POST' })
   .middleware([userMiddlewareFn])
-  .inputValidator(userEmailSchema)
+  .validator(userEmailSchema)
   .handler(async ({ context, data }) => {
     const { headers, session } = context
 
@@ -23,7 +23,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
 
 export const updateUser = createServerFn({ method: 'POST' })
   .middleware([userMiddlewareFn])
-  .inputValidator(userSchema)
+  .validator(userSchema)
   .handler(async ({ data, context }) => {
     const { headers } = context
 

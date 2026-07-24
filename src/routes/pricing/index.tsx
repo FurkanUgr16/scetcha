@@ -6,5 +6,5 @@ export const Route = createFileRoute('/pricing/')({
 })
 
 function RouteComponent() {
-  return <Pricing />
+  return <Pricing isButtonVisible={true} />
 }

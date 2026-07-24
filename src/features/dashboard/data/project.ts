@@ -23,7 +23,7 @@ type EdgeData = {
 
 // get all project
 export const getProject = createServerFn({ method: 'GET' })
-  .inputValidator(searchSchema)
+  .validator(searchSchema)
   .middleware([projectFnMiddeware])
   .handler(async ({ context, data }) => {
     const { page, pageSize, search } = data
@@ -63,7 +63,7 @@ export const getProject = createServerFn({ method: 'GET' })
 // get project by id
 export const getProjectById = createServerFn({ method: 'GET' })
   .middleware([projectFnMiddeware])
-  .inputValidator(z.object({ id: z.string() }))
+  .validator(z.object({ id: z.string() }))
   .handler(async ({ context, data }) => {
     const project = await prisma.project.findUniqueOrThrow({
       where: {
@@ -114,7 +114,7 @@ export const updateProjectName = createServerFn({
   method: 'POST',
 })
   .middleware([projectFnMiddeware])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
       name: z.string().min(1, 'Project name can not be null'),
@@ -135,7 +135,7 @@ export const updateProjectName = createServerFn({
 //update node
 export const updateProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
       nodes: z.array(
@@ -206,7 +206,7 @@ export const updateProject = createServerFn({ method: 'POST' })
 // delete project
 export const deleteProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
     }),
@@ -223,7 +223,7 @@ export const deleteProject = createServerFn({ method: 'POST' })
 // execute project
 export const executeProject = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
     }),

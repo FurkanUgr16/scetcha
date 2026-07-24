@@ -36,7 +36,7 @@ const PLANS: PlansType[] = [
     slug: 'Free',
     productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
     price: '$0 / mo',
-    description: 'Explore Scetcha',
+    description: 'Perfect for trying out Scetcha, no credit card needed',
     credits: '200 Montly Credits',
     variant: 'outline' as const,
     isFreeTrialEnabled: false,
@@ -46,7 +46,7 @@ const PLANS: PlansType[] = [
     slug: 'Starter',
     productId: '3bb5445d-5355-42e5-a201-6e056f2a40f4',
     price: '$24 / mo',
-    description: 'For creators who create content occasionally',
+    description: 'The sweet spot for creators who create content regularly',
     credits: '2000 Montly Credits',
     variant: 'default' as const,
     recomended: true,
@@ -57,14 +57,18 @@ const PLANS: PlansType[] = [
     slug: 'Pro',
     productId: '3d6506e2-0102-45af-89c3-3ca0120188f8',
     price: '$48 / mo',
-    description: 'For creators who create content daily',
+    description: 'Built for power users who create every single day',
     credits: '4000 Montly Credits',
     variant: 'outline' as const,
     isFreeTrialEnabled: true,
   },
 ]
 
-export default function Pricing() {
+export default function Pricing({
+  isButtonVisible = false,
+}: {
+  isButtonVisible: boolean
+}) {
   const { subscription, hasActiveSubscription } = useHasActiveSubscription()
 
   const activeSlug = subscription
@@ -83,11 +87,11 @@ export default function Pricing() {
   }
 
   return (
-    <section className="py-16 md:py-32">
+    <section>
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl space-y-6 text-center">
           <h1 className="text-center text-4xl font-semibold lg:text-5xl">
-            Pricing that Scales with You
+            Choose the Plan That's Right for You
           </h1>
         </div>
 
@@ -110,16 +114,18 @@ export default function Pricing() {
                   <CardDescription className="text-sm">
                     {plan.description}
                   </CardDescription>
-                  <Button
-                    className="mt-4 w-full"
-                    variant={isActive ? 'outline' : plan.variant}
-                    disabled={isActive}
-                    onClick={() => {
-                      !isActive && handleCheckout(plan.slug)
-                    }}
-                  >
-                    {label}
-                  </Button>
+                  {isButtonVisible && (
+                    <Button
+                      className="mt-4 w-full"
+                      variant={isActive ? 'outline' : plan.variant}
+                      disabled={isActive}
+                      onClick={() => {
+                        !isActive && handleCheckout(plan.slug)
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Separator />
@@ -130,6 +136,7 @@ export default function Pricing() {
                       plan.name !== 'Free' &&
                         plan.name !== 'Pro' &&
                         'Everything in Free',
+                      plan.name !== 'Free' && "Additional Top up's",
                       plan.name !== 'Free' &&
                         plan.name !== 'Starter' &&
                         'Everything in Starter',

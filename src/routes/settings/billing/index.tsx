@@ -5,8 +5,8 @@ import {
   subscriptionQueryOptions,
   useHasActiveSubscription,
 } from '#/features/dashboard/hooks/use-subscription'
-import { Suspense } from 'react'
 import { Spinner } from '#/components/ui/spinner'
+
 export const Route = createFileRoute('/settings/billing/')({
   component: RouteComponent,
   loader: async ({ context }) => {

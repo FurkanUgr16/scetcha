@@ -1,4 +1,5 @@
 import { Button } from '#/components/ui/button'
+import { PAGINATION } from '#/lib/pagination'
 
 import { cn } from '#/lib/utils'
 import {
@@ -32,7 +33,14 @@ function RouteComponent() {
   return (
     <div>
       <Button asChild variant={'link'} className="text-sidebar-foreground m-2">
-        <Link to="/dashboard">
+        <Link
+          search={{
+            search: '',
+            page: PAGINATION.DEFAULT_PAGE,
+            pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+          }}
+          to="/dashboard"
+        >
           <ChevronLeft />
           Back to dashboard
         </Link>
