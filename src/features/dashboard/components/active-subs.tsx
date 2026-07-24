@@ -1,25 +1,27 @@
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
-import { Spinner } from '#/components/ui/spinner'
-import { useHasActiveSubscription } from '#/features/dashboard/hooks/use-subscription'
 import { format } from 'date-fns'
 import { authClient } from '#/lib/auth-client'
 import { Button } from '#/components/ui/button'
 import { Badge } from '#/components/ui/badge'
+import type { CustomerStateSubscription } from '@polar-sh/sdk/models/components/customerstatesubscription'
 
-const PLAN_NAMES: Record<string, string> = {
+export const PLAN_NAMES: Record<string, string> = {
   'e72ea33c-6d64-4847-a2e8-62b30a1d0222': 'Free',
   '3bb5445d-5355-42e5-a201-6e056f2a40f4': 'Starter',
   '3d6506e2-0102-45af-89c3-3ca0120188f8': 'Pro',
 }
 
-export const ActiveSubscription = () => {
-  const { subscription, hasActiveSubscription, isLoading } =
-    useHasActiveSubscription()
+type ActiveSubscriptionProps = {
+  subscription?: CustomerStateSubscription
+  hasActiveSubscription?: boolean
+  isFree: boolean
+}
 
-  const isFree =
-    subscription?.productId === 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
-
-  if (isLoading) return <Spinner className="animate-spin" />
+export const ActiveSubscription = ({
+  subscription,
+  hasActiveSubscription,
+  isFree,
+}: ActiveSubscriptionProps) => {
   return (
     <Card>
       <CardHeader>
