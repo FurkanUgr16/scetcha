@@ -33,7 +33,7 @@ function RouteComponent() {
   } = useSuspenseProjects(params)
 
   return (
-    <div>
+    <div className="flex flex-col h-full overflow-hidden">
       <div className="flex items-center justify-between space-x-2">
         <h1 className="text-2xl font-semibold m-4">Your Projects</h1>
         <ProjectSearch
@@ -46,7 +46,7 @@ function RouteComponent() {
         {projects.length === 0 ? (
           <EmptyProject />
         ) : (
-          <>
+          <div className="h-full w-full flex flex-col justify-between gap-2">
             <DashboardPage projects={projects} />
             <ProjectPagination
               page={page}
@@ -54,7 +54,7 @@ function RouteComponent() {
               onPageChange={(page) => setParams({ ...params, page })}
               disabled={isFetching}
             />
-          </>
+          </div>
         )}
       </Suspense>
     </div>

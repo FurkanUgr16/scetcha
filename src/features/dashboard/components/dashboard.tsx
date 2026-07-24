@@ -71,7 +71,17 @@ export const DashboardPage = ({ projects }: { projects: Project[] }) => {
               <Waypoints size={48} />
             </CardHeader>
           </Card>
-          <p className="mt-4 text-lg">{project.name}</p>
+          <div className="flex flex-col justify-center mt-2 gap-2">
+            <p className="text-xl">{project.name}</p>
+            <div className="flex items-center space-x-2">
+              <p className="text-xs text-muted-foreground truncate">
+                Created At: {project.createdAt.toLocaleDateString()}
+              </p>
+              <p className="text-xs text-muted-foreground truncate">
+                Last Update: {project.updatedAt.toLocaleDateString()}
+              </p>
+            </div>
+          </div>
         </Link>
       ))}
     </div>

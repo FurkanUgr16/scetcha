@@ -34,7 +34,7 @@ const EditorUserSettings = ({
 
           <Separator orientation="vertical" />
 
-          <Button variant={'ghost'} className="text-white">
+          <Button variant={'ghost'}>
             {creditLoading ? (
               <Spinner className="animate-spin" />
             ) : (
