@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
+import { PAGINATION } from '#/lib/pagination'
 
 const signupSchema = z
   .object({
@@ -56,7 +57,14 @@ export function SignupForm({
           fetchOptions: {
             onSuccess: () => {
               toast.success('Signup Successfully')
-              throw navigate({ to: '/dashboard' })
+              throw navigate({
+                to: '/dashboard',
+                search: {
+                  page: PAGINATION.DEFAULT_PAGE,
+                  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+                  search: '',
+                },
+              })
             },
             onError: ({ error }) => {
               toast.error(error.message)

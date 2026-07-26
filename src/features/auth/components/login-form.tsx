@@ -16,6 +16,7 @@ import { useState, useTransition } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { authClient } from '#/lib/auth-client'
+import { PAGINATION } from '#/lib/pagination'
 
 const formSchema = z.object({
   email: z.email(),
@@ -46,7 +47,14 @@ export function LoginForm({
           fetchOptions: {
             onSuccess: () => {
               toast.success('Login Successfully')
-              throw navigate({ to: '/dashboard' })
+              throw navigate({
+                to: '/dashboard',
+                search: {
+                  page: PAGINATION.DEFAULT_PAGE,
+                  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+                  search: '',
+                },
+              })
             },
             onError: ({ error }) => {
               toast.error(error.message)

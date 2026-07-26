@@ -24,6 +24,15 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
   },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+
+    // implement custom sendVerificationEmail
+    //sendVerificationEmail: async ({ user, token }) => {},
+  },
+
   user: {
     deleteUser: {
       enabled: true,

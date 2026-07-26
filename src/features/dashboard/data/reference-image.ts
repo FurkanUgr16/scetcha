@@ -30,17 +30,6 @@ export const uploadReferenceImage = createServerFn({ method: 'POST' })
       select: { id: true },
     })
 
-    const existingImage = await prisma.referenceImage.findMany({
-      where: { nodeId },
-      select: { path: true },
-    })
-
-    if (existingImage.length > 0) {
-      await supabase.storage
-        .from('reference-images')
-        .remove(existingImage.map((i) => i.path))
-    }
-
     const buffer = Buffer.from(base64, 'base64')
     const path = `${context.user.id}/${nodeId}/${Date.now()}-${name}`
 
@@ -50,7 +39,7 @@ export const uploadReferenceImage = createServerFn({ method: 'POST' })
 
     if (error) throw new Error(error.message)
 
-    const { data: image } = await supabase.storage
+    const { data: image } = supabase.storage
       .from('reference-images')
       .getPublicUrl(path)
 

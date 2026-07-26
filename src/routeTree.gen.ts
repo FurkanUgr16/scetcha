@@ -16,6 +16,7 @@ import { Route as PricingRouteRouteImport } from './routes/pricing/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
+import { Route as AuthVerifyRouteImport } from './routes/_auth/verify'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
 import { Route as PricingIndexRouteImport } from './routes/pricing/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -57,6 +58,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/verify': typeof AuthVerifyRoute
   '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/api/inngest': typeof ApiInngestRouteRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/verify': typeof AuthVerifyRoute
   '/pricing': typeof PricingIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/api/inngest': typeof ApiInngestRouteRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/_auth/verify': typeof AuthVerifyRoute
   '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/login'
     | '/signup'
+    | '/verify'
     | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/login'
     | '/signup'
+    | '/verify'
     | '/pricing'
     | '/settings'
     | '/api/auth/$'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/_auth/verify'
     | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
@@ -266,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/_auth/verify': {
+      id: '/_auth/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/api/inngest': {
       id: '/api/inngest'
       path: '/api/inngest'
@@ -335,11 +354,13 @@ declare module '@tanstack/react-router' {
 interface AuthRouteRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  AuthVerifyRoute: typeof AuthVerifyRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,
+  AuthVerifyRoute: AuthVerifyRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
