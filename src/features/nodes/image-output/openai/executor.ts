@@ -35,6 +35,11 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
 
   const cost = calculateImageCredits(model, { quality, resolution })
 
+  const referenceImageUrl = context.referenceImageUrl as string | undefined
+  const isEdit = !!referenceImageUrl && !!model.editId
+
+  const executionModelId = isEdit ? model.editId : model.id
+
   const balance = await step.run('check-balance', async () => {
     const state = await polarClient.customers.getStateExternal({
       externalId: userId,
@@ -56,10 +61,10 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
 
       const execute = await executeModel({
         data: {
-          modelId: model.id,
+          modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            referenceImageUrl: context.referenceImageUrl as string | undefined,
+            referenceImageUrl,
             resolution,
             quality,
           },

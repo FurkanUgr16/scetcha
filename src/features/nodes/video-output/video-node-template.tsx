@@ -40,7 +40,13 @@ export const VideoNodeTemplate = ({
   useEffect(() => {
     if (!id) return
     updateNodeInternals(id)
-  }, [id, updateNodeInternals])
+  }, [
+    id,
+    updateNodeInternals,
+    selectedModel.imageToVideoId,
+    selectedModel.firstLastFrameToVideoId,
+    selectedModel.extendVideoId,
+  ])
 
   return (
     <BaseNode className={className}>
@@ -78,35 +84,36 @@ export const VideoNodeTemplate = ({
           <Type className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
 
-        {selectedModel?.modelType === 'imageToVideo' && (
-          <BaseHandle
-            type="target"
-            position={Position.Left}
-            id="target-image"
-            className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
-            isValidConnection={(connection) =>
-              connection.sourceHandle === 'source-image'
-            }
-          >
-            <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
-          </BaseHandle>
-        )}
+        <BaseHandle
+          type="target"
+          position={Position.Left}
+          id="target-image"
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
+          isValidConnection={(connection) =>
+            connection.sourceHandle === 'source-image' &&
+            !!selectedModel.imageToVideoId
+          }
+        >
+          <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>
 
-        {selectedModel.modelType === 'extendVideo' && (
-          <BaseHandle
-            type="target"
-            position={Position.Left}
-            id="target-video"
-            className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
-            isValidConnection={(connection) =>
-              connection.sourceHandle === 'source-extend-video'
-            }
-          >
-            <Video className="w-4 h-4 text-muted-foreground pointer-events-none" />
-          </BaseHandle>
-        )}
+        {/*
+           activate this when  can access the video metadata and reference video is available
 
-        {selectedModel?.modelType === 'firstLastFrameToVideo' && (
+           <BaseHandle
+          type="target"
+          position={Position.Left}
+          id="target-video"
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[50%]! transition-colors hover:border-primary!"
+          isValidConnection={(connection) =>
+            connection.sourceHandle === 'source-extend-video' &&
+            !!selectedModel.extendVideoId
+          }
+        >
+          <Video className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>*/}
+
+        {selectedModel.firstLastFrameToVideoId && (
           <>
             <BaseHandle
               type="target"
@@ -114,7 +121,8 @@ export const VideoNodeTemplate = ({
               id="target-first-frame"
               className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[80%]! mt-2! transition-colors hover:border-primary!"
               isValidConnection={(connection) =>
-                connection.sourceHandle === 'source-first-frame'
+                connection.sourceHandle === 'source-first-frame' &&
+                !!selectedModel.firstLastFrameToVideoId
               }
             >
               <Clapperboard className="w-4 h-4 text-muted-foreground pointer-events-none" />
@@ -126,7 +134,8 @@ export const VideoNodeTemplate = ({
               id="target-last-frame"
               className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-[90%]! mt-2! transition-colors hover:border-primary!"
               isValidConnection={(connection) =>
-                connection.sourceHandle === 'source-last-frame'
+                connection.sourceHandle === 'source-last-frame' &&
+                !!selectedModel.firstLastFrameToVideoId
               }
             >
               <Film className="w-4 h-4 text-muted-foreground pointer-events-none" />

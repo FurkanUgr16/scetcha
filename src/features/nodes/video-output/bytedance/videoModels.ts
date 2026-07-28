@@ -7,7 +7,7 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
     {
       id: 'bytedance/seedance-2.0/text-to-video',
       modelName: 'Seedance 2.0',
-      modelType: 'textToVideo',
+      imageToVideoId: 'bytedance/seedance-2.0/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
       resolutionOptions: {
@@ -20,26 +20,11 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
         '1080p': 68.2,
       },
     },
-    {
-      id: 'bytedance/seedance-2.0/image-to-video',
-      modelName: 'Seedance 2.0 (Image to Video)',
-      modelType: 'imageToVideo',
-      baseConst: 0.01,
-      durationRange: { min: 4, max: 15 },
-      resolutionOptions: {
-        '720p': 30.34,
-        '1080p': 68.2,
-      },
-      withAudio: true,
-      audioResolutionOptions: {
-        '720p': 30.34,
-        '1080p': 68.2,
-      },
-    },
+
     {
       id: 'bytedance/seedance-2.0/fast/text-to-video',
-      modelName: 'Seedance 2.0 (Fast)(Text to Video)',
-      modelType: 'textToVideo',
+      modelName: 'Seedance 2.0 (Fast)',
+      imageToVideoId: 'bytedance/seedance-2.0/fast/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
       resolutionOptions: {
@@ -50,38 +35,11 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
         '720p': 24.19,
       },
     },
-    {
-      id: 'bytedance/seedance-2.0/fast/image-to-video',
-      modelName: 'Seedance 2.0 (Fast)(Image to Video)',
-      modelType: 'imageToVideo',
-      baseConst: 0.01,
-      durationRange: { min: 4, max: 15 },
-      resolutionOptions: {
-        '720p': 24.19,
-      },
-      withAudio: true,
-      audioResolutionOptions: {
-        '720p': 24.19,
-      },
-    },
+
     {
       id: 'bytedance/seedance-2.0/mini/text-to-video',
-      modelName: 'Seedance 2.0 (Mini)(Text to Video)',
-      modelType: 'textToVideo',
-      baseConst: 0.01,
-      durationRange: { min: 4, max: 15 },
-      resolutionOptions: {
-        '720p': 7.21,
-      },
-      withAudio: true,
-      audioResolutionOptions: {
-        '720p': 7.21,
-      },
-    },
-    {
-      id: 'bytedance/seedance-2.0/mini/image-to-video',
-      modelName: 'Seedance 2.0 (Mini)(Image to Video)',
-      modelType: 'imageToVideo',
+      modelName: 'Seedance 2.0 (Mini)',
+      imageToVideoId: 'bytedance/seedance-2.0/mini/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
       resolutionOptions: {

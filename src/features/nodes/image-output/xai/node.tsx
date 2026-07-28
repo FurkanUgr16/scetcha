@@ -70,7 +70,7 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
 
   const handleModelChange = (val: string) => {
     const newModel = xaiModels.find((model) => model.id === val)
-    if (newModel && newModel.modelType !== 'imageEdit') {
+    if (newModel && !newModel.editId) {
       setEdges((edges) =>
         edges.filter(
           (edge) =>

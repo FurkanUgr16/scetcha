@@ -8,7 +8,7 @@ import type { VideoType } from '../../image-output/type'
 import { JobStatus } from '#/generated/prisma/enums'
 
 type GoogeVideoData = {
-  selectedModelId: (typeof googleVideoModels)[number]['id']
+  selectedModelId: string
   resolution: '720p' | '1080p' | '4k'
   duration: 4 | 6 | 8
   withAudio: boolean
@@ -23,10 +23,9 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
   userId,
   publish,
 }) => {
-  const model = googleVideoModels.find((m) => m.id === selectedModelId)
-
   const { resolution, duration, selectedModelId, withAudio, aspectRatio } = data
 
+  const model = googleVideoModels.find((m) => m.id === selectedModelId)
   console.log('selectedModelId', selectedModelId)
   console.log('model', model)
 
@@ -35,6 +34,26 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
   }
 
   const cost = calculateVideoCredits(model, { duration, resolution, withAudio })
+
+  const referenceImageUrl = context.referenceImageUrl as string | undefined
+  const firstFrameUrl = context.firstFrameUrl as string | undefined
+  const lastFrameUrl = context.lastFrameUrl as string | undefined
+  const videoUrl = context.videoUrl as string | undefined
+
+  const isExtend = !!videoUrl && !!model.extendVideoId
+
+  const isFirstLastFrame =
+    !!firstFrameUrl && !!lastFrameUrl && !!model.firstLastFrameToVideoId
+
+  const isImageToVideo = !!referenceImageUrl && !!model.imageToVideoId
+
+  const executionModelId = isExtend
+    ? model.extendVideoId
+    : isFirstLastFrame
+      ? model.firstLastFrameToVideoId
+      : isImageToVideo
+        ? model.imageToVideoId
+        : model.id
 
   const balance = await step.run('check-balance', async () => {
     const state = await polarClient.customers.getStateExternal({
@@ -56,10 +75,12 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
 
       const execute = await executeModel({
         data: {
-          modelId: model.id,
+          modelId: executionModelId as string,
           input: {
             prompt: context.prompt as string,
-            referenceImageUrl: context.referenceImageUrl as string,
+            ...(isImageToVideo && { referenceImageUrl }),
+            ...(isFirstLastFrame && { firstFrameUrl, lastFrameUrl }),
+            ...(isExtend && { videoUrl }),
             aspectRatio,
             resolution,
             duration,
@@ -88,7 +109,7 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: result.video.url,
+        videoUrl: execute.data.videoUrl,
       })
 
       return execute as unknown as Awaited<VideoType>

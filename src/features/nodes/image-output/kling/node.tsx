@@ -54,7 +54,7 @@ export const KlingImageNode = memo(({ data, id }: NodeProps) => {
 
   const handleModelChange = (val: string) => {
     const newModel = klingModels.find((model) => model.id === val)
-    if (newModel && newModel.modelType !== 'imageEdit') {
+    if (newModel && !newModel.editId) {
       setEdges((edges) =>
         edges.filter(
           (edge) =>

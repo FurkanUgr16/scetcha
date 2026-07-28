@@ -3,13 +3,12 @@ import type { Model } from '../types/model-type'
 type ResolutionKey = '480p' | '720p' | '1080p' | '4k'
 
 export type VideoModel = Model & {
-  modelType:
-    | 'textToVideo'
-    | 'imageToVideo'
-    | 'firstLastFrameToVideo'
-    | 'extendVideo'
-    | 'referenceToVideo'
-    | 'videoEdit'
+  imageToVideoId: string
+  firstLastFrameToVideoId?: string
+  extendVideoId?: string
+  referenceToVideo?: string
+  videoEditId?: string
+
   durationOptions?: number[]
   durationRange?: { min: number; max: number }
   resolutionOptions: Partial<Record<ResolutionKey, number>>

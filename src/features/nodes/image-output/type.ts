@@ -1,7 +1,7 @@
 import type { Model } from '../types/model-type'
 
 export type ImageModel = Model & {
-  modelType: 'textToImage' | 'imageEdit'
+  editId: string
   resolutionOptions?: {
     '1k'?: number
     '2k'?: number

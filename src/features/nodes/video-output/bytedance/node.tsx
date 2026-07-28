@@ -31,7 +31,7 @@ type BytedanceVideoNodeProps = {
   duration: number
   resolution: '720p' | '1080p'
   aspectRatio: '1:1' | '16:9' | '4:3' | '3:4' | '9:16' | '21:9'
-  durationRange: { min: 4; max: 15 }
+
   videoUrl: string | null
 }
 
@@ -48,7 +48,6 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
     resolution: '720p',
     aspectRatio: '16:9',
     videoUrl: null,
-    durationRange: { min: 4, max: 15 },
     duration: 10,
     ...(data as Partial<BytedanceVideoNodeProps>),
   })
@@ -65,37 +64,17 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
 
     const isDurationValid = newModel.durationOptions
       ? newModel.durationOptions.includes(nodeData.duration)
-      : nodeData.durationRange
-        ? nodeData.duration >= nodeData.durationRange.min &&
-          nodeData.duration <= nodeData.durationRange.max
+      : newModel.durationRange
+        ? nodeData.duration >= newModel.durationRange.min &&
+          nodeData.duration <= newModel.durationRange.max
         : false
 
     setEdges((edges) =>
       edges.filter((edge) => {
         if (edge.target !== id) return true
 
-        if (
-          edge.targetHandle === 'target-video' &&
-          (newModel.modelType === 'imageToVideo' ||
-            newModel.modelType === 'extendVideo')
-        ) {
-          return false
-        }
-
-        if (
-          edge.targetHandle === 'target-extend-video' &&
-          newModel.modelType !== 'extendVideo'
-        ) {
-          return false
-        }
-
-        if (
-          (edge.targetHandle === 'target-first-frame' ||
-            edge.targetHandle === 'target-last-frame') &&
-          newModel.modelType !== 'firstLastFrameToVideo'
-        ) {
-          return false
-        }
+        if (edge.targetHandle === 'target-image')
+          return !!newModel.imageToVideoId
 
         return true
       }),
@@ -258,41 +237,17 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
             </Field>
           )}
 
-          {selectedModel.durationOptions ? (
-            <Select
-              value={String(nodeData.duration)}
-              onValueChange={(val) =>
-                setNodeData({
-                  duration: Number(val) as typeof nodeData.duration,
-                })
-              }
-            >
-              <SelectTrigger className="w-1/2">
-                <SelectValue>{nodeData.duration}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {selectedModel.durationOptions.map((dur) => (
-                    <SelectItem key={dur} value={String(dur)}>
-                      {dur}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          ) : (
-            selectedModel.durationRange && (
-              <div className="flex items-center w-1/2 gap-3">
-                <Slider
-                  min={selectedModel.durationRange.min}
-                  max={selectedModel.durationRange.max}
-                  defaultValue={[nodeData.duration]}
-                  step={1}
-                  onValueChange={([val]) => setNodeData({ duration: val })}
-                />
-                <span className="text-sm">{nodeData.duration}</span>
-              </div>
-            )
+          {selectedModel.durationRange && (
+            <div className="flex items-center w-1/2 gap-3">
+              <Slider
+                min={selectedModel.durationRange.min}
+                max={selectedModel.durationRange.max}
+                defaultValue={[nodeData.duration]}
+                step={1}
+                onValueChange={([val]) => setNodeData({ duration: val })}
+              />
+              <span className="text-sm">{nodeData.duration}</span>
+            </div>
           )}
         </div>
       </div>

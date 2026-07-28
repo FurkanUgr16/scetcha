@@ -30,7 +30,7 @@ type GoogleVideoNodeProps = {
   duration: number
   resolution: '720p' | '1080p' | '4k'
   aspectRatio: '16:9' | '9:16'
-  durationRange: { min: number; max: number }
+
   videoUrl: string | null
 }
 
@@ -47,7 +47,6 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
     aspectRatio: '16:9',
     videoUrl: null,
     duration: googleVideoModels[0].durationOptions![0],
-    durationRange: { min: 7, max: 30 },
     withAudio: false,
     ...(data as Partial<GoogleVideoNodeProps>),
   })
@@ -63,36 +62,23 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
 
     const isDurationValid = newModel.durationOptions
       ? newModel.durationOptions.includes(nodeData.duration)
-      : nodeData.durationRange
-        ? nodeData.duration >= nodeData.durationRange.min &&
-          nodeData.duration <= nodeData.durationRange.max
+      : newModel.durationRange
+        ? nodeData.duration >= newModel.durationRange.min &&
+          nodeData.duration <= newModel.durationRange.max
         : false
 
     setEdges((edges) =>
       edges.filter((edge) => {
         if (edge.target !== id) return true
-
+        if (edge.targetHandle === 'target-image')
+          return !!newModel.imageToVideoId
+        if (edge.targetHandle === 'target-video')
+          return !!newModel.firstLastFrameToVideoId
         if (
-          edge.targetHandle === 'target-video' &&
-          (newModel.modelType === 'imageToVideo' ||
-            newModel.modelType === 'extendVideo')
+          edge.targetHandle === 'target-first-frame' ||
+          edge.targetHandle === 'target-last-frame'
         ) {
-          return false
-        }
-
-        if (
-          edge.targetHandle === 'target-extend-video' &&
-          newModel.modelType !== 'extendVideo'
-        ) {
-          return false
-        }
-
-        if (
-          (edge.targetHandle === 'target-first-frame' ||
-            edge.targetHandle === 'target-last-frame') &&
-          newModel.modelType !== 'firstLastFrameToVideo'
-        ) {
-          return false
+          return !!newModel.firstLastFrameToVideoId
         }
 
         return true

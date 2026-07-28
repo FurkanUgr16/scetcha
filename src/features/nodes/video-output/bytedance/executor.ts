@@ -32,6 +32,12 @@ export const byteDanceVideoExecutor: ProjectExecution<
     resolution,
   })
 
+  const referenceImageUrl = context.referenceImageUrl as string | undefined
+
+  const isImageToVideo = !!referenceImageUrl && !!model.imageToVideoId
+
+  const executionModelId = isImageToVideo ? model.imageToVideoId : model.id
+
   const balance = await step.run('check-balance', async () => {
     const state = await polarClient.customers.getStateExternal({
       externalId: userId,
@@ -51,10 +57,10 @@ export const byteDanceVideoExecutor: ProjectExecution<
 
       const execute = await executeModel({
         data: {
-          modelId: model.id,
+          modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            referenceImageUrl: context.referenceImageUrl as string,
+            ...(referenceImageUrl && { referenceImageUrl }),
             aspectRatio,
             resolution,
             duration,
@@ -66,7 +72,7 @@ export const byteDanceVideoExecutor: ProjectExecution<
         await polarClient.events.ingest({
           events: [
             {
-              name: 'google-video-generation',
+              name: 'bytedance-video-generation',
               externalCustomerId: userId,
               metadata: {
                 cost,
@@ -83,7 +89,7 @@ export const byteDanceVideoExecutor: ProjectExecution<
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: result.video.url,
+        videoUrl: execute.data.videoUrl,
       })
 
       return execute as unknown as Awaited<VideoType>

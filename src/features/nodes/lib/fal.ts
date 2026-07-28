@@ -12,6 +12,9 @@ const modelExecutionSchema = z.object({
   input: z.object({
     prompt: z.string(),
     referenceImageUrl: z.string().optional(),
+    firstFrameUrl: z.string().optional(),
+    lastFrameUrl: z.string().optional(),
+    videoUrl: z.string().optional(),
     aspectRatio: z.string().optional(),
     resolution: z.string().optional(),
     quality: z.enum(['low', 'medium', 'high']).optional(),

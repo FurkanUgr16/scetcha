@@ -41,7 +41,7 @@ export const ImageNodeTemplate = ({
   // reset edge after the model selection
   useEffect(() => {
     updateNodeInternals(id)
-  }, [updateNodeInternals, id, selectedModel.modelType])
+  }, [updateNodeInternals, id, selectedModel.editId])
 
   return (
     <BaseNode className={className}>
@@ -78,19 +78,18 @@ export const ImageNodeTemplate = ({
         >
           <Type className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
-        {selectedModel.modelType === 'imageEdit' && (
-          <BaseHandle
-            type="target"
-            position={Position.Left}
-            id="target-image"
-            className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
-            isValidConnection={(connection) =>
-              connection.sourceHandle === 'source-image'
-            }
-          >
-            <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
-          </BaseHandle>
-        )}
+
+        <BaseHandle
+          type="target"
+          position={Position.Left}
+          id="target-image"
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-auto! mt-2! transition-colors hover:border-primary!"
+          isValidConnection={(connection) =>
+            connection.sourceHandle === 'source-image' && !!selectedModel.editId
+          }
+        >
+          <Image className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>
       </BaseNodeContent>
       <BaseNodeFooter className="items-end!">
         <Button
