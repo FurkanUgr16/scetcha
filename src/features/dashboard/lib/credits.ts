@@ -27,7 +27,9 @@ export const calculateImageCredits = (
 
   const qualityCost = model.qualityOptions?.[quality ?? 'high'] ?? 1
 
-  const totalCost = model.baseConst * 100 * resolutionCost * qualityCost
+  const totalCost = Math.round(
+    model.baseConst * 100 * resolutionCost * qualityCost,
+  )
 
   return Math.ceil(totalCost)
 }
@@ -50,7 +52,9 @@ export const calculateVideoCredits = (
 
   const resolutionCost = optionsMap?.[resolution ?? '720p'] ?? 1
 
-  const totalCost = model.baseConst * 100 * resolutionCost * duration
+  const totalCost = Math.round(
+    model.baseConst * 100 * resolutionCost * duration,
+  )
 
   return Math.ceil(totalCost)
 }

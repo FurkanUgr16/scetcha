@@ -145,6 +145,14 @@ export const VideoModels = () => {
               label="Bytedance Models"
             />
           </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/kling-logo.svg'}
+              type={NodeType.KLING_VIDEO_OUTPUT}
+              label="Kling Models"
+              className="dark:invert"
+            />
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
