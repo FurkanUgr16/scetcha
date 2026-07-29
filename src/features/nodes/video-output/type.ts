@@ -10,11 +10,13 @@ export type VideoModel = Model & {
   videoEditId?: string
 
   durationOptions?: number[]
+  aspectRatios: string[]
   durationFormat: 'string' | 'number'
   durationRange?: { min: number; max: number }
   resolutionOptions: Partial<Record<ResolutionKey, number>>
   audioResolutionOptions?: Partial<Record<ResolutionKey, number>>
   withAudio?: boolean
+  hasAcceptMultipleImages?: boolean
 }
 
 export const withVideoProvider = (

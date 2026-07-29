@@ -24,12 +24,11 @@ import { Slider } from '#/components/ui/slider'
 type KlingVideoNodeProps = {
   selectedModelId: string
   duration: number
-  aspectRatio: '1:1' | '16:9' | '9:16'
+  aspectRatio: string
   videoUrl: string | null
 }
 
 export const KlingVideoNode = memo(({ id, data }: NodeProps) => {
-  const ASPECT_RATIO = ['1:1', '16:9', '9:16']
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
 
@@ -158,7 +157,7 @@ export const KlingVideoNode = memo(({ id, data }: NodeProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {ASPECT_RATIO.map((ratio) => (
+                {selectedModel.aspectRatios.map((ratio) => (
                   <SelectItem key={ratio} value={ratio}>
                     {ratio}
                   </SelectItem>
@@ -175,7 +174,10 @@ export const KlingVideoNode = memo(({ id, data }: NodeProps) => {
                 step={1}
                 onValueChange={([val]) => setNodeData({ duration: val })}
               />
-              <span className="text-sm">{nodeData.duration}</span>
+              <div className="flex items-center gap-1 text-sm">
+                <span>{nodeData.duration}</span>
+                <span>sec</span>
+              </div>
             </div>
           )}
         </div>

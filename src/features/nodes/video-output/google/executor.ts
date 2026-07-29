@@ -46,6 +46,8 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
 
   const isImageToVideo = !!referenceImageUrl && !!model.imageToVideoId
 
+  const hasAcceptMultipleImages = model.hasAcceptMultipleImages ?? false
+
   const executionModelId = isExtend
     ? model.extendVideoId
     : isFirstLastFrame
@@ -77,7 +79,9 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
           modelId: executionModelId as string,
           input: {
             prompt: context.prompt as string,
-            ...(isImageToVideo && { image_url: referenceImageUrl }),
+            ...(isImageToVideo && hasAcceptMultipleImages
+              ? { image_urls: [...referenceImageUrl] }
+              : { image_url: referenceImageUrl }),
             ...(isFirstLastFrame && {
               first_frame_url: firstFrameUrl,
               last_frame_url: lastFrameUrl,

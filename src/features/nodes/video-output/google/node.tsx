@@ -29,13 +29,12 @@ type GoogleVideoNodeProps = {
   withAudio: boolean
   duration: number
   resolution: '720p' | '1080p' | '4k'
-  aspectRatio: '16:9' | '9:16'
+  aspectRatio: string
 
   videoUrl: string | null
 }
 
 export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
-  const ASPECT_RATIO = ['16:9', '9:16']
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
 
@@ -220,7 +219,7 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {ASPECT_RATIO.map((ratio) => (
+                {selectedModel.aspectRatios.map((ratio) => (
                   <SelectItem key={ratio} value={ratio}>
                     {ratio}
                   </SelectItem>
@@ -276,7 +275,10 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
                   step={1}
                   onValueChange={([val]) => setNodeData({ duration: val })}
                 />
-                <span className="text-sm">{nodeData.duration}</span>
+                <div className="flex items-center gap-1 text-sm">
+                  <span>{nodeData.duration}</span>
+                  <span>sec</span>
+                </div>
               </div>
             )
           )}

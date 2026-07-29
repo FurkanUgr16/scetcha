@@ -153,6 +153,14 @@ export const VideoModels = () => {
               className="dark:invert"
             />
           </DropdownMenuItem>
+          <DropdownMenuItem>
+            <AddNode
+              icon={'/logos/alibaba-logo.svg'}
+              type={NodeType.ALIBABA_VIDEO_OUTPUT}
+              label="Alibaba Models"
+              className="dark:invert"
+            />
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

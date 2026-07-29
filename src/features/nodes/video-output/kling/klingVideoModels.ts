@@ -10,6 +10,7 @@ export const klingVideoModels: VideoModel[] = withVideoProvider('kling', [
     durationRange: { min: 3, max: 15 },
     durationFormat: 'string',
     resolutionOptions: {},
+    aspectRatios: ['1:1', '16:9', '9:16'],
     withAudio: false,
   },
   {
@@ -20,6 +21,7 @@ export const klingVideoModels: VideoModel[] = withVideoProvider('kling', [
     durationRange: { min: 3, max: 15 },
     durationFormat: 'string',
     resolutionOptions: {},
+    aspectRatios: ['1:1', '16:9', '9:16'],
     withAudio: false,
   },
 ])

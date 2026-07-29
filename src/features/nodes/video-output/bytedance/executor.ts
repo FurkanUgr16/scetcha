@@ -60,7 +60,7 @@ export const byteDanceVideoExecutor: ProjectExecution<
           modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            ...(referenceImageUrl && { image_urls: [referenceImageUrl] }),
+            ...(referenceImageUrl && { image_urls: [...referenceImageUrl] }),
             aspect_ratio: aspectRatio,
             resolution,
             duration:

@@ -8,6 +8,7 @@ import { KlingImageExecutor } from '../image-output/kling/executor'
 import { XaiExecutor } from '../image-output/xai/executor'
 import { googleVideoExecutor } from '../video-output/google/executor'
 import { byteDanceVideoExecutor } from '../video-output/bytedance/executor'
+import { klingVideoExecutor } from '../video-output/kling/executor'
 import { NonRetriableError } from 'inngest'
 
 export const executors: Record<NodeType, ProjectExecution> = {
@@ -19,6 +20,7 @@ export const executors: Record<NodeType, ProjectExecution> = {
   [NodeType.XAI_IMAGE_OUTPUT]: XaiExecutor as ProjectExecution,
   [NodeType.GOOGLE_VIDEO_OUTPUT]: googleVideoExecutor as ProjectExecution,
   [NodeType.BYTEDANCE_VIDEO_OUTPUT]: byteDanceVideoExecutor as ProjectExecution,
+  [NodeType.KLING_VIDEO_OUTPUT]: klingVideoExecutor as ProjectExecution,
 }
 
 export const getExecutor = (nodeType: NodeType): ProjectExecution => {

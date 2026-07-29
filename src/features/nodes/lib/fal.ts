@@ -47,6 +47,7 @@ const videoModelExecutionSchema = z.object({
   modelId: z.string(),
   input: z.object({
     prompt: z.string(),
+    image_urls: z.array(z.string()).optional(),
     image_url: z.string().optional(),
     video_url: z.string().optional(),
     resolution: z.string().optional(),
