@@ -19,9 +19,7 @@ import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
-import type { VideoModel } from '../type'
 import { Slider } from '#/components/ui/slider'
-import type { P } from '@polar-sh/better-auth/client'
 
 type KlingVideoNodeProps = {
   selectedModelId: string

@@ -2,9 +2,8 @@ import type { ProjectExecution } from '../../types/project-type'
 import { googleVideoModels } from './googleVideoModels'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
-import { executeModel } from '../../lib/fal'
+import { executeVideoModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
-import type { VideoType } from '../../image-output/type'
 import { JobStatus } from '#/generated/prisma/enums'
 
 type GoogeVideoData = {
@@ -73,17 +72,21 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         nodeId,
       })
 
-      const execute = await executeModel({
+      const execute = await executeVideoModel({
         data: {
           modelId: executionModelId as string,
           input: {
             prompt: context.prompt as string,
-            ...(isImageToVideo && { referenceImageUrl }),
-            ...(isFirstLastFrame && { firstFrameUrl, lastFrameUrl }),
+            ...(isImageToVideo && { image_url: referenceImageUrl }),
+            ...(isFirstLastFrame && {
+              first_frame_url: firstFrameUrl,
+              last_frame_url: lastFrameUrl,
+            }),
             ...(isExtend && { videoUrl }),
-            aspectRatio,
+            aspect_ratio: aspectRatio,
             resolution,
-            duration,
+            duration:
+              model.durationFormat === 'string' ? String(duration) : duration,
           },
         },
       })
@@ -109,10 +112,10 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: execute.data.videoUrl,
+        videoUrl: execute.url,
       })
 
-      return execute as unknown as Awaited<VideoType>
+      return execute
     } catch (error) {
       await publish({
         status: JobStatus.FAILED,
@@ -123,5 +126,5 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
     }
   })
 
-  return { ...context, videoUrl: result.video.url }
+  return { ...context, videoUrl: result.url }
 }

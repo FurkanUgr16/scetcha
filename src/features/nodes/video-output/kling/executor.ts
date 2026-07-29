@@ -1,9 +1,8 @@
 import type { ProjectExecution } from '../../types/project-type'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
-import { executeModel } from '../../lib/fal'
+import { executeVideoModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
-import type { VideoType } from '../../image-output/type'
 import { JobStatus } from '#/generated/prisma/enums'
 import { klingVideoModels } from './klingVideoModels'
 
@@ -55,14 +54,15 @@ export const klingVideoExecutor: ProjectExecution<KlingVideoData> = async ({
         nodeId,
       })
 
-      const execute = await executeModel({
+      const execute = await executeVideoModel({
         data: {
           modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            ...(referenceImageUrl && { referenceImageUrl }),
-            aspectRatio,
-            duration,
+            ...(referenceImageUrl && { image_url: referenceImageUrl }),
+            aspect_ratio: aspectRatio,
+            duration:
+              model.durationFormat === 'string' ? String(duration) : duration,
           },
         },
       })
@@ -86,10 +86,10 @@ export const klingVideoExecutor: ProjectExecution<KlingVideoData> = async ({
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: execute.data.videoUrl,
+        videoUrl: execute.url,
       })
 
-      return execute as unknown as Awaited<VideoType>
+      return execute
     } catch (error) {
       await publish({
         status: JobStatus.FAILED,
@@ -100,5 +100,5 @@ export const klingVideoExecutor: ProjectExecution<KlingVideoData> = async ({
     }
   })
 
-  return { ...context, videoUrl: result.video.url }
+  return { ...context, videoUrl: result.url }
 }

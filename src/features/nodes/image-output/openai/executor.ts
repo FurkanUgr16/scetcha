@@ -2,11 +2,10 @@ import type { ProjectExecution } from '../../types/project-type'
 import { openAiModels } from './openaiModels'
 import { calculateImageCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
-import { executeModel } from '../../lib/fal'
+import { executeImageModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
 import type { SizeOption } from './node'
 import { getResolutionConst } from './node'
-import type { ImagesType } from '../type'
 import { JobStatus } from '#/generated/prisma/enums'
 
 type OpenAiImageData = {
@@ -59,12 +58,12 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
         status: JobStatus.PENDING,
       })
 
-      const execute = await executeModel({
+      const execute = await executeImageModel({
         data: {
           modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            referenceImageUrl,
+            image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
             resolution,
             quality,
           },
@@ -97,7 +96,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
         imageUrl,
       })
 
-      return execute as unknown as Awaited<ImagesType>
+      return execute
     } catch (error) {
       await publish({
         nodeId,
@@ -107,7 +106,7 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
     }
   })
 
-  const imageUrl = result.images[0].url
+  const imageUrl = result.url
 
   console.log('imageUrl', imageUrl)
 

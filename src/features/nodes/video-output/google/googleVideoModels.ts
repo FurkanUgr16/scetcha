@@ -10,6 +10,7 @@ export const googleVideoModels: VideoModel[] = withVideoProvider('google', [
     extendVideoId: 'fal-ai/veo3.1/extend-video',
     baseConst: 0.2,
     durationOptions: [4, 6, 8],
+    durationFormat: 'string',
     resolutionOptions: {
       '720p': 1,
       '1080p': 1,
@@ -28,6 +29,7 @@ export const googleVideoModels: VideoModel[] = withVideoProvider('google', [
     modelName: 'Veo 3.1 (Fast)',
     imageToVideoId: 'fal-ai/veo3.1/fast/image-to-video',
     firstLastFrameToVideoId: 'fal-ai/veo3.1/fast/first-last-frame-to-video',
+    durationFormat: 'string',
     extendVideoId: 'fal-ai/veo3.1/fast/extend-video',
 
     baseConst: 0.1,
@@ -50,6 +52,7 @@ export const googleVideoModels: VideoModel[] = withVideoProvider('google', [
     modelName: 'Veo 3.1 (Lite) ',
     imageToVideoId: 'fal-ai/veo3.1/lite/image-to-video',
     firstLastFrameToVideoId: 'fal-ai/veo3.1/lite/first-last-frame-to-video',
+    durationFormat: 'string',
     baseConst: 0.01,
     durationOptions: [4, 6, 8],
     resolutionOptions: {
@@ -66,6 +69,7 @@ export const googleVideoModels: VideoModel[] = withVideoProvider('google', [
     id: 'google/gemini-omni-flash',
     modelName: 'Gemini Omni Flash',
     imageToVideoId: 'google/gemini-omni-flash/image-to-video',
+    durationFormat: 'number',
     baseConst: 0.125,
     durationRange: { min: 3, max: 10 },
     resolutionOptions: {

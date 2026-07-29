@@ -10,6 +10,7 @@ export type VideoModel = Model & {
   videoEditId?: string
 
   durationOptions?: number[]
+  durationFormat: 'string' | 'number'
   durationRange?: { min: number; max: number }
   resolutionOptions: Partial<Record<ResolutionKey, number>>
   audioResolutionOptions?: Partial<Record<ResolutionKey, number>>

@@ -17,25 +17,3 @@ export const withImageProvider = (
 ): ImageModel[] => {
   return models.map((model) => ({ ...model, modelProvider: provider }))
 }
-
-export type ImagesType = {
-  images: [
-    {
-      url: string
-      content_type: 'image/jpeg'
-      file_name?: string
-      file_size?: number
-      width?: number
-      height?: number
-    },
-  ]
-}
-
-export type VideoType = {
-  video: {
-    url: string
-    content_type: 'video/mp4'
-    file_name?: string
-    file_size?: number
-  }
-}

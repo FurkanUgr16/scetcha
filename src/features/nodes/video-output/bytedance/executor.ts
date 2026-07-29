@@ -1,9 +1,9 @@
 import type { ProjectExecution } from '../../types/project-type'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import { NonRetriableError } from 'inngest'
-import { executeModel } from '../../lib/fal'
+import { executeVideoModel } from '../../lib/fal'
 import { polarClient } from '#/lib/polar'
-import type { VideoType } from '../../image-output/type'
+
 import { JobStatus } from '#/generated/prisma/enums'
 import { bytedanceVideoModels } from './videoModels'
 
@@ -55,15 +55,16 @@ export const byteDanceVideoExecutor: ProjectExecution<
         nodeId,
       })
 
-      const execute = await executeModel({
+      const execute = await executeVideoModel({
         data: {
           modelId: executionModelId,
           input: {
             prompt: context.prompt as string,
-            ...(referenceImageUrl && { referenceImageUrl }),
-            aspectRatio,
+            ...(referenceImageUrl && { image_urls: [referenceImageUrl] }),
+            aspect_ratio: aspectRatio,
             resolution,
-            duration,
+            duration:
+              model.durationFormat === 'string' ? String(duration) : duration,
           },
         },
       })
@@ -89,10 +90,10 @@ export const byteDanceVideoExecutor: ProjectExecution<
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: execute.data.videoUrl,
+        videoUrl: execute.url,
       })
 
-      return execute as unknown as Awaited<VideoType>
+      return execute
     } catch (error) {
       await publish({
         status: JobStatus.FAILED,
@@ -103,5 +104,5 @@ export const byteDanceVideoExecutor: ProjectExecution<
     }
   })
 
-  return { ...context, videoUrl: result.video.url }
+  return { ...context, videoUrl: result.url }
 }

@@ -10,6 +10,7 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
       imageToVideoId: 'bytedance/seedance-2.0/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
+      durationFormat: 'string',
       resolutionOptions: {
         '720p': 30.34,
         '1080p': 68.2,
@@ -27,6 +28,7 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
       imageToVideoId: 'bytedance/seedance-2.0/fast/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
+      durationFormat: 'string',
       resolutionOptions: {
         '720p': 24.19,
       },
@@ -42,6 +44,7 @@ export const bytedanceVideoModels: VideoModel[] = withVideoProvider(
       imageToVideoId: 'bytedance/seedance-2.0/mini/image-to-video',
       baseConst: 0.01,
       durationRange: { min: 4, max: 15 },
+      durationFormat: 'string',
       resolutionOptions: {
         '720p': 7.21,
       },
