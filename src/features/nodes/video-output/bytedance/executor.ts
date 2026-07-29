@@ -12,7 +12,7 @@ type BytedanceVideoData = {
   resolution: '720p' | '1080p'
   duration: number
   withAudio: boolean
-  aspectRatio: '1:1' | '16:9' | '4:3' | '3:4' | '9:16' | '21:9'
+  aspectRatio: string
 }
 
 export const byteDanceVideoExecutor: ProjectExecution<
