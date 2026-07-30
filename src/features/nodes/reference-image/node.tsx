@@ -5,7 +5,7 @@ import {
   BaseNodeContent,
 } from '#/components/base-node'
 import { BaseHandle } from '#/components/base-handle'
-import { memo, useCallback, useState } from 'react'
+import { memo, useCallback } from 'react'
 import {
   FileUpload,
   FileUploadDropzone,
@@ -32,6 +32,7 @@ type ReferenceImageNodeData = {
   imageUrl: string | null
   imageName: string | null
   imageSize: number | null
+  imagePath: string | null
 }
 
 export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
@@ -39,10 +40,9 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
     imageUrl: null,
     imageName: null,
     imageSize: null,
+    imagePath: null,
     ...(data as Partial<ReferenceImageNodeData>),
   })
-
-  const [key, setKey] = useState(0)
 
   const uploadImage = useUploadReferenceImage()
   const deleteImage = useDeleteReferenceImage()
@@ -57,11 +57,12 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
           file,
         },
         {
-          onSuccess: ({ url, name, size }) => {
+          onSuccess: ({ url, name, size, path }) => {
             setNodeData({
               imageUrl: url,
               imageName: name,
               imageSize: size,
+              imagePath: path,
             })
           },
           onError: (error) => {
@@ -70,6 +71,7 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
               imageUrl: null,
               imageName: null,
               imageSize: null,
+              imagePath: null,
             })
           },
         },
@@ -81,8 +83,12 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
   const handleImageDelete = useCallback(() => {
     deleteImage.mutate(id, {
       onSuccess: () => {
-        setNodeData({ imageUrl: null, imageName: null, imageSize: null })
-        setKey((k) => k + 1)
+        setNodeData({
+          imageUrl: null,
+          imageName: null,
+          imageSize: null,
+          imagePath: null,
+        })
       },
       onError: (error) => {
         toast.error(error.message)
@@ -108,13 +114,13 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
       </BaseNodeHeader>
       <BaseNodeContent>
         <FileUpload
-          key={key}
+          key={id}
           onFileChange={({ acceptedFiles, rejectedFiles }) => {
             if (rejectedFiles.length > 0) {
               console.error(rejectedFiles)
               const errorMessage = rejectedFiles[0].errors[0].replace(/_/g, ' ')
               toast.error(errorMessage)
-              setKey((k) => k + 1)
+
               return
             }
             handleImageSave(acceptedFiles)
@@ -122,6 +128,7 @@ export const ReferenceImageNode = memo(({ id, data }: NodeProps) => {
           accept="image/png,image/jpeg"
           maxFiles={1}
           maxFileSize={5 * 1024 * 1024}
+          disabled={uploadImage.isPending}
         >
           {nodeData?.imageUrl ? (
             <div className="flex flex-col justify-center gap-2">

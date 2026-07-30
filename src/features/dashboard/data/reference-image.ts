@@ -3,6 +3,7 @@ import { projectFnMiddeware } from '../middleware/project'
 import { prisma } from '#/db'
 import * as z from 'zod'
 import { createServerFn } from '@tanstack/react-start'
+import { createId } from '@paralleldrive/cuid2'
 
 export const uploadReferenceImage = createServerFn({ method: 'POST' })
   .middleware([projectFnMiddeware])
@@ -31,7 +32,7 @@ export const uploadReferenceImage = createServerFn({ method: 'POST' })
     })
 
     const buffer = Buffer.from(base64, 'base64')
-    const path = `${context.user.id}/${nodeId}/${Date.now()}-${name}`
+    const path = `${context.user.id}/${nodeId}/${createId()}-${name.split('.').pop()}`
 
     const { error } = await supabase.storage
       .from('reference-images')
@@ -46,11 +47,16 @@ export const uploadReferenceImage = createServerFn({ method: 'POST' })
     await prisma.node.update({
       where: { id: nodeId },
       data: {
-        data: { imageUrl: image.publicUrl, imageName: name, imageSize: size },
+        data: {
+          imageUrl: image.publicUrl,
+          imageName: name,
+          imageSize: size,
+          imagePath: path,
+        },
       },
     })
 
-    return { url: image.publicUrl, name, size }
+    return { url: image.publicUrl, name, size, path }
   })
 
 export const deleteReferenceImage = createServerFn({ method: 'POST' })
@@ -66,18 +72,14 @@ export const deleteReferenceImage = createServerFn({ method: 'POST' })
       select: { id: true, data: true },
     })
 
-    const nodeData = node.data as { imageUrl?: string }
+    const nodeData = node.data as { imagePath?: string }
 
-    if (nodeData.imageUrl) {
-      const url = new URL(nodeData.imageUrl)
+    if (nodeData.imagePath) {
+      const { error } = await supabase.storage
+        .from('reference-images')
+        .remove([nodeData.imagePath])
 
-      const path = url.pathname.split('/object/public/reference-images/')[1]
-
-      if (path) {
-        await supabase.storage
-          .from('reference-images')
-          .remove([decodeURIComponent(path)])
-      }
+      if (error) throw new Error(error.message)
     }
     return await prisma.node.update({
       where: { id: data.nodeId },
