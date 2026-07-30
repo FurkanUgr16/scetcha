@@ -1,17 +1,24 @@
-import { getSession } from '#/lib/auth.functions'
 import { createFileRoute } from '@tanstack/react-router'
 import { Navbar } from '#/features/landing-page/components/navbar'
-import { useUser } from '#/features/dashboard/hooks/use-user'
+import { HeroSection } from '#/features/landing-page/components/hero'
+import { Features } from '#/features/landing-page/components/features'
+import { Pricing } from '#/features/landing-page/components/pricing'
+import { FAQs } from '#/features/landing-page/components/faqs'
+import { Footer } from '#/features/landing-page/components/footer'
 
 export const Route = createFileRoute('/')({
-  loader: async () => {
-    await getSession()
-  },
   component: App,
 })
 
 function App() {
-  const { data: user } = useUser()
-
-  return <Navbar user={user} />
+  return (
+    <>
+      <Navbar />
+      <HeroSection />
+      <Features />
+      <Pricing />
+      <FAQs />
+      <Footer />
+    </>
+  )
 }

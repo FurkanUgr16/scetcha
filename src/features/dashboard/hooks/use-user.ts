@@ -7,8 +7,8 @@ import { toast } from 'sonner'
 import { useRouter } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
 
-export const useUser = () =>
-  useQuery({
+export const useUser = () => {
+  return useQuery({
     queryKey: ['user'],
     queryFn: async () => {
       const { data, error } = await authClient.getSession()
@@ -18,6 +18,7 @@ export const useUser = () =>
       return data?.user
     },
   })
+}
 type userPayload = z.infer<typeof userSchema>
 
 export const useUpdateUser = () => {

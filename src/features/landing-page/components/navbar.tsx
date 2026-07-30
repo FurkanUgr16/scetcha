@@ -3,21 +3,40 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { type UserProps } from '#/lib/types/types'
-import SignoutButton from '../../auth/components/signout-button'
 import { ModeToggle } from '#/components/mode-toggle'
 import { PAGINATION } from '#/lib/pagination'
+import { ExternalLink } from 'lucide-react'
+import { useRouter } from '@tanstack/react-router'
+import { authClient } from '#/lib/auth-client'
+import { toast } from 'sonner'
 
 const menuItems = [
-  { name: 'Features', href: '#link' },
+  { name: 'Features', href: '#features' },
   { name: 'Solution', href: '#link' },
   { name: 'Pricing', href: '#link' },
   { name: 'About', href: '#link' },
 ]
 
-export const Navbar = ({ user }: UserProps) => {
+export const Navbar = () => {
   const [menuState, setMenuState] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+
+  const { data: session } = authClient.useSession()
+
+  const router = useRouter()
+  const handleLogout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success('Logout successfully')
+          router.invalidate()
+        },
+        onError: ({ error }) => {
+          toast.error(error.message)
+        },
+      },
+    })
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,12 +83,12 @@ export const Navbar = ({ user }: UserProps) => {
               <ul className="flex gap-8 text-sm">
                 {menuItems.map((item, index) => (
                   <li key={index}>
-                    <Link
-                      to={item.href}
+                    <a
+                      href={item.href}
                       className="text-muted-foreground hover:text-accent-foreground block duration-150"
                     >
                       <span>{item.name}</span>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -91,7 +110,7 @@ export const Navbar = ({ user }: UserProps) => {
                 </ul>
               </div>
               <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
-                {!user ? (
+                {!session ? (
                   <>
                     <Button
                       asChild
@@ -125,12 +144,18 @@ export const Navbar = ({ user }: UserProps) => {
                 ) : (
                   <>
                     <Button
-                      asChild
-                      variant="ghost"
-                      size="sm"
                       className={cn(isScrolled && 'lg:hidden')}
+                      size={'sm'}
+                      type="button"
+                      onClick={handleLogout}
+                      variant={'ghost'}
                     >
+                      Log out
+                    </Button>
+
+                    <Button asChild variant="default" size="sm">
                       <Link
+                        className="gap-2"
                         to="/dashboard"
                         search={{
                           page: PAGINATION.DEFAULT_PAGE,
@@ -139,9 +164,9 @@ export const Navbar = ({ user }: UserProps) => {
                         }}
                       >
                         <span>Dashboard</span>
+                        <ExternalLink />
                       </Link>
                     </Button>
-                    <SignoutButton />
                   </>
                 )}
                 <ModeToggle />

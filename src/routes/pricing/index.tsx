@@ -1,4 +1,4 @@
-import Pricing from '#/components/pricing'
+import { Pricing } from '#/features/landing-page/components/pricing'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/pricing/')({
@@ -6,5 +6,5 @@ export const Route = createFileRoute('/pricing/')({
 })
 
 function RouteComponent() {
-  return <Pricing isButtonVisible={true} />
+  return <Pricing />
 }
