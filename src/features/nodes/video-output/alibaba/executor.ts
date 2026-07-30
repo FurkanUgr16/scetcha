@@ -6,7 +6,6 @@ import { polarClient } from '#/lib/polar'
 
 import { JobStatus } from '#/generated/prisma/enums'
 import { alibabaVideoModels } from './alibabaVideoModels'
-import type { AspectRatio } from 'radix-ui'
 
 type AlibabaVideoData = {
   selectedModelId: string

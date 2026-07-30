@@ -2,8 +2,6 @@ import { Play } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { useExecuteProject } from '#/features/dashboard/hooks/use-projects'
 
-// import executeWorkflow from ''
-
 export const ExecuteWorkflowButton = ({ projectId }: { projectId: string }) => {
   const executeProject = useExecuteProject()
 
@@ -15,9 +13,10 @@ export const ExecuteWorkflowButton = ({ projectId }: { projectId: string }) => {
     <Button
       disabled={executeProject.isPending}
       onClick={handleExecuteWorkflow}
-      size={'icon-sm'}
+      size={'default'}
     >
       <Play />
+      <span>Execute Workflow</span>
     </Button>
   )
 }

@@ -5,6 +5,8 @@ import { topologicalSort } from '#/features/dashboard/lib/project-execution'
 import { NodeType } from '#/generated/prisma/enums'
 import { getExecutor } from '#/features/nodes/lib/executor'
 import { projectExecutionChannel } from './channels/project-execution'
+import { findAncestorsNodeIds } from '#/features/dashboard/lib/project-execution'
+import { resolvedCacheOutput } from '#/features/nodes/lib/cached-output'
 
 export const executeProject = inngest.createFunction(
   {
@@ -13,31 +15,50 @@ export const executeProject = inngest.createFunction(
     retries: process.env.NODE_ENV === '' ? 3 : 0,
   },
   async ({ event, step }) => {
-    const { projectId } = event.data
+    const { projectId, nodeId } = event.data
     const inngestEventId = event.id
     const ch = projectExecutionChannel({ projectId })
 
     if (!projectId || !inngestEventId)
       throw new NonRetriableError('Event ID or Project ID is missing')
 
-    const sortedNodes = await step.run('prepare-project', async () => {
-      const project = await prisma.project.findUniqueOrThrow({
-        where: { id: projectId },
-        include: { nodes: true, connections: true },
-      })
-      return topologicalSort(project.nodes, project.connections)
-    })
+    const { sortedNodes, userId } = await step.run(
+      'prepare-project',
+      async () => {
+        const project = await prisma.project.findUniqueOrThrow({
+          where: { id: projectId },
+          include: { nodes: true, connections: true },
+        })
 
-    const userId = await step.run('find-user', async () => {
-      const project = await prisma.project.findUniqueOrThrow({
-        where: { id: projectId },
-      })
-      return project.userId
-    })
+        let sorted = topologicalSort(project.nodes, project.connections)
+
+        if (nodeId) {
+          const ancestorsIds = findAncestorsNodeIds(nodeId, project.connections)
+          sorted = sorted.filter(
+            (n) => ancestorsIds.has(n.id) || n.id === nodeId,
+          )
+        }
+
+        return { sortedNodes: sorted, userId: project.userId }
+      },
+    )
 
     let context: Record<string, unknown> = {}
 
     for (const node of sortedNodes) {
+      const isTargetNode = !nodeId || node.id === nodeId
+
+      if (!isTargetNode) {
+        context = {
+          ...context,
+          ...resolvedCacheOutput(
+            node.type as NodeType,
+            node.data as Record<string, unknown>,
+          ),
+        }
+        continue
+      }
+
       await step.realtime.publish(`status-pending-${node.id}`, ch.status, {
         nodeId: node.id,
         status: 'PENDING',
@@ -60,17 +81,6 @@ export const executeProject = inngest.createFunction(
         })
       }
     }
-
-    await step.run('save-result', async () => {
-      await prisma.job.update({
-        where: { inngestEventId, projectId },
-        data: {
-          status: 'COMPLETED',
-          updatedAt: new Date(),
-          outputs: context,
-        },
-      })
-    })
 
     return { projectId, result: context }
   },

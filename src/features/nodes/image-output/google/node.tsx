@@ -20,15 +20,17 @@ import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 
+import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
+import { useParams } from '@tanstack/react-router'
+
 type GoogleNodeData = {
   selectedModelId: string
   resolution: '1k' | '2k' | '4k'
-  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4'
+  aspectRatio: string
   imageUrl: string | null
 }
 
 export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
-  const ASPECT_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:4']
   const status = data.generationStatus as JobStatus
 
   const { setEdges } = useReactFlow()
@@ -41,6 +43,9 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   })
 
   const downloadImage = useImageDownload()
+
+  const executeNode = useExecuteNode()
+  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const handleModelChange = (val: string) => {
     const newModel = googleModels.find((model) => model.id === val)
@@ -78,16 +83,21 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   return (
     <ImageNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
+      onExecute={() => {
+        executeNode.mutate({ nodeId: id, projectId })
+      }}
+      executeDisabled={executeNode.isPending}
+      executeLoading={executeNode.isPending}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
       onDownload={handleDownload}
-      disabled={
+      contentDisabled={
         !nodeData.imageUrl || downloadImage.isPending || status !== 'COMPLETED'
       }
       loading={downloadImage.isPending}
     >
-      <div className="flex flex-col  gap-2">
+      <div className="flex flex-col gap-2">
         <div>
           {status === 'PENDING' ? (
             <div
@@ -172,27 +182,29 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
               </Select>
             )}
 
-            <Select
-              value={nodeData.aspectRatio}
-              onValueChange={(val) =>
-                setNodeData({
-                  aspectRatio: val as '1:1' | '16:9' | '9:16' | '4:3' | '3:4',
-                })
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue>{nodeData.aspectRatio}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {ASPECT_RATIOS.map((ratio) => (
-                    <SelectItem key={ratio} value={ratio}>
-                      {ratio}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            {selectedModel.aspectRatios && (
+              <Select
+                value={nodeData.aspectRatio}
+                onValueChange={(val) =>
+                  setNodeData({
+                    aspectRatio: val as string,
+                  })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue>{nodeData.aspectRatio}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {selectedModel.aspectRatios.map((ratio) => (
+                      <SelectItem key={ratio} value={ratio}>
+                        {ratio}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
           </div>
         </div>
       </div>

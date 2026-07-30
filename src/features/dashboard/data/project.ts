@@ -226,6 +226,7 @@ export const executeProject = createServerFn({ method: 'POST' })
   .validator(
     z.object({
       id: z.string(),
+      nodeId: z.string().optional(),
     }),
   )
   .handler(async ({ context, data }) => {
@@ -249,6 +250,7 @@ export const executeProject = createServerFn({ method: 'POST' })
 
     await sendProjectExecution({
       projectId: project.id,
+      ...(data.nodeId && { nodeId: data.nodeId }),
     })
 
     return project

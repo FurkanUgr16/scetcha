@@ -9,6 +9,7 @@ export type ImageModel = Model & {
   }
 
   qualityOptions?: Record<'low' | 'medium' | 'high', number>
+  aspectRatios?: string[]
 }
 
 export const withImageProvider = (

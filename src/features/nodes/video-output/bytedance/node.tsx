@@ -22,8 +22,9 @@ import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
-import type { VideoModel } from '../type'
 import { Slider } from '#/components/ui/slider'
+import { useParams } from '@tanstack/react-router'
+import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
 
 type BytedanceVideoNodeProps = {
   selectedModelId: string
@@ -38,6 +39,9 @@ type BytedanceVideoNodeProps = {
 export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
+  const executeNode = useExecuteNode()
+
+  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const { setEdges } = useReactFlow()
 
@@ -55,19 +59,6 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
     const newModel = bytedanceVideoModels.find((model) => model.id === val)
     if (!newModel) return
 
-    const getDefaultDuration = (model: VideoModel): number => {
-      if (model.durationOptions) return model.durationOptions[0]
-      if (model.durationRange) return model.durationRange.min
-      return 4
-    }
-
-    const isDurationValid = newModel.durationOptions
-      ? newModel.durationOptions.includes(nodeData.duration)
-      : newModel.durationRange
-        ? nodeData.duration >= newModel.durationRange.min &&
-          nodeData.duration <= newModel.durationRange.max
-        : false
-
     setEdges((edges) =>
       edges.filter((edge) => {
         if (edge.target !== id) return true
@@ -80,10 +71,7 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
     )
 
     setNodeData({
-      selectedModelId: val || nodeData.selectedModelId,
-      duration: isDurationValid
-        ? nodeData.duration
-        : getDefaultDuration(newModel) || nodeData.duration,
+      selectedModelId: val,
     })
   }
 
@@ -107,11 +95,14 @@ export const BytedanceVideoNode = memo(({ data, id }: NodeProps) => {
   return (
     <VideoNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
+      onExecute={() => executeNode.mutate({ nodeId: id, projectId })}
+      executeLoading={executeNode.isPending}
+      executeDisabled={executeNode.isPending}
       cost={cost}
       selectedModel={selectedModel}
       id={id}
       onDownload={handleDownload}
-      disabled={
+      contentDisabled={
         !nodeData.videoUrl || downloadVideo.isPending || status !== 'COMPLETED'
       }
       loading={downloadVideo.isPending}

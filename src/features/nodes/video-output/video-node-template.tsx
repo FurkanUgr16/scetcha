@@ -14,15 +14,20 @@ import { Download } from 'lucide-react'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 
+import { Play } from 'lucide-react'
+
 type VideoNodeTemplateProps = {
   id: string
   children: React.ReactNode
   selectedModel: VideoModel
   cost: number
   className?: string
-  onDownload?: () => void
-  disabled?: boolean
-  loading?: boolean
+  onDownload: () => void
+  contentDisabled: boolean
+  onExecute: () => void
+  executeDisabled: boolean
+  executeLoading: boolean
+  loading: boolean
 }
 
 export const VideoNodeTemplate = ({
@@ -32,8 +37,11 @@ export const VideoNodeTemplate = ({
   cost,
   className,
   onDownload,
-  disabled,
+  contentDisabled,
   loading,
+  onExecute,
+  executeDisabled,
+  executeLoading,
 }: VideoNodeTemplateProps) => {
   const updateNodeInternals = useUpdateNodeInternals()
 
@@ -143,25 +151,45 @@ export const VideoNodeTemplate = ({
           </>
         )}
       </BaseNodeContent>
-      <BaseNodeFooter className="items-end!">
-        <Button
-          className="flex items-center gap-2"
-          variant="default"
-          disabled={disabled}
-          onClick={onDownload}
-        >
-          {loading ? (
-            <>
-              <Spinner className="w-4 h-4 animate-spin" />
-              <span>Loading...</span>
-            </>
-          ) : (
-            <>
-              <Download className="w-4 h-4" />
-              <span>Download</span>
-            </>
-          )}
-        </Button>
+      <BaseNodeFooter>
+        <div className="flex items-center justify-between w-full">
+          <Button
+            className="flex items-center gap-2"
+            variant="outline"
+            disabled={contentDisabled}
+            onClick={onDownload}
+          >
+            {loading ? (
+              <>
+                <Spinner className="w-4 h-4 animate-spin" />
+                <span>Loading...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                <span>Download</span>
+              </>
+            )}
+          </Button>
+
+          <Button
+            size={'default'}
+            disabled={executeDisabled}
+            onClick={onExecute}
+          >
+            {executeLoading ? (
+              <>
+                <Spinner className="w-4 h-4 animate-spin" />
+                <span>Generating...</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4" />
+                <span>Execute Node</span>
+              </>
+            )}
+          </Button>
+        </div>
       </BaseNodeFooter>
     </BaseNode>
   )

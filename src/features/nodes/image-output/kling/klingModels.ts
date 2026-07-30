@@ -11,6 +11,7 @@ export const klingModels: ImageModel[] = withImageProvider('kling', [
       '1k': 1,
       '2k': 1,
     },
+    aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '21:9'],
   },
 
   {
@@ -23,5 +24,6 @@ export const klingModels: ImageModel[] = withImageProvider('kling', [
       '2k': 1,
       '4k': 2,
     },
+    aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '21:9'],
   },
 ] as const)

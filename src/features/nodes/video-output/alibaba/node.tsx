@@ -20,6 +20,8 @@ import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import { Slider } from '#/components/ui/slider'
+import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
+import { useParams } from '@tanstack/react-router'
 
 type AlibabaVideoNodeProps = {
   selectedModelId: string
@@ -32,6 +34,8 @@ type AlibabaVideoNodeProps = {
 export const AlibabaVideoNode = memo(({ data, id }: NodeProps) => {
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
+  const executeNode = useExecuteNode()
+  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const { setEdges } = useReactFlow()
 
@@ -86,12 +90,18 @@ export const AlibabaVideoNode = memo(({ data, id }: NodeProps) => {
   return (
     <VideoNodeTemplate
       id={id}
+      onExecute={() => {
+        executeNode.mutate({ nodeId: id, projectId })
+      }}
+      executeDisabled={executeNode.isPending}
+      executeLoading={executeNode.isPending}
       cost={cost}
       selectedModel={selectedModel}
       onDownload={handleDownload}
-      disabled={
+      contentDisabled={
         !nodeData.videoUrl || downloadVideo.isPending || status !== 'COMPLETED'
       }
+      loading={downloadVideo.isPending}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
     >
       <div className="flex flex-col gap-2">

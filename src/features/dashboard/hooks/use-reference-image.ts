@@ -11,16 +11,6 @@ import {
 } from '../data/reference-image'
 import { toast } from 'sonner'
 
-// export const referenceImageQueryOptions = (nodeId: string) =>
-//   queryOptions({
-//     queryKey: ['referenceImage', nodeId],
-//     queryFn: () => getReferenceImage({ data: { nodeId } }),
-//   })
-
-// export const useSuspenseGetReferenceImage = (nodeId: string) => {
-//   return useSuspenseQuery(referenceImageQueryOptions(nodeId))
-// }
-
 export const useUploadReferenceImage = () => {
   const queryClient = useQueryClient()
   return useMutation({
