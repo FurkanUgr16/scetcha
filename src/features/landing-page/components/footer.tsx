@@ -1,8 +1,5 @@
 import { Link, linkOptions } from '@tanstack/react-router'
 
-import { Button } from '@/components/ui/button'
-import { link } from 'node:fs/promises'
-
 type FooterLinks = {
   name: string
   links: Array<{

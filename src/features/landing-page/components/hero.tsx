@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button'
 import { ArrowRight } from 'lucide-react'
 import { Image } from '@unpic/react'
 import { Link } from '@tanstack/react-router'
