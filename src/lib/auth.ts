@@ -4,6 +4,8 @@ import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { prisma } from '#/db'
 import { polarClient } from './polar'
 import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
+import { resend } from './email/resend'
+import { VerificationEmail } from '#/features/email/components/verification-email'
 
 const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
 
@@ -22,21 +24,30 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    requireEmailVerification: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 24,
+    revokeSessionsOnPasswordReset: true,
   },
 
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
-
-    // implement custom sendVerificationEmail
-    //sendVerificationEmail: async ({ user, token }) => {},
+    expiresIn: 600,
+    sendVerificationEmail: async ({ user, url }) => {
+      void resend.emails.send({
+        from: 'Acme <onboarding@resend.dev>',
+        to: user.email,
+        subject: 'Verify your email address',
+        react: VerificationEmail({ url, user }),
+      })
+    },
   },
 
   user: {
     deleteUser: {
       enabled: true,
-      afterDelete: async (user, request) => {
+      afterDelete: async (user) => {
         await polarClient.customers.deleteExternal({
           externalId: user.id,
         })

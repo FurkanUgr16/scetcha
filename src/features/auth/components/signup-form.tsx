@@ -16,13 +16,12 @@ import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
-import { PAGINATION } from '#/lib/pagination'
 
 const signupSchema = z
   .object({
     fullName: z.string().min(1, 'Name required'),
     email: z.email(),
-    password: z.string().min(8),
+    password: z.string().min(8).max(24),
     confirmPassword: z.string().min(8),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -54,16 +53,15 @@ export function SignupForm({
           name: value.fullName,
           email: value.email,
           password: value.password,
+          callbackURL: '/dashboard',
           fetchOptions: {
             onSuccess: () => {
-              toast.success('Signup Successfully')
+              toast.success(
+                'We will send you a verification link. Please check your email',
+              )
               throw navigate({
-                to: '/dashboard',
-                search: {
-                  page: PAGINATION.DEFAULT_PAGE,
-                  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-                  search: '',
-                },
+                to: '/verify',
+                search: { email: value.email },
               })
             },
             onError: ({ error }) => {
@@ -157,6 +155,8 @@ export function SignupForm({
                     onChange={(e) => field.handleChange(e.target.value)}
                     aria-invalid={isInvalid}
                     autoComplete="off"
+                    min={8}
+                    max={24}
                   />
                   <Button
                     className="absolute inset-y-0 right-0 flex items-center text-muted-foreground hover:text-foreground transition-colors"

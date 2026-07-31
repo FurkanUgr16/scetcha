@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, queryOptions } from '@tanstack/react-query'
 import * as z from 'zod'
 import { userSchema } from '../components/user-settings'
 import { deleteUser, updateUser } from '../data/user'
