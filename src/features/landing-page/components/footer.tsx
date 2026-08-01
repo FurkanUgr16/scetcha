@@ -1,3 +1,4 @@
+import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 import { Link, linkOptions } from '@tanstack/react-router'
 
 type FooterLinks = {
@@ -49,7 +50,7 @@ export function Footer() {
               to="/"
               aria-label="go home"
             >
-              <img src="/logo.png" alt="logo" width={30} height={34} />
+              <ScetchaLogo width={30} height={34} />
               <h1 className="text-2xl font-semibold">Scetcha</h1>
             </Link>
           </div>

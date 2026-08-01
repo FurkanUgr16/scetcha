@@ -83,7 +83,7 @@ export const Pricing = () => {
   }
 
   return (
-    <section>
+    <section id="pricing">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mx-auto max-w-2xl space-y-6 text-center">
           <h1 className="text-center text-4xl font-semibold lg:text-5xl">

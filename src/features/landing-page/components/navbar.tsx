@@ -3,18 +3,17 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { ModeToggle } from '#/components/mode-toggle'
 import { PAGINATION } from '#/lib/pagination'
 import { ExternalLink } from 'lucide-react'
 import { useRouter } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
 import { toast } from 'sonner'
+import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 
 const menuItems = [
   { name: 'Features', href: '#features' },
-  { name: 'Solution', href: '#link' },
-  { name: 'Pricing', href: '#link' },
-  { name: 'About', href: '#link' },
+  { name: 'Pricing', href: '#pricing' },
+  { name: 'About', href: '#about' },
 ]
 
 export const Navbar = () => {
@@ -65,7 +64,7 @@ export const Navbar = () => {
                 aria-label="home"
                 className="flex items-center space-x-2"
               >
-                <img src="/logo.png" alt="logo" width={30} height={34} />
+                <ScetchaLogo width={30} height={34} />
                 <h1 className="text-2xl font-semibold">Scetcha</h1>
               </Link>
 
@@ -94,7 +93,7 @@ export const Navbar = () => {
               </ul>
             </div>
 
-            <div className="bg-background in-data-[state=active]:block lg:in-data-[state=active]:flex mb-6 hidden w-full flex-wrap items-center justify-end space-y-8 rounded-3xl border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:gap-6 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent">
+            <div className="bg-background in-data-[state=active]:block lg:in-data-[state=active]:flex mb-6 hidden w-full flex-wrap items-center justify-end space-y-8 rounded-3xl border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:items-center lg:w-fit lg:gap-6 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent">
               <div className="lg:hidden">
                 <ul className="space-y-6 text-base">
                   {menuItems.map((item, index) => (
@@ -114,21 +113,11 @@ export const Navbar = () => {
                   <>
                     <Button
                       asChild
-                      variant="outline"
-                      size="sm"
-                      className={cn(isScrolled && 'lg:hidden')}
-                    >
-                      <Link to="/login">
-                        <span>Login</span>
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="sm"
+                      size="lg"
                       className={cn(isScrolled && 'lg:hidden')}
                     >
                       <Link to="/signup">
-                        <span>Sign Up</span>
+                        <span>Get Started</span>
                       </Link>
                     </Button>
                     <Button
@@ -169,7 +158,6 @@ export const Navbar = () => {
                     </Button>
                   </>
                 )}
-                <ModeToggle />
               </div>
             </div>
           </div>

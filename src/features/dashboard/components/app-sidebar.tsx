@@ -15,6 +15,7 @@ import {
 import { Link } from '@tanstack/react-router'
 import type { UserProps } from '#/lib/types/types'
 import type { Project } from '#/generated/prisma/client'
+import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 
 type AppSidebarProps = UserProps & {
   projects: Project[]
@@ -28,7 +29,7 @@ export function AppSidebar({ user, projects, ...props }: AppSidebarProps) {
           <SidebarMenuButton size={'lg'} asChild>
             <Link to="/">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
-                <img src="/logo.png" alt="logo" width={24} height={27} />
+                <ScetchaLogo style={{ width: 24, height: 27 }} />
               </div>
               <h1 className="font-semibold text-lg ">Scetcha</h1>
             </Link>

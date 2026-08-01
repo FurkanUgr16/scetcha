@@ -13,9 +13,16 @@ import {
   DropdownMenuSeparator,
 } from '#/components/ui/dropdown-menu'
 import { Image } from 'lucide-react'
+import type { ComponentType, SVGProps } from 'react'
+import { GoogleLogo } from '#/components/logo/google-logo'
+import { OpenAiLogo } from '#/components/logo/openai-logo'
+import { KlingaiLogo } from '#/components/logo/klingai-logo'
+import { XaiLogo } from '#/components/logo/xai-logo'
+import { BytedenceLogo } from '#/components/logo/bytedence-logo'
+import { AlibabaLogo } from '#/components/logo/alibaba-logo'
 
 type AddNodeProps = {
-  icon: LucideIcon | string
+  icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>
   type: NodeType
   label?: string
   className?: string
@@ -50,14 +57,8 @@ const AddNode = ({ icon: Icon, type, label, className }: AddNodeProps) => {
       size={'default'}
       className="rounded-xl hover:bg-secondary"
     >
-      {typeof Icon === 'string' ? (
-        <div className="flex items-center justify-center gap-2">
-          <img src={Icon} width={20} height={20} className={className} />
-          <span>{label}</span>
-        </div>
-      ) : (
-        <Icon className="w-5 h-5" />
-      )}
+      <Icon className="w-5 h-5" />
+      {label}
     </Button>
   )
 }
@@ -84,14 +85,14 @@ export const ImageModels = () => {
           <DropdownMenuSeparator />
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/google-logo.svg'}
+              icon={GoogleLogo}
               type={NodeType.GOOGLE_IMAGE_OUTPUT}
               label="Google Models"
             />
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/openai-logo.svg'}
+              icon={OpenAiLogo}
               type={NodeType.OPENAI_IMAGE_OUTPUT}
               label="OpenAI Models"
               className="dark:invert"
@@ -99,7 +100,7 @@ export const ImageModels = () => {
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/kling-logo.svg'}
+              icon={KlingaiLogo}
               type={NodeType.KLING_IMAGE_OUTPUT}
               label="Kling Models"
               className="dark:invert"
@@ -107,7 +108,7 @@ export const ImageModels = () => {
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/xai-logo.svg'}
+              icon={XaiLogo}
               type={NodeType.XAI_IMAGE_OUTPUT}
               label="XAI Models"
               className="dark:invert"
@@ -133,21 +134,21 @@ export const VideoModels = () => {
           <DropdownMenuSeparator />
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/google-logo.svg'}
+              icon={GoogleLogo}
               type={NodeType.GOOGLE_VIDEO_OUTPUT}
               label="Google Models"
             />
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/bytedance-logo.svg'}
+              icon={BytedenceLogo}
               type={NodeType.BYTEDANCE_VIDEO_OUTPUT}
               label="Bytedance Models"
             />
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/kling-logo.svg'}
+              icon={KlingaiLogo}
               type={NodeType.KLING_VIDEO_OUTPUT}
               label="Kling Models"
               className="dark:invert"
@@ -155,7 +156,7 @@ export const VideoModels = () => {
           </DropdownMenuItem>
           <DropdownMenuItem>
             <AddNode
-              icon={'/logos/alibaba-logo.svg'}
+              icon={AlibabaLogo}
               type={NodeType.ALIBABA_VIDEO_OUTPUT}
               label="Alibaba Models"
               className="dark:invert"

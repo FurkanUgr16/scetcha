@@ -25,7 +25,7 @@ export function ModeToggle() {
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="icon-sm"
       aria-label="Theme Toggle"
       onClick={handleToggle}

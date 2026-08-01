@@ -52,6 +52,7 @@ export const ResetPasswordForm = ({
         await authClient.resetPassword({
           newPassword: value.password,
           token,
+
           fetchOptions: {
             onSuccess: () => {
               toast.success(
