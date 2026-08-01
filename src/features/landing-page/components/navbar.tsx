@@ -5,9 +5,7 @@ import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { PAGINATION } from '#/lib/pagination'
 import { ExternalLink } from 'lucide-react'
-import { useRouter } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
-import { toast } from 'sonner'
 import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 
 const menuItems = [
@@ -21,21 +19,6 @@ export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
 
   const { data: session } = authClient.useSession()
-
-  const router = useRouter()
-  const handleLogout = async () => {
-    await authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          toast.success('Logout successfully')
-          router.invalidate()
-        },
-        onError: ({ error }) => {
-          toast.error(error.message)
-        },
-      },
-    })
-  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -131,32 +114,20 @@ export const Navbar = () => {
                     </Button>
                   </>
                 ) : (
-                  <>
-                    <Button
-                      className={cn(isScrolled && 'lg:hidden')}
-                      size={'sm'}
-                      type="button"
-                      onClick={handleLogout}
-                      variant={'ghost'}
+                  <Button asChild variant="default" size="sm">
+                    <Link
+                      className="gap-2"
+                      to="/dashboard"
+                      search={{
+                        page: PAGINATION.DEFAULT_PAGE,
+                        pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+                        search: '',
+                      }}
                     >
-                      Log out
-                    </Button>
-
-                    <Button asChild variant="default" size="sm">
-                      <Link
-                        className="gap-2"
-                        to="/dashboard"
-                        search={{
-                          page: PAGINATION.DEFAULT_PAGE,
-                          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-                          search: '',
-                        }}
-                      >
-                        <span>Dashboard</span>
-                        <ExternalLink />
-                      </Link>
-                    </Button>
-                  </>
+                      <span>Dashboard</span>
+                      <ExternalLink />
+                    </Link>
+                  </Button>
                 )}
               </div>
             </div>
