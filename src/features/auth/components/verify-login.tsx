@@ -1,12 +1,51 @@
 import { Button } from '@/components/ui/button'
 import { FieldDescription, FieldGroup } from '@/components/ui/field'
 import { RefreshCwIcon, MailCheckIcon } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
+import { authClient } from '#/lib/auth-client'
+import { toast } from 'sonner'
 
 type VerifyPageProp = {
   email: string
 }
 
 export const VerifyPage = ({ email }: VerifyPageProp) => {
+  useEffect(() => {
+    handleCountdown()
+  }, [])
+
+  const [count, setCount] = useState(30)
+
+  const interval = useRef<NodeJS.Timeout>(undefined)
+
+  const handleCountdown = (time = 30) => {
+    setCount(time)
+    interval.current = setInterval(() => {
+      setCount((t) => {
+        const newT = t - 1
+        if (newT <= 0) {
+          clearInterval(interval.current!)
+          return 0
+        }
+        return newT
+      })
+    }, 1000)
+  }
+
+  const handleResend = () => {
+    authClient.sendVerificationEmail({
+      email,
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success('Verification email sent')
+        },
+        onError: ({ error }) => {
+          toast.error(error.message)
+        },
+      },
+    })
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <FieldGroup>
@@ -22,9 +61,17 @@ export const VerifyPage = ({ email }: VerifyPageProp) => {
           </p>
         </div>
 
-        <Button variant="outline" type="button">
+        <Button
+          disabled={count > 0}
+          onClick={() => {
+            handleCountdown()
+            handleResend()
+          }}
+          variant="outline"
+          type="button"
+        >
           <RefreshCwIcon />
-          Resend Email
+          {count > 0 ? `Resend in ${count}s` : 'Resend Email'}
         </Button>
 
         <FieldDescription className="text-center">

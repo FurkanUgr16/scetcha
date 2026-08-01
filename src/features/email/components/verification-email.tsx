@@ -123,8 +123,8 @@ export const VerificationEmail = ({ url, user }: VerificationEmailProp) => {
               <Hr className="border-border my-6" />
 
               <Text className="text-muted text-xs leading-relaxed m-0">
-                This link will expire in 1 hour. If you didn&apos;t create an
-                account on Scetcha, you can safely ignore this email.
+                This link will expire in 10 minutes. If you didn&apos;t create
+                an account on Scetcha, you can safely ignore this email.
               </Text>
             </Section>
 

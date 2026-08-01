@@ -56,9 +56,6 @@ export function SignupForm({
           callbackURL: '/dashboard',
           fetchOptions: {
             onSuccess: () => {
-              toast.success(
-                'We will send you a verification link. Please check your email',
-              )
               throw navigate({
                 to: '/verify',
                 search: { email: value.email },

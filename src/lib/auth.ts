@@ -6,6 +6,7 @@ import { polarClient } from './polar'
 import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
 import { resend } from './email/resend'
 import { VerificationEmail } from '#/features/email/components/verification-email'
+import { ForgotPasswordEmail } from '#/features/email/components/reset-password'
 
 const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
 
@@ -28,6 +29,15 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 24,
     revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 600,
+    sendResetPassword: async ({ user, token }) => {
+      void resend.emails.send({
+        from: 'Acme <onboarding@resend.dev>',
+        to: user.email,
+        subject: 'Reset your password',
+        react: ForgotPasswordEmail({ token, user }),
+      })
+    },
   },
 
   emailVerification: {
