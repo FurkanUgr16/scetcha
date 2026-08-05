@@ -10,33 +10,39 @@ export function FAQs() {
   const faqItems = [
     {
       id: 'item-1',
-      question: 'How long does shipping take?',
+      question: 'What can I build with Scetcha?',
       answer:
-        'Standard shipping takes 3-5 business days, depending on your location. Express shipping options are available at checkout for 1-2 business day delivery.',
+        'From simple image generation to advanced multi-step workflows. Combine image creation, background removal, upscaling, prompt enhancement, video generation, and more into a single visual pipeline.',
     },
     {
       id: 'item-2',
-      question: 'What payment methods do you accept?',
+      question: 'Which AI models are supported?',
       answer:
-        'We accept all major credit cards (Visa, Mastercard, American Express), PayPal, Apple Pay, and Google Pay. For enterprise customers, we also offer invoicing options.',
+        'Scetcha is built around a modular architecture, allowing multiple image and video models to work together in the same workflow. New models are added continuously as the platform evolves.',
     },
     {
       id: 'item-3',
-      question: 'Can I change or cancel my order?',
+      question: 'How does credit usage work?',
       answer:
-        'You can modify or cancel your order within 1 hour of placing it. After this window, please contact our customer support team who will assist you with any changes.',
+        'Credits are consumed based on the models and processing steps used in your workflow. More advanced pipelines require more credits, while simpler generations cost less.',
     },
     {
       id: 'item-4',
-      question: 'Do you ship internationally?',
+      question: 'Can I combine multiple AI models?',
       answer:
-        "Yes, we ship to over 50 countries worldwide. International shipping typically takes 7-14 business days. Additional customs fees may apply depending on your country's import regulations.",
+        'Yes. Connect different image, video, enhancement, and utility models into a single workflow and let Scetcha handle the execution from start to finish.',
     },
     {
       id: 'item-5',
-      question: 'What is your return policy?',
+      question: 'Who is Scetcha built for?',
       answer:
-        'We offer a 30-day return policy for most items. Products must be in original condition with tags attached. Some specialty items may have different return terms, which will be noted on the product page.',
+        'Scetcha is designed for content creators, creative agencies, AI artists, and teams who need repeatable, production-ready AI workflows instead of one-off generations.',
+    },
+    {
+      id: 'item-6',
+      question: 'Will more nodes and models be added?',
+      answer:
+        'Absolutely. Scetcha is built to grow with the AI ecosystem. New nodes, integrations, and model providers will be added regularly.',
     },
   ]
 

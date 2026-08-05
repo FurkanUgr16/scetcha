@@ -1,63 +1,104 @@
-import { ArrowRight } from 'lucide-react'
-import { Image } from '@unpic/react'
 import { Link } from '@tanstack/react-router'
-
-//import LogoCloud from '@/components/hero-section-9-logo-cloud'
+import { ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Image } from '@unpic/react'
+import { authClient } from '#/lib/auth-client'
 
 export function HeroSection() {
+  const { data: user } = authClient.useSession()
+
   return (
     <>
-      <main>
-        <section className="pt-24 lg:pt-40">
-          <div className="mx-auto max-w-7xl px-6">
-            <Link
-              to="/"
-              className="mx-auto flex w-fit items-center gap-2 font-medium"
-            >
-              <span>New</span>
-              <span className="text-muted-foreground">
-                Introducing Tailark Dusk 1.0
-              </span>
+      <main className="overflow-hidden">
+        <section>
+          <div className="relative pt-24 md:pt-36">
+            <div className="mx-auto max-w-7xl">
+              <div className="px-6 text-center sm:mx-auto lg:mr-auto lg:mt-0">
+                <div className="group mx-auto flex w-fit items-center gap-3 rounded-full p-1 pl-4 transition-colors duration-300">
+                  <span className="text-sm font-medium">Now Live:</span>
+                  <span className="text-muted-foreground text-sm">
+                    Multi-model AI workflows for image & video creation
+                  </span>
+                </div>
 
-              <ArrowRight className="size-3.5" />
-            </Link>
+                <h1 className="mx-auto mt-8 max-w-4xl text-balance text-5xl font-medium tracking-tight md:text-6xl lg:mt-12 xl:text-7xl">
+                  The Visual Workspace for AI Content Creation.
+                </h1>
+                <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-balance md:text-lg">
+                  Create complex AI pipelines by connecting the best image and
+                  video models on a node-based canvas. Automate repetitive
+                  creative work and reuse every workflow.
+                </p>
 
-            <div className="mx-auto mb-12 mt-8 flex max-w-3xl flex-col justify-center gap-6 text-center md:gap-8">
-              <h1 className="text-balance text-4xl font-medium tracking-tight md:text-5xl">
-                Next gen CRM: Customer universe, beautifully connected
-              </h1>
-            </div>
-
-            <div className="bg-muted relative overflow-hidden rounded-3xl px-4 pt-4 max-lg:-mx-4 md:px-6 md:pt-6 lg:px-8 lg:pt-8">
-              <div className="bg-background ring-foreground/6.5 before:mask-radial-at-top-left before:mask-radial-from-65% before:mask-radial-[100%_60%] before:ring-foreground before:border-foreground/10 relative z-10 rounded-t-2xl p-2 shadow-lg ring before:absolute before:-inset-px before:z-10 before:size-56 before:rounded-tl-2xl before:border-l before:border-t">
-                <Image
-                  className="bg-background aspect-15/8 relative hidden rounded-t-2xl dark:block"
-                  src="/mail2.png"
-                  alt="app screen"
-                  width={2700}
-                  height={1440}
-                />
-                <Image
-                  className="z-2 border-border/25 aspect-15/8 relative rounded-t-2xl border dark:hidden"
-                  src="/mail2-light.png"
-                  alt="app screen"
-                  width={2700}
-                  height={1440}
-                />
+                <div className="mt-6 flex flex-col items-center justify-center gap-2 md:flex-row">
+                  <Button asChild>
+                    <Link to="/signup">
+                      <span className="text-nowrap">
+                        Create Your First Workflow
+                      </span>
+                    </Link>
+                  </Button>
+                </div>
               </div>
 
-              <Image
-                src="https://images.unsplash.com/photo-1761798979849-ebb267341d50?q=80&w=2215&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                alt="background image"
-                width={2215}
-                height={1477}
-                sizes="(max-width: 768px) 100vw, 1280px"
-                className="absolute inset-0 size-full rounded-3xl object-cover object-bottom"
-              />
+              <div className="relative mt-8 overflow-hidden p-6 max-sm:-mr-56 sm:mt-16">
+                <div className="rounded-4xl mask-t-from-25% mask-t-to-65% bg-linear-to-b absolute inset-0 border to-zinc-600"></div>
+                <div className="bg-background ring-foreground/6.5 before:mask-radial-at-top-left before:mask-radial-from-65% before:mask-radial-[100%_60%] before:ring-foreground before:border-foreground/10 relative rounded-2xl p-2 shadow-xl shadow-black/50 ring before:absolute before:-inset-px before:z-10 before:size-56 before:rounded-tl-2xl before:border-l before:border-t">
+                  <div className="bg-foreground/2 z-1 absolute inset-0 rounded-2xl"></div>
+                  <Image
+                    className="bg-background aspect-15/8 relative rounded-2xl"
+                    src="/mail2.png"
+                    alt="app screen"
+                    width={2700}
+                    height={1440}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </section>
-        {/*<LogoCloud />*/}
+
+        <section className="bg-background pb-16 pt-6 md:pb-32">
+          <div className="group relative m-auto max-w-5xl px-6">
+            <div className="absolute inset-0 z-10 flex scale-95 items-center justify-center opacity-0 duration-500 group-hover:scale-100 group-hover:opacity-100">
+              <Link
+                to="/"
+                className="block text-sm duration-150 hover:opacity-75"
+              >
+                <span> See the network</span>
+
+                <ChevronRight className="ml-1 inline-block size-3" />
+              </Link>
+            </div>
+            {/*<div className="group-hover:blur-xs **:fill-foreground mx-auto mt-12 grid max-w-2xl grid-cols-3 gap-x-12 gap-y-8 transition-all duration-500 group-hover:opacity-50 sm:gap-x-16 sm:gap-y-14 md:grid-cols-4">
+              <div className="flex items-center">
+                <Bolt className="mx-auto h-5 w-full" />
+              </div>
+              <div className="flex items-center">
+                <VercelFull className="mx-auto h-4 w-full" />
+              </div>
+              <div className="flex items-center">
+                <SupabaseFull className="mx-auto h-6" />
+              </div>
+              <div className="flex items-center">
+                <Hulu className="mx-auto h-4 w-full" />
+              </div>
+              <div className="flex items-center">
+                <Spotify className="mx-auto h-6 w-full" />
+              </div>
+              <div className="flex items-center">
+                <FirebaseFull className="mx-auto h-6 w-full" />
+              </div>
+              <div className="hidden items-center sm:flex">
+                <Beacon className="mx-auto h-4 w-full" />
+              </div>
+
+              <div className="hidden items-center sm:flex">
+                <Claude className="mx-auto h-5 w-full" />
+              </div>
+            </div>*/}
+          </div>
+        </section>
       </main>
     </>
   )

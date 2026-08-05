@@ -16,8 +16,10 @@ export function Features() {
     <section id="features" className="py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-6">
         <h2 className="text-muted-foreground max-w-4xl text-balance text-4xl font-medium tracking-tight">
-          <span className="text-foreground">Context before every reply.</span>{' '}
-          <br /> Grounded in real account history.
+          <span className="text-foreground">
+            Visual AI workflows, built for creators.
+          </span>{' '}
+          <br /> Connect the best AI models and turn complex creative pipelines
         </h2>
         <div className="**:data-[slot=card]:bg-background mt-8 grid gap-x-3 gap-y-6 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
           <div className="row-span-2 grid grid-cols-subgrid gap-4">
@@ -33,8 +35,8 @@ export function Features() {
             </Card>
 
             <p className="text-muted-foreground text-balance">
-              <span className="text-foreground">Seamless handoffs. </span>{' '}
-              Ownership changes without resetting the relationship.
+              <span className="text-foreground">Visual node editor.</span> Build
+              complex AI workflows by connecting nodes on an infinite canvas.
             </p>
           </div>
 
@@ -44,8 +46,9 @@ export function Features() {
             </Card>
 
             <p className="text-muted-foreground text-balance">
-              <span className="text-foreground">Proactive alerts. </span>{' '}
-              Surface renewals and quiet accounts before they slip.
+              <span className="text-foreground">Flexible pipelines.</span> Mix
+              and match AI models, prompts, and processing steps to create
+              workflows that fit your creative process.
             </p>
           </div>
 
@@ -65,8 +68,9 @@ export function Features() {
             </Card>
 
             <p className="text-muted-foreground text-balance">
-              <span className="text-foreground">Shared timeline. </span> Sales,
-              success, and support work from one account view.
+              <span className="text-foreground">Multi-model pipelines.</span>{' '}
+              Combine image generation, background removal, upscaling,
+              prompting, and video generation in one visual flow.
             </p>
           </div>
         </div>

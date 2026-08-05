@@ -12,29 +12,23 @@ type FooterLinks = {
 const footerLinks: FooterLinks[] = [
   {
     name: 'Product',
-    links: linkOptions([
-      { to: '/', label: 'Features' },
-      { to: '/', label: 'Solutions' },
-      { to: '/', label: 'Agents' },
-      { to: '/', label: 'Pricing' },
-    ]),
+    links: [
+      { to: '#features', label: 'Features' },
+      { to: '#pricing', label: 'Pricing' },
+    ],
   },
   {
-    name: 'Company',
-    links: linkOptions([
-      { to: '/', label: 'About' },
-      { to: '/', label: 'Blog' },
-      { to: '/', label: 'Contact' },
-      { to: '/', label: 'LinkedIn' },
-      { to: '/', label: 'X' },
-    ]),
+    name: 'Social',
+    links: [
+      { to: 'https://www.instagram.com/scetcha.ai/', label: 'Instagram' },
+      // { to: '/', label: 'X' },
+    ],
   },
   {
     name: 'Legal',
     links: linkOptions([
-      { to: '/', label: 'Licence' },
-      { to: '/', label: 'Privacy Policy' },
-      { to: '/', label: 'Terms of Service' },
+      { to: '/legal/privacy-policy', label: 'Privacy Policy' },
+      { to: '/legal/terms-of-service', label: 'Terms of Service' },
     ]),
   },
 ]
@@ -75,7 +69,7 @@ export function Footer() {
         </div>
         <div className="mt-24 grid gap-x-3 gap-y-6 border-t pt-6 sm:grid-cols-2">
           <span className="text-muted-foreground block text-sm">
-            &copy; Tailark 2025 - Present
+            &copy; Scetcha 2026 - Present
           </span>
         </div>
       </div>

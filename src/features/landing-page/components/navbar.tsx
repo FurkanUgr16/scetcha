@@ -3,22 +3,16 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { PAGINATION } from '#/lib/pagination'
-import { ExternalLink } from 'lucide-react'
-import { authClient } from '#/lib/auth-client'
 import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 
 const menuItems = [
   { name: 'Features', href: '#features' },
   { name: 'Pricing', href: '#pricing' },
-  { name: 'About', href: '#about' },
 ]
 
 export const Navbar = () => {
   const [menuState, setMenuState] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-
-  const { data: session } = authClient.useSession()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -92,43 +86,26 @@ export const Navbar = () => {
                 </ul>
               </div>
               <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
-                {!session ? (
-                  <>
-                    <Button
-                      asChild
-                      size="lg"
-                      className={cn(isScrolled && 'lg:hidden')}
-                    >
-                      <Link to="/signup">
-                        <span>Get Started</span>
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="sm"
-                      className={cn(isScrolled ? 'lg:inline-flex' : 'hidden')}
-                    >
-                      <Link to="/signup">
-                        <span>Get Started</span>
-                      </Link>
-                    </Button>
-                  </>
-                ) : (
-                  <Button asChild variant="default" size="sm">
-                    <Link
-                      className="gap-2"
-                      to="/dashboard"
-                      search={{
-                        page: PAGINATION.DEFAULT_PAGE,
-                        pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-                        search: '',
-                      }}
-                    >
-                      <span>Dashboard</span>
-                      <ExternalLink />
+                <>
+                  <Button
+                    asChild
+                    size="lg"
+                    className={cn(isScrolled && 'lg:hidden')}
+                  >
+                    <Link to="/signup">
+                      <span>Get Started</span>
                     </Link>
                   </Button>
-                )}
+                  <Button
+                    asChild
+                    size="lg"
+                    className={cn(isScrolled ? 'lg:inline-flex' : 'hidden')}
+                  >
+                    <Link to="/signup">
+                      <span>Get Started</span>
+                    </Link>
+                  </Button>
+                </>
               </div>
             </div>
           </div>

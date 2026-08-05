@@ -41,7 +41,7 @@ export const useUpdateUser = () => {
           },
         })
       }
-      return await updateUser({ data: {} })
+      return await updateUser({ data: { fullName } })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user'] })

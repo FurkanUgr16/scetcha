@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
+import { Route as LegalRouteRouteImport } from './routes/legal/route'
 import { Route as PricingRouteRouteImport } from './routes/pricing/route'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
@@ -20,6 +21,8 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthVerifyRouteImport } from './routes/_auth/verify'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
+import { Route as LegalPrivacyPolicyRouteImport } from './routes/legal/privacy-policy'
+import { Route as LegalTermsOfServiceRouteImport } from './routes/legal/terms-of-service'
 import { Route as PricingIndexRouteImport } from './routes/pricing/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
@@ -40,6 +43,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRouteRoute = LegalRouteRouteImport.update({
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRouteRoute = PricingRouteRouteImport.update({
@@ -81,6 +89,16 @@ const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
   id: '/api/inngest',
   path: '/api/inngest',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyPolicyRoute = LegalPrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => LegalRouteRoute,
+} as any)
+const LegalTermsOfServiceRoute = LegalTermsOfServiceRouteImport.update({
+  id: '/terms-of-service',
+  path: '/terms-of-service',
+  getParentRoute: () => LegalRouteRoute,
 } as any)
 const PricingIndexRoute = PricingIndexRouteImport.update({
   id: '/',
@@ -127,6 +145,7 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/legal': typeof LegalRouteRouteWithChildren
   '/pricing': typeof PricingRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
@@ -135,6 +154,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
   '/verify': typeof AuthVerifyRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -146,12 +167,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/legal': typeof LegalRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
   '/verify': typeof AuthVerifyRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing': typeof PricingIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -165,6 +189,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/legal': typeof LegalRouteRouteWithChildren
   '/pricing': typeof PricingRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/api/inngest': typeof ApiInngestRouteRoute
@@ -173,6 +198,8 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/verify': typeof AuthVerifyRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing/': typeof PricingIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -186,6 +213,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/legal'
     | '/pricing'
     | '/settings'
     | '/api/inngest'
@@ -194,6 +222,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
@@ -205,12 +235,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/legal'
     | '/api/inngest'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/signup'
     | '/verify'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/pricing'
     | '/settings'
     | '/api/auth/$'
@@ -223,6 +256,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/legal'
     | '/pricing'
     | '/settings'
     | '/api/inngest'
@@ -231,6 +265,8 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/signup'
     | '/_auth/verify'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/pricing/'
     | '/settings/'
     | '/api/auth/$'
@@ -245,6 +281,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  LegalRouteRoute: typeof LegalRouteRouteWithChildren
   PricingRouteRoute: typeof PricingRouteRouteWithChildren
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   ApiInngestRouteRoute: typeof ApiInngestRouteRoute
@@ -272,6 +309,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -329,6 +373,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/inngest'
       preLoaderRoute: typeof ApiInngestRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy-policy': {
+      id: '/legal/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/legal/privacy-policy'
+      preLoaderRoute: typeof LegalPrivacyPolicyRouteImport
+      parentRoute: typeof LegalRouteRoute
+    }
+    '/legal/terms-of-service': {
+      id: '/legal/terms-of-service'
+      path: '/terms-of-service'
+      fullPath: '/legal/terms-of-service'
+      preLoaderRoute: typeof LegalTermsOfServiceRouteImport
+      parentRoute: typeof LegalRouteRoute
     }
     '/pricing/': {
       id: '/pricing/'
@@ -439,6 +497,20 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
+interface LegalRouteRouteChildren {
+  LegalPrivacyPolicyRoute: typeof LegalPrivacyPolicyRoute
+  LegalTermsOfServiceRoute: typeof LegalTermsOfServiceRoute
+}
+
+const LegalRouteRouteChildren: LegalRouteRouteChildren = {
+  LegalPrivacyPolicyRoute: LegalPrivacyPolicyRoute,
+  LegalTermsOfServiceRoute: LegalTermsOfServiceRoute,
+}
+
+const LegalRouteRouteWithChildren = LegalRouteRoute._addFileChildren(
+  LegalRouteRouteChildren,
+)
+
 interface PricingRouteRouteChildren {
   PricingIndexRoute: typeof PricingIndexRoute
 }
@@ -471,6 +543,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  LegalRouteRoute: LegalRouteRouteWithChildren,
   PricingRouteRoute: PricingRouteRouteWithChildren,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   ApiInngestRouteRoute: ApiInngestRouteRoute,
