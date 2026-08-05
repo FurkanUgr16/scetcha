@@ -20,7 +20,7 @@ import { useUser } from '../hooks/use-user'
 import { Button } from '#/components/ui/button'
 
 type UserImageProps = {
-  onChange: (value: string | undefined) => void
+  onChange: (value: File | undefined) => void
 }
 
 const UserImage = ({ onChange }: UserImageProps) => {
@@ -31,10 +31,7 @@ const UserImage = ({ onChange }: UserImageProps) => {
     ([acceptedFiles]: File[]) => {
       if (!acceptedFiles) return
       setFile(acceptedFiles)
-
-      const reader = new FileReader()
-      reader.onloadend = () => onChange(reader.result as string)
-      reader.readAsDataURL(acceptedFiles)
+      onChange(acceptedFiles)
     },
     [onChange],
   )
@@ -46,7 +43,7 @@ const UserImage = ({ onChange }: UserImageProps) => {
 
   return (
     <FileUpload
-      accept="image/*"
+      accept="image/png, image/jpeg"
       maxFiles={1}
       maxFileSize={2 * 1024 * 1024}
       className="flex-1 w-full flex flex-col gap-4"

@@ -1,30 +1,16 @@
-import {
-  useMutation,
-  useQueryClient,
-  //queryOptions,
-  //useSuspenseQuery,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   deleteReferenceImage,
   uploadReferenceImage,
-  //getReferenceImage,
 } from '../data/reference-image'
 import { toast } from 'sonner'
+import { convertToBase64 } from '../lib/convertToBase64'
 
 export const useUploadReferenceImage = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async ({ nodeId, file }: { nodeId: string; file: File }) => {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onloadend = () => {
-          const result = reader.result as string
-          resolve(result.split(',')[1])
-        }
-        reader.onerror = reject
-        reader.readAsDataURL(file)
-      })
-
+      const base64 = await convertToBase64(file)
       return uploadReferenceImage({
         data: {
           nodeId,

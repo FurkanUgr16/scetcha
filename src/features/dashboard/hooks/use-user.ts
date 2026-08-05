@@ -1,11 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useQueryClient, queryOptions } from '@tanstack/react-query'
-import * as z from 'zod'
-import { userSchema } from '../components/user-settings'
+import { useQueryClient } from '@tanstack/react-query'
 import { deleteUser, updateUser } from '../data/user'
 import { toast } from 'sonner'
 import { useRouter } from '@tanstack/react-router'
 import { authClient } from '#/lib/auth-client'
+import { convertToBase64 } from '../lib/convertToBase64'
 
 export const useUser = () => {
   return useQuery({
@@ -19,14 +18,30 @@ export const useUser = () => {
     },
   })
 }
-type userPayload = z.infer<typeof userSchema>
 
 export const useUpdateUser = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: userPayload) => {
-      return await updateUser({ data })
+    mutationFn: async ({
+      fullName,
+      image,
+    }: {
+      fullName: string
+      image?: File
+    }) => {
+      if (image) {
+        const base = await convertToBase64(image)
+        return await updateUser({
+          data: {
+            fullName,
+            base,
+            contentType: image.type,
+            fileName: image.name,
+          },
+        })
+      }
+      return await updateUser({ data: {} })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user'] })
