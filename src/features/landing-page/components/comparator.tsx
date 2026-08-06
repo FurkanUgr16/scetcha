@@ -31,9 +31,17 @@ type FeatureRow = {
 }
 
 const comparisonData: FeatureRow[] = [
+  // Section: Monthly Credits
+  {
+    name: 'Included Monthly Credits',
+    free: '200 Credits',
+    starter: '2,000 Credits',
+    pro: '4,000 Credits',
+  },
+
   // Section: Image Generation Estimates
   {
-    name: 'ESTIMATED IMAGE GENERATIONS',
+    name: 'ESTIMATED IMAGE GENERATIONS (1k / Default)',
     free: '',
     starter: '',
     pro: '',
@@ -53,52 +61,58 @@ const comparisonData: FeatureRow[] = [
   },
   {
     name: 'Kling Image v3 (~3 credits/img)',
-    free: '~71 images',
-    starter: '~714 images',
-    pro: '~1,428 images',
+    free: '~66 images',
+    starter: '~666 images',
+    pro: '~1,333 images',
   },
   {
     name: 'GPT Image 2 (~21 credits/img)',
     free: '~9 images',
-    starter: '~94 images',
-    pro: '~189 images',
+    starter: '~95 images',
+    pro: '~190 images',
   },
 
-  // Section: Video Generation Estimates
+  // Section: Video Generation Estimates (In Seconds)
   {
-    name: 'ESTIMATED VIDEO GENERATIONS',
+    name: 'ESTIMATED VIDEO GENERATION (720p / Duration in Sec)',
     free: '',
     starter: '',
     pro: '',
     isHeader: true,
   },
   {
-    name: 'Wan v2.7 Video (~10 credits/vid)',
-    free: '~20 videos',
-    starter: '~200 videos',
-    pro: '~400 videos',
+    name: 'Wan v2.7 Video (10 credits/sec)',
+    free: '20 sec',
+    starter: '200 sec (~3.3 min)',
+    pro: '400 sec (~6.6 min)',
   },
   {
-    name: 'Kling V3 Turbo Video (~11 credits/vid)',
-    free: '~17 videos',
-    starter: '~178 videos',
-    pro: '~357 videos',
+    name: 'Veo 3.1 Lite (3 credits/sec)',
+    free: '66 sec (~1.1 min)',
+    starter: '666 sec (~11.1 min)',
+    pro: '1,333 sec (~22.2 min)',
   },
   {
-    name: 'Seedance 2.0 Fast (~24 credits/vid)',
-    free: '~8 videos',
-    starter: '~82 videos',
-    pro: '~165 videos',
+    name: 'Kling V3 Turbo Video (11 credits/sec)',
+    free: '18 sec',
+    starter: '181 sec (~3.0 min)',
+    pro: '363 sec (~6.0 min)',
   },
   {
-    name: 'Veo 3.1 Lite (~3 credits/vid)',
-    free: '~66 videos',
-    starter: '~666 videos',
-    pro: '~1,333 videos',
+    name: 'Seedance 2.0 Fast (24 credits/sec)',
+    free: '8 sec',
+    starter: '83 sec (~1.3 min)',
+    pro: '166 sec (~2.7 min)',
   },
 
-  // Section: Features & Addons
-  { name: 'FEATURES & PERKS', free: '', starter: '', pro: '', isHeader: true },
+  // Section: Platform Features
+  {
+    name: 'PLATFORM & WORKFLOW FEATURES',
+    free: '',
+    starter: '',
+    pro: '',
+    isHeader: true,
+  },
   {
     name: 'Access All AI Models',
     free: true,
@@ -146,6 +160,9 @@ export function Comparator() {
                     {plan.period}
                   </span>
                 </p>
+                <span className="mt-2 inline-block rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  {plan.credits}
+                </span>
               </div>
             ))}
           </div>
