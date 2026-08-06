@@ -9,6 +9,7 @@ import { Footer } from '#/features/landing-page/components/footer'
 import { getSession } from '#/lib/auth.functions'
 import { redirect } from '@tanstack/react-router'
 import { PAGINATION } from '#/lib/pagination'
+import { Comparator } from '#/features/landing-page/components/comparator'
 
 export const Route = createFileRoute('/')({
   beforeLoad: async () => {
@@ -34,6 +35,7 @@ function App() {
       <Features />
       <FeaturesSection />
       <Pricing />
+      <Comparator />
       <FAQs />
       <Footer />
     </>
