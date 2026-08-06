@@ -1,361 +1,288 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  ShieldCheck,
-  Lock,
-  Database,
-  Cookie,
-  UserCheck,
-  Mail,
-  ChevronRight,
-  Server,
-  Cpu,
-  CreditCard,
-  FileText,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+  LegalLayout,
+  LegalList,
+  LegalSectionBlock,
+  type LegalSection,
+} from './legal-layout'
 
-const sections = [
-  { id: 'information-collect', label: '1. Information We Collect' },
-  { id: 'ai-content', label: '2. AI Content & Processing' },
-  { id: 'payment-info', label: '3. Payment Information' },
-  { id: 'third-party', label: '4. Third-Party Services' },
-  { id: 'cookies-data', label: '5. Cookies & Data Retention' },
-  { id: 'security-rights', label: '6. Security & Your Rights' },
-  { id: 'contact', label: '7. Contact Us' },
-] as const
-
-type SectionId = (typeof sections)[number]['id']
-
-const thirdPartyServices = [
-  { name: 'Polar', role: 'Payments & Subscriptions', icon: CreditCard },
-  { name: 'Supabase', role: 'Authentication & Database', icon: Database },
-  { name: 'Fal AI', role: 'AI Generation & Inference', icon: Cpu },
-  { name: 'Resend', role: 'Transactional Emails', icon: Mail },
-  { name: 'Sentry', role: 'Error Monitoring & Performance', icon: Server },
+const sections: LegalSection[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'information-we-collect', label: 'Information we collect' },
+  { id: 'ai-processing', label: 'How AI processing works' },
+  { id: 'how-we-use-information', label: 'How we use information' },
+  { id: 'data-storage-retention', label: 'Storage & retention' },
+  { id: 'cookies-analytics', label: 'Cookies & analytics' },
+  { id: 'third-party-services', label: 'Third-party services' },
+  { id: 'data-security', label: 'Data security' },
+  { id: 'your-rights', label: 'Your rights' },
+  { id: 'childrens-privacy', label: "Children's privacy" },
+  { id: 'international-transfers', label: 'International transfers' },
+  { id: 'changes', label: 'Changes to this policy' },
+  { id: 'contact', label: 'Contact us' },
 ]
 
 export function PrivacyPolicy() {
-  const [activeId, setActiveId] = useState<SectionId>('information-collect')
-  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({})
-
-  const scrollToSection = (id: SectionId) => {
-    sectionRefs.current[id]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
-    setActiveId(id)
-  }
-
-  useEffect(() => {
-    const elements = sections
-      .map((sec) => sectionRefs.current[sec.id])
-      .filter((el): el is HTMLDivElement => el != null)
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-
-        const nextId = visible[0]?.target.id as SectionId | undefined
-        if (nextId) setActiveId(nextId)
-      },
-      { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.5] },
-    )
-
-    elements.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <div className="py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="border-border/50 border-b pb-12">
-          <div className="bg-foreground/5 text-foreground mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
-            <ShieldCheck className="size-3.5 text-emerald-500" />
-            <span>Privacy Policy</span>
-          </div>
-          <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-5xl lg:text-6xl">
-            Privacy Policy
-          </h1>
-          <p className="text-muted-foreground mt-4 text-sm md:text-base">
-            Last updated:{' '}
-            <span className="text-foreground font-medium">August 5, 2026</span>
-          </p>
-          <p className="text-muted-foreground mt-2 max-w-3xl text-balance text-base">
-            Welcome to Scetcha (&quot;Scetcha&quot;, &quot;we&quot;,
-            &quot;our&quot;, or &quot;us&quot;). This Privacy Policy explains
-            how we collect, use, and protect your information when you use our
-            visual AI workflow engine.
-          </p>
-        </div>
+    <LegalLayout
+      eyebrow="Legal"
+      title="Privacy Policy"
+      effectiveDate="August 6, 2026"
+      lastUpdated="August 6, 2026"
+      sections={sections}
+    >
+      <LegalSectionBlock id="overview" number={1} title="Overview">
+        <p>
+          Scetcha ("Scetcha," "we," "us," or "our") is a node-based platform
+          that lets you build, run, and manage AI workflows for image and video
+          creation. Scetcha is operated by{' '}
+          <span className="text-foreground">[Full Legal Name]</span>, a sole
+          proprietorship based in Turkey.
+        </p>
+        <p>
+          This Privacy Policy explains what information we collect when you use
+          Scetcha, how we use it, who we share it with, and the choices you
+          have. By using Scetcha, you agree to the collection and use of
+          information as described here.
+        </p>
+      </LegalSectionBlock>
 
-        {/* Main Content Layout */}
-        <div className="mt-12 grid gap-12 lg:grid-cols-[240px_1fr]">
-          {/* Sidebar Navigation */}
-          <aside className="sticky top-28 hidden h-fit lg:block">
-            <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
-              On this page
-            </div>
-            <nav className="mt-4 flex flex-col space-y-1">
-              {sections.map((sec) => (
-                <button
-                  key={sec.id}
-                  onClick={() => scrollToSection(sec.id)}
-                  className={`text-left text-sm transition-colors py-1.5 px-3 rounded-lg ${
-                    activeId === sec.id
-                      ? 'bg-foreground/10 text-foreground font-medium'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
-                  }`}
-                >
-                  {sec.label}
-                </button>
-              ))}
-            </nav>
-          </aside>
+      <LegalSectionBlock
+        id="information-we-collect"
+        number={2}
+        title="Information we collect"
+      >
+        <p>
+          <span className="text-foreground">Account information.</span> When you
+          create an account, we collect your email address and any profile
+          details you provide.
+        </p>
+        <p>
+          <span className="text-foreground">Workflow content.</span> The
+          prompts, images, and other inputs you provide, the workflows you
+          build, and the images and videos generated from them.
+        </p>
+        <p>
+          <span className="text-foreground">Payment information.</span> Billing
+          details are collected and processed by our payment processor, Polar.
+          Scetcha does not directly store your full card details.
+        </p>
+        <p>
+          <span className="text-foreground">Usage data.</span> Information about
+          how you interact with Scetcha, such as workflows run, credits
+          consumed, and general log data (IP address, browser type, timestamps)
+          for security and reliability purposes.
+        </p>
+      </LegalSectionBlock>
 
-          {/* Content Sections */}
-          <div className="flex flex-col gap-16">
-            {/* Section 1 */}
-            <section
-              id="information-collect"
-              ref={(el) => {
-                sectionRefs.current['information-collect'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                1. Information We Collect
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                We collect information necessary to provide, optimize, and
-                secure our multi-model AI workflow services.
-              </p>
+      <LegalSectionBlock
+        id="ai-processing"
+        number={3}
+        title="How AI processing works"
+      >
+        <p>
+          Scetcha's canvas connects to third-party AI model providers to
+          generate images and videos. When you run a workflow, the relevant
+          inputs (prompts, images, and parameters) are sent to our AI
+          infrastructure provider,{' '}
+          <span className="text-foreground">fal.ai</span>, for processing.
+        </p>
+        <p>
+          fal.ai processes this data on our behalf to generate the outputs you
+          request. We do not control the underlying AI models hosted by fal.ai,
+          and their processing is governed by fal.ai's own terms and privacy
+          practices in addition to this policy.
+        </p>
+      </LegalSectionBlock>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="border-border/50 bg-foreground/2 rounded-2xl border p-5">
-                  <div className="flex items-center gap-2 font-medium">
-                    <UserCheck className="size-4 text-indigo-400" />
-                    <span>Account Information</span>
-                  </div>
-                  <ul className="text-muted-foreground mt-3 space-y-1.5 text-sm list-disc pl-4">
-                    <li>Name & email address</li>
-                    <li>Authentication provider details</li>
-                    <li>Profile image (if provided)</li>
-                  </ul>
-                </div>
+      <LegalSectionBlock
+        id="how-we-use-information"
+        number={4}
+        title="How we use information"
+      >
+        <p>We use the information we collect to:</p>
+        <LegalList
+          items={[
+            'Provide, operate, and maintain the Scetcha platform',
+            'Run your workflows and generate the outputs you request',
+            'Process payments and manage your subscription and credits',
+            'Communicate with you about your account, updates, or support requests',
+            'Monitor, secure, and improve the reliability of our service',
+            'Detect and prevent fraud, abuse, or violations of our Terms of Service',
+          ]}
+        />
+      </LegalSectionBlock>
 
-                <div className="border-border/50 bg-foreground/2 rounded-2xl border p-5">
-                  <div className="flex items-center gap-2 font-medium">
-                    <Database className="size-4 text-emerald-400" />
-                    <span>Usage Information</span>
-                  </div>
-                  <ul className="text-muted-foreground mt-3 space-y-1.5 text-sm list-disc pl-4">
-                    <li>Canvas workflows & node configurations</li>
-                    <li>AI generation logs & credits consumed</li>
-                    <li>Subscription status & device details</li>
-                    <li>IP address, error logs & analytics</li>
-                  </ul>
-                </div>
-              </div>
-            </section>
+      <LegalSectionBlock
+        id="data-storage-retention"
+        number={5}
+        title="Storage & retention"
+      >
+        <p>
+          Your uploaded inputs and generated outputs are stored on fal.ai's
+          infrastructure as part of processing your workflows, and are also
+          stored in our own database and storage infrastructure, provided by{' '}
+          <span className="text-foreground">Supabase</span>, so you can access
+          your workflow history and generated content.
+        </p>
+        <p>
+          We retain your account and workflow data for as long as your account
+          is active. If you delete your account, we delete your personal data
+          and stored content within a reasonable period, typically within 30
+          days, except where we are required to retain certain records for
+          legal, tax, or accounting purposes.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 2 */}
-            <section
-              id="ai-content"
-              ref={(el) => {
-                sectionRefs.current['ai-content'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                2. AI Content & Processing
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                When you submit prompts, reference images, audio, or video files
-                to Scetcha:
-              </p>
-              <ul className="text-muted-foreground mt-3 space-y-2 leading-relaxed list-disc pl-5">
-                <li>
-                  We process this content strictly to execute your visual
-                  workflow steps.
-                </li>
-                <li>
-                  Your content may be securely transmitted to specialized
-                  third-party AI model providers to fulfill inference requests.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    We do not claim ownership
-                  </strong>{' '}
-                  of your input prompts, uploaded media, or generated outputs.
-                </li>
-              </ul>
-            </section>
+      <LegalSectionBlock
+        id="cookies-analytics"
+        number={6}
+        title="Cookies & analytics"
+      >
+        <p>
+          Scetcha uses essential cookies required for authentication and core
+          functionality (for example, keeping you signed in).
+        </p>
+        <p>
+          We intend to use <span className="text-foreground">PostHog</span> for
+          product analytics to understand how Scetcha is used and to improve the
+          product. Once this integration is active, it will collect usage and
+          interaction data as described in PostHog's own documentation, and this
+          section will be updated accordingly.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 3 */}
-            <section
-              id="payment-info"
-              ref={(el) => {
-                sectionRefs.current['payment-info'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                3. Payment Information
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                All payment processing, billing, credit purchases, and
-                subscription management are securely handled by{' '}
-                <strong>Polar</strong>. Scetcha never stores or directly
-                accesses your credit card details or sensitive payment tokens on
-                our own servers.
-              </p>
-            </section>
+      <LegalSectionBlock
+        id="third-party-services"
+        number={7}
+        title="Third-party services"
+      >
+        <p>
+          We rely on the following third-party service providers to operate
+          Scetcha. Each processes data on our behalf and is bound by its own
+          privacy and security practices:
+        </p>
+        <LegalList
+          items={[
+            <>
+              <span className="text-foreground">fal.ai</span> — AI model
+              processing and inference for image and video generation.
+            </>,
+            <>
+              <span className="text-foreground">Supabase</span> — database and
+              storage infrastructure.
+            </>,
+            <>
+              <span className="text-foreground">Polar</span> — payment
+              processing and subscription management.
+            </>,
+            <>
+              <span className="text-foreground">Resend</span> — transactional
+              email delivery (e.g. account and billing notifications).
+            </>,
+            <>
+              <span className="text-foreground">Sentry</span> — error
+              monitoring, to help us detect and fix issues.
+            </>,
+            <>
+              <span className="text-foreground">PostHog</span> — product
+              analytics (planned, see above).
+            </>,
+          ]}
+        />
+        <p>We do not sell your personal information to third parties.</p>
+      </LegalSectionBlock>
 
-            {/* Section 4 */}
-            <section
-              id="third-party"
-              ref={(el) => {
-                sectionRefs.current['third-party'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                4. Third-Party Services
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                Scetcha integrates with trusted infrastructure and AI providers.
-                These services only receive data necessary to execute their
-                respective functions:
-              </p>
+      <LegalSectionBlock id="data-security" number={8} title="Data security">
+        <p>
+          We use industry-standard technical and organizational measures to
+          protect your data, including encryption in transit and access controls
+          on our infrastructure. No method of transmission or storage is
+          completely secure, and we cannot guarantee absolute security.
+        </p>
+      </LegalSectionBlock>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {thirdPartyServices.map((svc) => {
-                  const Icon = svc.icon
-                  return (
-                    <div
-                      key={svc.name}
-                      className="border-border/50 bg-foreground/2 flex items-start gap-3 rounded-xl border p-4"
-                    >
-                      <div className="bg-foreground/10 flex size-9 shrink-0 items-center justify-center rounded-lg">
-                        <Icon className="size-4" />
-                      </div>
-                      <div>
-                        <div className="font-medium text-sm">{svc.name}</div>
-                        <div className="text-muted-foreground text-xs">
-                          {svc.role}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
+      <LegalSectionBlock id="your-rights" number={9} title="Your rights">
+        <p>
+          If you are located in Turkey, you have rights under the Law on the
+          Protection of Personal Data (KVKK, Law No. 6698), including the right
+          to learn whether your personal data is processed, request correction
+          of inaccurate data, and request deletion of your data.
+        </p>
+        <p>
+          Depending on your location, you may have similar rights under other
+          applicable data protection laws, such as the right to access, correct,
+          delete, or object to the processing of your personal data. To exercise
+          any of these rights, contact us at{' '}
+          <a
+            href="mailto:support@scetcha.ai"
+            className="text-primary hover:underline"
+          >
+            support@scetcha.ai
+          </a>
+          .
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 5 */}
-            <section
-              id="cookies-data"
-              ref={(el) => {
-                sectionRefs.current['cookies-data'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                5. Cookies & Data Retention
-              </h2>
-              <div className="mt-4 space-y-4">
-                <div className="flex items-start gap-3">
-                  <Cookie className="size-5 text-amber-500 mt-0.5 shrink-0" />
-                  <div>
-                    <h3 className="font-medium">Cookies</h3>
-                    <p className="text-muted-foreground text-sm mt-1">
-                      We use functional session cookies and local storage to
-                      keep you authenticated, retain your node editor workspace
-                      preferences, and measure performance diagnostics.
-                    </p>
-                  </div>
-                </div>
+      <LegalSectionBlock
+        id="childrens-privacy"
+        number={10}
+        title="Children's privacy"
+      >
+        <p>
+          Scetcha is not directed at individuals under the age of 18. We do not
+          knowingly collect personal information from anyone under 18. If you
+          believe a child has provided us with personal data, contact us and we
+          will delete it.
+        </p>
+      </LegalSectionBlock>
 
-                <div className="flex items-start gap-3">
-                  <Lock className="size-5 text-blue-500 mt-0.5 shrink-0" />
-                  <div>
-                    <h3 className="font-medium">Data Retention</h3>
-                    <p className="text-muted-foreground text-sm mt-1">
-                      We retain personal and workflow data for as long as your
-                      account remains active. You can delete your account or
-                      specific canvas workflows at any time via settings.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
+      <LegalSectionBlock
+        id="international-transfers"
+        number={11}
+        title="International transfers"
+      >
+        <p>
+          Some of our service providers, including fal.ai, Supabase, Polar,
+          Resend, and Sentry, may process and store data outside of Turkey.
+          Where we transfer personal data internationally, we take steps to
+          ensure it is protected in a manner consistent with this Privacy Policy
+          and applicable law.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 6 */}
-            <section
-              id="security-rights"
-              ref={(el) => {
-                sectionRefs.current['security-rights'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                6. Security, Rights & Children Privacy
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                We apply industry-standard encryption in transit (HTTPS/TLS) and
-                at rest. However, no internet-connected platform can guarantee
-                100% absolute security.
-              </p>
-              <div className="border-border/50 bg-foreground/2 mt-4 rounded-2xl border p-5 space-y-3">
-                <h3 className="font-medium text-sm">Your Data Rights:</h3>
-                <ul className="text-muted-foreground text-sm space-y-1 list-disc pl-4">
-                  <li>Request access to or export of your account data.</li>
-                  <li>
-                    Correct inaccurate information or request full data
-                    deletion.
-                  </li>
-                  <li>Object to non-essential processing activities.</li>
-                </ul>
-              </div>
-              <p className="text-muted-foreground mt-4 text-sm">
-                Scetcha is strictly not intended for children under 13 years of
-                age.
-              </p>
-            </section>
+      <LegalSectionBlock
+        id="changes"
+        number={12}
+        title="Changes to this policy"
+      >
+        <p>
+          We may update this Privacy Policy from time to time. If we make
+          material changes, we will update the "Last updated" date above and,
+          where appropriate, notify you directly.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 7 - Contact */}
-            <section
-              id="contact"
-              ref={(el) => {
-                sectionRefs.current['contact'] = el
-              }}
-              className="border-border/50 scroll-mt-28 rounded-3xl border bg-gradient-to-b from-foreground/5 to-transparent p-6 sm:p-8"
-            >
-              <div className="flex items-center gap-3">
-                <Mail className="size-5 text-indigo-400" />
-                <h2 className="text-xl font-semibold">
-                  Contact & Privacy Inquiries
-                </h2>
-              </div>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                If you have any questions regarding this Privacy Policy or your
-                personal data, feel free to reach out to our privacy officer.
-              </p>
-              <div className="mt-6">
-                <Button asChild variant="secondary" size="sm">
-                  <a href="mailto:privacy@scetcha.com">
-                    privacy@scetcha.com
-                    <ChevronRight className="ml-1 size-3.5" />
-                  </a>
-                </Button>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
+      <LegalSectionBlock id="contact" number={13} title="Contact us">
+        <p>
+          If you have questions about this Privacy Policy or how we handle your
+          data, contact us at{' '}
+          <a
+            href="mailto:support@scetcha.ai"
+            className="text-primary hover:underline"
+          >
+            support@scetcha.ai
+          </a>
+          . You can also review our{' '}
+          <Link
+            to="/legal/terms-of-service"
+            className="text-primary hover:underline"
+          >
+            Terms of Service
+          </Link>
+          .
+        </p>
+      </LegalSectionBlock>
+    </LegalLayout>
   )
 }

@@ -21,6 +21,7 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthVerifyRouteImport } from './routes/_auth/verify'
 import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
+import { Route as LegalContactRouteImport } from './routes/legal/contact'
 import { Route as LegalPrivacyPolicyRouteImport } from './routes/legal/privacy-policy'
 import { Route as LegalTermsOfServiceRouteImport } from './routes/legal/terms-of-service'
 import { Route as PricingIndexRouteImport } from './routes/pricing/index'
@@ -90,6 +91,11 @@ const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
   path: '/api/inngest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalContactRoute = LegalContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => LegalRouteRoute,
+} as any)
 const LegalPrivacyPolicyRoute = LegalPrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
   '/verify': typeof AuthVerifyRoute
+  '/legal/contact': typeof LegalContactRoute
   '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
   '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing/': typeof PricingIndexRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
   '/verify': typeof AuthVerifyRoute
+  '/legal/contact': typeof LegalContactRoute
   '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
   '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing': typeof PricingIndexRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/verify': typeof AuthVerifyRoute
+  '/legal/contact': typeof LegalContactRoute
   '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
   '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/pricing/': typeof PricingIndexRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify'
+    | '/legal/contact'
     | '/legal/privacy-policy'
     | '/legal/terms-of-service'
     | '/pricing/'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify'
+    | '/legal/contact'
     | '/legal/privacy-policy'
     | '/legal/terms-of-service'
     | '/pricing'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/signup'
     | '/_auth/verify'
+    | '/legal/contact'
     | '/legal/privacy-policy'
     | '/legal/terms-of-service'
     | '/pricing/'
@@ -373,6 +385,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/inngest'
       preLoaderRoute: typeof ApiInngestRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/legal/contact': {
+      id: '/legal/contact'
+      path: '/contact'
+      fullPath: '/legal/contact'
+      preLoaderRoute: typeof LegalContactRouteImport
+      parentRoute: typeof LegalRouteRoute
     }
     '/legal/privacy-policy': {
       id: '/legal/privacy-policy'
@@ -498,11 +517,13 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 )
 
 interface LegalRouteRouteChildren {
+  LegalContactRoute: typeof LegalContactRoute
   LegalPrivacyPolicyRoute: typeof LegalPrivacyPolicyRoute
   LegalTermsOfServiceRoute: typeof LegalTermsOfServiceRoute
 }
 
 const LegalRouteRouteChildren: LegalRouteRouteChildren = {
+  LegalContactRoute: LegalContactRoute,
   LegalPrivacyPolicyRoute: LegalPrivacyPolicyRoute,
   LegalTermsOfServiceRoute: LegalTermsOfServiceRoute,
 }

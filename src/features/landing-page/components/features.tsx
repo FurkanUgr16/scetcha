@@ -46,9 +46,9 @@ export function Features() {
             </Card>
 
             <p className="text-muted-foreground text-balance">
-              <span className="text-foreground">Flexible pipelines.</span> Mix
-              and match AI models, prompts, and processing steps to create
-              workflows that fit your creative process.
+              <span className="text-foreground">Any model, one canvas.</span>{' '}
+              Mix and match image, video, and prompt-based models to build a
+              pipeline that fits your exact creative process.
             </p>
           </div>
 
@@ -68,9 +68,11 @@ export function Features() {
             </Card>
 
             <p className="text-muted-foreground text-balance">
-              <span className="text-foreground">Multi-model pipelines.</span>{' '}
-              Combine image generation, background removal, upscaling,
-              prompting, and video generation in one visual flow.
+              <span className="text-foreground">
+                Pay only for what you run.
+              </span>{' '}
+              A transparent credit system means you're never locked into a plan
+              that doesn't match your usage.
             </p>
           </div>
         </div>

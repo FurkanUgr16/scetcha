@@ -1,335 +1,271 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  FileText,
-  AlertTriangle,
-  Zap,
-  CreditCard,
-  Ban,
-  Sparkles,
-  ShieldAlert,
-  HelpCircle,
-  ChevronRight,
-  Scale,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+  LegalLayout,
+  LegalList,
+  LegalSectionBlock,
+  type LegalSection,
+} from './legal-layout'
 
-const sections = [
-  { id: 'eligibility-account', label: '1. Eligibility & Account' },
-  { id: 'credits-subscriptions', label: '2. Credits & Subscriptions' },
-  { id: 'acceptable-use', label: '3. Acceptable Use & Abuse Policy' },
-  { id: 'ai-generated-content', label: '4. AI Content & Third-Party Models' },
-  { id: 'intellectual-property', label: '5. Intellectual Property' },
-  { id: 'liability-termination', label: '6. Availability & Liability' },
-  { id: 'contact', label: '7. Contact Us' },
-] as const
-
-type SectionId = (typeof sections)[number]['id']
+const sections: LegalSection[] = [
+  { id: 'acceptance', label: 'Acceptance of terms' },
+  { id: 'eligibility', label: 'Eligibility' },
+  { id: 'the-service', label: 'The service' },
+  { id: 'accounts', label: 'Accounts' },
+  { id: 'plans-credits', label: 'Plans & credits' },
+  { id: 'billing-payment', label: 'Billing & payment' },
+  { id: 'refunds', label: 'Refund policy' },
+  { id: 'acceptable-use', label: 'Acceptable use' },
+  { id: 'your-content', label: 'Your content' },
+  { id: 'ai-generated-content', label: 'AI-generated content' },
+  { id: 'intellectual-property', label: 'Intellectual property' },
+  { id: 'termination', label: 'Termination' },
+  { id: 'disclaimers-liability', label: 'Disclaimers & liability' },
+  { id: 'governing-law', label: 'Governing law' },
+  { id: 'changes', label: 'Changes to these terms' },
+  { id: 'contact', label: 'Contact us' },
+]
 
 export function TermsOfService() {
-  const [activeId, setActiveId] = useState<SectionId>('eligibility-account')
-  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({})
-
-  const scrollToSection = (id: SectionId) => {
-    sectionRefs.current[id]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
-    setActiveId(id)
-  }
-
-  useEffect(() => {
-    const elements = sections
-      .map((sec) => sectionRefs.current[sec.id])
-      .filter((el): el is HTMLDivElement => el != null)
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-
-        const nextId = visible[0]?.target.id as SectionId | undefined
-        if (nextId) setActiveId(nextId)
-      },
-      { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.5] },
-    )
-
-    elements.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <div className="py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="border-border/50 border-b pb-12">
-          <div className="bg-foreground/5 text-foreground mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
-            <Scale className="size-3.5 text-amber-500" />
-            <span>Terms of Service</span>
-          </div>
-          <h1 className="text-balance text-4xl font-semibold tracking-tight md:text-5xl lg:text-6xl">
-            Terms of Service
-          </h1>
-          <p className="text-muted-foreground mt-4 text-sm md:text-base">
-            Last updated:{' '}
-            <span className="text-foreground font-medium">August 5, 2026</span>
-          </p>
-          <p className="text-muted-foreground mt-2 max-w-3xl text-balance text-base">
-            These Terms govern your access to and use of Scetcha. By accessing
-            or using our visual workflow platform, you agree to be bound by
-            these Terms.
-          </p>
-        </div>
+    <LegalLayout
+      eyebrow="Legal"
+      title="Terms of Service"
+      effectiveDate="August 6, 2026"
+      lastUpdated="August 6, 2026"
+      sections={sections}
+    >
+      <LegalSectionBlock id="acceptance" number={1} title="Acceptance of terms">
+        <p>
+          These Terms of Service ("Terms") govern your access to and use of
+          Scetcha, operated by{' '}
+          <span className="text-foreground">[Full Legal Name]</span>, a sole
+          proprietorship based in Turkey ("Scetcha," "we," "us," or "our"). By
+          creating an account or using Scetcha, you agree to be bound by these
+          Terms. If you do not agree, do not use Scetcha.
+        </p>
+      </LegalSectionBlock>
 
-        {/* Main Content Layout */}
-        <div className="mt-12 grid gap-12 lg:grid-cols-[240px_1fr]">
-          {/* Sidebar Navigation */}
-          <aside className="sticky top-28 hidden h-fit lg:block">
-            <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
-              Sections
-            </div>
-            <nav className="mt-4 flex flex-col space-y-1">
-              {sections.map((sec) => (
-                <button
-                  key={sec.id}
-                  onClick={() => scrollToSection(sec.id)}
-                  className={`text-left text-sm transition-colors py-1.5 px-3 rounded-lg ${
-                    activeId === sec.id
-                      ? 'bg-foreground/10 text-foreground font-medium'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
-                  }`}
-                >
-                  {sec.label}
-                </button>
-              ))}
-            </nav>
-          </aside>
+      <LegalSectionBlock id="eligibility" number={2} title="Eligibility">
+        <p>
+          You must be at least 18 years old to create an account or use Scetcha.
+          By using Scetcha, you confirm that you meet this requirement.
+        </p>
+      </LegalSectionBlock>
 
-          {/* Content Sections */}
-          <div className="flex flex-col gap-16">
-            {/* Section 1 */}
-            <section
-              id="eligibility-account"
-              ref={(el) => {
-                sectionRefs.current['eligibility-account'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                1. Eligibility & Your Account
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                You must be at least 18 years old to use Scetcha. You are
-                responsible for maintaining the security of your account
-                credentials, ensuring accurate details, and all activity
-                occurring under your account.
-              </p>
-            </section>
+      <LegalSectionBlock id="the-service" number={3} title="The service">
+        <p>
+          Scetcha is a node-based canvas that lets you connect AI models, image
+          processing steps, and prompt-based tools into workflows to generate
+          images and videos. Some of this processing is performed by third-party
+          AI model providers, including fal.ai. Features, available models, and
+          pricing may change over time as the platform evolves.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 2 */}
-            <section
-              id="credits-subscriptions"
-              ref={(el) => {
-                sectionRefs.current['credits-subscriptions'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                2. Credits System & Subscriptions
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                Scetcha operates on a credit-based visual node execution system.
-              </p>
+      <LegalSectionBlock id="accounts" number={4} title="Accounts">
+        <p>
+          You are responsible for maintaining the confidentiality of your
+          account credentials and for all activity that occurs under your
+          account. Notify us immediately at{' '}
+          <a
+            href="mailto:support@scetcha.ai"
+            className="text-primary hover:underline"
+          >
+            support@scetcha.ai
+          </a>{' '}
+          if you suspect unauthorized use of your account.
+        </p>
+      </LegalSectionBlock>
 
-              {/* Special Feature Callout */}
-              <div className="border-amber-500/20 bg-amber-500/5 mt-4 rounded-2xl border p-5 text-sm">
-                <div className="flex items-center gap-2 font-medium text-amber-500">
-                  <Zap className="size-4" />
-                  <span>Credit Usage & Model Variance</span>
-                </div>
-                <ul className="text-muted-foreground mt-2 space-y-1.5 list-disc pl-4">
-                  <li>
-                    AI generations consume credits depending on the complexity
-                    of the workflow and the specific third-party AI models
-                    selected (e.g., upscaling, Flux, video generation).
-                  </li>
-                  <li>
-                    Credits are generally non-refundable unless required by
-                    applicable law.
-                  </li>
-                  <li>
-                    If a workflow fails due to third-party provider downtime,
-                    credits may be refunded at Scetcha&apos;s sole discretion.
-                  </li>
-                </ul>
-              </div>
+      <LegalSectionBlock id="plans-credits" number={5} title="Plans & credits">
+        <p>
+          Scetcha offers Free, Starter, and Pro plans, each including a monthly
+          allotment of credits. Credits are consumed based on the AI models and
+          processing steps used in a workflow — more advanced pipelines consume
+          more credits than simple generations.
+        </p>
+        <p>
+          Paid plans may offer additional credit top-ups and, where noted, a
+          free trial period. Unused credits do not roll over between billing
+          periods unless explicitly stated at the time of purchase.
+        </p>
+      </LegalSectionBlock>
 
-              <div className="mt-4 space-y-2 text-muted-foreground leading-relaxed text-sm">
-                <p>
-                  <strong className="text-foreground">Subscriptions:</strong>{' '}
-                  Paid subscriptions auto-renew automatically unless cancelled
-                  prior to the billing date via Polar dashboard. Cancellation
-                  stops future renewals but does not refund past billing
-                  periods.
-                </p>
-              </div>
-            </section>
+      <LegalSectionBlock
+        id="billing-payment"
+        number={6}
+        title="Billing & payment"
+      >
+        <p>
+          Paid subscriptions are billed on a recurring monthly basis and
+          processed through our payment processor, Polar. By subscribing, you
+          authorize us to charge your chosen payment method on each billing
+          cycle until you cancel.
+        </p>
+        <p>
+          You can cancel your subscription at any time from your account
+          settings. Cancellation takes effect at the end of your current billing
+          period, and you will retain access to your plan's features until then.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 3 */}
-            <section
-              id="acceptable-use"
-              ref={(el) => {
-                sectionRefs.current['acceptable-use'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                3. Acceptable Use & Anti-Abuse
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                You agree not to misuse Scetcha or assist others in doing so.
-              </p>
+      <LegalSectionBlock id="refunds" number={7} title="Refund policy">
+        <p>
+          You may request a refund within{' '}
+          <span className="text-foreground">30 days</span> of a charge by
+          contacting{' '}
+          <a
+            href="mailto:support@scetcha.ai"
+            className="text-primary hover:underline"
+          >
+            support@scetcha.ai
+          </a>
+          . We review refund requests on a case-by-case basis. Requests made
+          after significant credit usage on a billing cycle may be granted a
+          partial refund or declined at our discretion.
+        </p>
+      </LegalSectionBlock>
 
-              <div className="border-red-500/20 bg-red-500/5 mt-4 rounded-2xl border p-5">
-                <div className="flex items-center gap-2 font-medium text-red-400">
-                  <Ban className="size-4" />
-                  <span>Strictly Prohibited Activities</span>
-                </div>
-                <ul className="text-muted-foreground mt-3 space-y-2 text-sm list-disc pl-4">
-                  <li>
-                    Generating unlawful, defamatory, infringing, CSAM, or
-                    abusive content.
-                  </li>
-                  <li>
-                    Abuse of platform resources (botting, unauthorized API
-                    scraping, reverse engineering, or exploiting billing
-                    loopholes).
-                  </li>
-                  <li>
-                    Distributing malware or attempting unauthorized access to
-                    Scetcha networks.
-                  </li>
-                  <li>
-                    Uploading input content (images/videos/prompts) for which
-                    you do not possess legal rights or licenses.
-                  </li>
-                </ul>
-                <p className="text-xs text-red-400/80 mt-3 font-medium">
-                  Violations will result in immediate account suspension without
-                  refund.
-                </p>
-              </div>
-            </section>
+      <LegalSectionBlock id="acceptable-use" number={8} title="Acceptable use">
+        <p>You agree not to use Scetcha to:</p>
+        <LegalList
+          items={[
+            'Generate content that is illegal, that depicts or sexualizes minors, or that facilitates the abuse or exploitation of any person',
+            'Generate content that infringes on the intellectual property, privacy, or publicity rights of others',
+            'Create non-consensual intimate imagery or content that impersonates real individuals in misleading or harmful ways',
+            'Generate content intended to harass, defame, or incite violence or hatred against any individual or group',
+            'Attempt to disrupt, reverse-engineer, or gain unauthorized access to Scetcha or its underlying AI infrastructure',
+            'Use the platform to violate any applicable law or regulation',
+          ]}
+        />
+        <p>
+          We may suspend or terminate accounts that violate this Acceptable Use
+          section without notice, and may report unlawful content, such as
+          content involving the sexual exploitation of minors, to the relevant
+          authorities.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 4 */}
-            <section
-              id="ai-generated-content"
-              ref={(el) => {
-                sectionRefs.current['ai-generated-content'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                4. AI Content & Third-Party Models
-              </h2>
+      <LegalSectionBlock id="your-content" number={9} title="Your content">
+        <p>
+          You retain ownership of the inputs you upload (such as prompts and
+          images) and, subject to the "AI-generated content" section below, the
+          outputs generated from your workflows.
+        </p>
+        <p>
+          By uploading content to Scetcha, you grant us a limited license to
+          store, process, and transmit that content, including to third-party AI
+          providers such as fal.ai, solely for the purpose of operating and
+          providing the service to you.
+        </p>
+        <p>
+          You are responsible for the content you upload and generate, and you
+          confirm that you have the necessary rights to upload and process it
+          through Scetcha.
+        </p>
+      </LegalSectionBlock>
 
-              <div className="border-border/50 bg-foreground/2 mt-4 rounded-2xl border p-5 space-y-3">
-                <div className="flex items-center gap-2 font-medium">
-                  <Sparkles className="size-4 text-indigo-400" />
-                  <span>AI Disclaimer & Provider Terms</span>
-                </div>
-                <ul className="text-muted-foreground text-sm space-y-2 list-disc pl-4">
-                  <li>
-                    <strong>Third-Party Model Providers:</strong> AI outputs are
-                    generated by external AI providers (such as Fal AI and
-                    connected model endpoints).
-                  </li>
-                  <li>
-                    <strong>&quot;As Is&quot; Disclaimer:</strong> AI-generated
-                    outputs are provided on an &quot;AS IS&quot; basis without
-                    warranties. Outputs may occasionally produce unexpected,
-                    inaccurate, or duplicate results.
-                  </li>
-                  <li>
-                    <strong>Feature Changes:</strong> Scetcha reserves the right
-                    to introduce, modify, update, or discontinue specific AI
-                    models or node tools at any time.
-                  </li>
-                </ul>
-              </div>
-            </section>
+      <LegalSectionBlock
+        id="ai-generated-content"
+        number={10}
+        title="AI-generated content"
+      >
+        <p>
+          Outputs are generated by third-party AI models and may be inaccurate,
+          unexpected, or occasionally similar to existing works, given the
+          nature of generative AI. We do not guarantee the accuracy,
+          originality, or fitness for any particular purpose of any generated
+          content.
+        </p>
+        <p>
+          You are responsible for reviewing generated outputs before using them,
+          including for any commercial purpose, and for ensuring your use
+          complies with applicable law and third-party rights.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 5 */}
-            <section
-              id="intellectual-property"
-              ref={(el) => {
-                sectionRefs.current['intellectual-property'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                5. Intellectual Property
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                Scetcha retains all ownership of the platform software, canvas
-                architecture, brand assets, and related intellectual property.
-                You retain ownership of content you upload or construct, subject
-                to the limited rights necessary for us to render and operate the
-                Service.
-              </p>
-            </section>
+      <LegalSectionBlock
+        id="intellectual-property"
+        number={11}
+        title="Intellectual property"
+      >
+        <p>
+          Scetcha, including its platform, canvas, node system, branding, and
+          underlying software, is owned by us and protected by applicable
+          intellectual property laws. These Terms do not grant you any rights to
+          our trademarks, logos, or platform code beyond what is necessary to
+          use the service as intended.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 6 */}
-            <section
-              id="liability-termination"
-              ref={(el) => {
-                sectionRefs.current['liability-termination'] = el
-              }}
-              className="scroll-mt-28"
-            >
-              <h2 className="text-2xl font-semibold tracking-tight">
-                6. Availability & Limitation of Liability
-              </h2>
-              <p className="text-muted-foreground mt-3 leading-relaxed">
-                While we strive for high uptime, maintenance or third-party
-                provider outages may temporarily affect availability. To the
-                maximum extent permitted by law, Scetcha shall not be liable for
-                indirect, incidental, or consequential damages resulting from
-                platform use.
-              </p>
-            </section>
+      <LegalSectionBlock id="termination" number={12} title="Termination">
+        <p>
+          You may stop using Scetcha and delete your account at any time. We may
+          suspend or terminate your access if you violate these Terms, misuse
+          the platform, or if required to do so by law.
+        </p>
+      </LegalSectionBlock>
 
-            {/* Section 7 - Contact */}
-            <section
-              id="contact"
-              ref={(el) => {
-                sectionRefs.current['contact'] = el
-              }}
-              className="border-border/50 scroll-mt-28 rounded-3xl border bg-gradient-to-b from-foreground/5 to-transparent p-6 sm:p-8"
-            >
-              <div className="flex items-center gap-3">
-                <HelpCircle className="size-5 text-indigo-400" />
-                <h2 className="text-xl font-semibold">
-                  Questions about Terms?
-                </h2>
-              </div>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                If you have questions regarding these Terms or need support with
-                your account, please reach out to our team.
-              </p>
-              <div className="mt-6">
-                <Button asChild variant="secondary" size="sm">
-                  <a href="mailto:support@scetcha.com">
-                    support@scetcha.com
-                    <ChevronRight className="ml-1 size-3.5" />
-                  </a>
-                </Button>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
+      <LegalSectionBlock
+        id="disclaimers-liability"
+        number={13}
+        title="Disclaimers & limitation of liability"
+      >
+        <p>
+          Scetcha is provided "as is" and "as available," without warranties of
+          any kind, whether express or implied. We do not warrant that the
+          service will be uninterrupted, error-free, or that AI-generated
+          outputs will meet your expectations.
+        </p>
+        <p>
+          To the fullest extent permitted by law, Scetcha and its operator shall
+          not be liable for any indirect, incidental, or consequential damages
+          arising from your use of the platform, including any loss of data,
+          revenue, or generated content.
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock id="governing-law" number={14} title="Governing law">
+        <p>
+          These Terms are governed by the laws of the Republic of Turkey,
+          without regard to conflict-of-law principles. Any disputes arising
+          from these Terms or your use of Scetcha will be subject to the
+          exclusive jurisdiction of the courts of Turkey.
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock
+        id="changes"
+        number={15}
+        title="Changes to these terms"
+      >
+        <p>
+          We may update these Terms from time to time. If we make material
+          changes, we will update the "Last updated" date above and, where
+          appropriate, notify you directly. Continued use of Scetcha after
+          changes take effect constitutes acceptance of the updated Terms.
+        </p>
+      </LegalSectionBlock>
+
+      <LegalSectionBlock id="contact" number={16} title="Contact us">
+        <p>
+          If you have questions about these Terms, contact us at{' '}
+          <a
+            href="mailto:support@scetcha.ai"
+            className="text-primary hover:underline"
+          >
+            support@scetcha.ai
+          </a>
+          . You can also review our{' '}
+          <Link
+            to="/legal/privacy-policy"
+            className="text-primary hover:underline"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </LegalSectionBlock>
+    </LegalLayout>
   )
 }

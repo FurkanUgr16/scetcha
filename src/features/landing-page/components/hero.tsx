@@ -5,8 +5,6 @@ import { Image } from '@unpic/react'
 import { authClient } from '#/lib/auth-client'
 
 export function HeroSection() {
-  const { data: user } = authClient.useSession()
-
   return (
     <>
       <main className="overflow-hidden">
