@@ -1,17 +1,21 @@
 import { authClient } from '#/lib/auth-client'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
-export const subscriptionQueryOptions = () =>
+export const subscriptionQueryOptions = (enabled: boolean) =>
   queryOptions({
     queryKey: ['subscription'],
     queryFn: async () => {
       const { data } = await authClient.customer.state()
       return data
     },
+    enabled,
+    retry: false,
   })
 
 export const useSubscription = () => {
-  return useQuery(subscriptionQueryOptions())
+  const { data: session, isPending } = authClient.useSession()
+  const enabled = !!session && !isPending
+  return useQuery(subscriptionQueryOptions(enabled))
 }
 
 export const useHasActiveSubscription = () => {

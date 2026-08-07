@@ -1,218 +1,181 @@
-import { Card } from '@/components/ui/card'
-import { Check, Minus, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
-const plans = [
-  {
-    name: 'Free',
-    price: '$0',
-    period: '/mo',
-    credits: '200 Monthly Credits',
-  },
-  {
-    name: 'Starter',
-    price: '$24',
-    period: '/mo',
-    credits: '2,000 Monthly Credits',
-  },
-  {
-    name: 'Pro',
-    price: '$48',
-    period: '/mo',
-    credits: '4,000 Monthly Credits',
-  },
-]
-
-type FeatureRow = {
+type Plan = {
+  slug: 'free' | 'starter' | 'pro'
   name: string
-  free: string | boolean
-  starter: string | boolean
-  pro: string | boolean
-  isHeader?: boolean
+  credits: number
+  popular?: boolean
 }
 
-const comparisonData: FeatureRow[] = [
-  // Section: Monthly Credits
-  {
-    name: 'Included Monthly Credits',
-    free: '200 Credits',
-    starter: '2,000 Credits',
-    pro: '4,000 Credits',
-  },
-
-  // Section: Image Generation Estimates
-  {
-    name: 'ESTIMATED IMAGE GENERATIONS (1k / Default)',
-    free: '',
-    starter: '',
-    pro: '',
-    isHeader: true,
-  },
-  {
-    name: 'Nano Banana Pro (~15 credits/img)',
-    free: '~13 images',
-    starter: '~133 images',
-    pro: '~266 images',
-  },
-  {
-    name: 'Grok Imagine (~5 credits/img)',
-    free: '~40 images',
-    starter: '~400 images',
-    pro: '~800 images',
-  },
-  {
-    name: 'Kling Image v3 (~3 credits/img)',
-    free: '~66 images',
-    starter: '~666 images',
-    pro: '~1,333 images',
-  },
-  {
-    name: 'GPT Image 2 (~21 credits/img)',
-    free: '~9 images',
-    starter: '~95 images',
-    pro: '~190 images',
-  },
-
-  // Section: Video Generation Estimates (In Seconds)
-  {
-    name: 'ESTIMATED VIDEO GENERATION (720p / Duration in Sec)',
-    free: '',
-    starter: '',
-    pro: '',
-    isHeader: true,
-  },
-  {
-    name: 'Wan v2.7 Video (10 credits/sec)',
-    free: '20 sec',
-    starter: '200 sec (~3.3 min)',
-    pro: '400 sec (~6.6 min)',
-  },
-  {
-    name: 'Veo 3.1 Lite (3 credits/sec)',
-    free: '66 sec (~1.1 min)',
-    starter: '666 sec (~11.1 min)',
-    pro: '1,333 sec (~22.2 min)',
-  },
-  {
-    name: 'Kling V3 Turbo Video (11 credits/sec)',
-    free: '18 sec',
-    starter: '181 sec (~3.0 min)',
-    pro: '363 sec (~6.0 min)',
-  },
-  {
-    name: 'Seedance 2.0 Fast (24 credits/sec)',
-    free: '8 sec',
-    starter: '83 sec (~1.3 min)',
-    pro: '166 sec (~2.7 min)',
-  },
-
-  // Section: Platform Features
-  {
-    name: 'PLATFORM & WORKFLOW FEATURES',
-    free: '',
-    starter: '',
-    pro: '',
-    isHeader: true,
-  },
-  {
-    name: 'Access All AI Models',
-    free: true,
-    starter: true,
-    pro: true,
-  },
-  {
-    name: '14 Days Free Trial',
-    free: false,
-    starter: true,
-    pro: true,
-  },
-  {
-    name: 'Additional Credit Top-ups',
-    free: false,
-    starter: true,
-    pro: true,
-  },
+const PLANS: Plan[] = [
+  { slug: 'free', name: 'Free', credits: 200 },
+  { slug: 'starter', name: 'Starter', credits: 2000, popular: true },
+  { slug: 'pro', name: 'Pro', credits: 4000 },
 ]
 
+type ImageModel = {
+  name: string
+  provider: string
+  creditsPerImage: number
+}
+
+// baseConst * 100 at 1k resolution / default quality, from calculateImageCredits
+const IMAGE_MODELS: ImageModel[] = [
+  { name: 'Kling Image v3', provider: 'Kling', creditsPerImage: 3 },
+  { name: 'Nano Banana 2', provider: 'Google', creditsPerImage: 8 },
+  { name: 'Nano Banana Pro', provider: 'Google', creditsPerImage: 15 },
+  { name: 'GPT Image 2', provider: 'OpenAI', creditsPerImage: 21 },
+]
+
+type VideoModel = {
+  name: string
+  provider: string
+  creditsPerSecond: number
+}
+
+// baseConst * 100 * resolutionCost at 720p / no audio, from calculateVideoCredits
+const VIDEO_MODELS: VideoModel[] = [
+  { name: 'Veo 3.1 Lite', provider: 'Google', creditsPerSecond: 3 },
+  { name: 'Wan v2.7', provider: 'Alibaba', creditsPerSecond: 10 },
+  { name: 'Kling V3 Turbo', provider: 'Kling', creditsPerSecond: 11 },
+  { name: 'Seedance 2.0 (Fast)', provider: 'Bytedance', creditsPerSecond: 24 },
+]
+
+function formatImages(credits: number, perUnit: number) {
+  const count = Math.floor(credits / perUnit)
+  return `~${count.toLocaleString('en-US')}`
+}
+
+function formatSeconds(credits: number, perSecond: number) {
+  const seconds = Math.floor(credits / perSecond)
+  if (seconds < 60) return `${seconds}s`
+  const minutes = Math.floor(seconds / 60)
+  const remaining = seconds % 60
+  return `${seconds}s (~${minutes}m ${remaining}s)`
+}
+
 export function Comparator() {
+  const [mode, setMode] = useState<'image' | 'video'>('image')
+  const rows =
+    mode === 'image'
+      ? IMAGE_MODELS.map((m) => ({
+          name: m.name,
+          provider: m.provider,
+          values: PLANS.map((p) => formatImages(p.credits, m.creditsPerImage)),
+          unit: 'images',
+        }))
+      : VIDEO_MODELS.map((m) => ({
+          name: m.name,
+          provider: m.provider,
+          values: PLANS.map((p) =>
+            formatSeconds(p.credits, m.creditsPerSecond),
+          ),
+          unit: 'of video',
+        }))
+
   return (
-    <section className="bg-background @container py-24">
-      <div className="mx-auto max-w-4xl px-6">
-        <div className="text-center">
-          <h2 className="text-balance mt-4 text-4xl font-medium tracking-tight">
-            Compare Plans & Production Capacity
+    <section id="comparator" className="py-16 md:py-24">
+      <div className="mx-auto max-w-5xl px-6">
+        <div className="max-w-2xl">
+          <h2 className="text-muted-foreground text-balance text-4xl font-medium tracking-tight">
+            <span className="text-foreground">
+              See what each plan actually gets you.
+            </span>{' '}
+            <br /> Estimated output per model, based on your monthly credits.
           </h2>
         </div>
 
-        <Card className="*:min-w-2xl mt-12 overflow-auto shadow-sm">
-          {/* Header Row */}
-          <div className="grid grid-cols-4 border-b bg-muted/30">
-            <div className="p-4 flex items-end">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Models & Features
-              </span>
+        {/* Mode switch */}
+        <div className="border-border bg-muted/30 mt-8 inline-flex rounded-full border p-1 md:mt-12">
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'image' ? 'default' : 'ghost'}
+            className="rounded-full"
+            onClick={() => setMode('image')}
+          >
+            Image models
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'video' ? 'default' : 'ghost'}
+            className="rounded-full"
+            onClick={() => setMode('video')}
+          >
+            Video models
+          </Button>
+        </div>
+
+        {/* Table */}
+        <div className="border-border mt-6 overflow-x-auto rounded-2xl border">
+          <div className="min-w-[640px]">
+            {/* Plan header row */}
+            <div className="grid grid-cols-[1fr_repeat(3,minmax(100px,1fr))] border-b">
+              <div className="p-4" />
+              {PLANS.map((plan) => (
+                <div
+                  key={plan.slug}
+                  className={
+                    plan.popular
+                      ? 'bg-card border-l p-4 text-center'
+                      : 'border-l p-4 text-center'
+                  }
+                >
+                  <p className="text-foreground text-sm font-medium">
+                    {plan.name}
+                  </p>
+                  <p className="text-muted-foreground mt-0.5 text-xs">
+                    {plan.credits.toLocaleString('en-US')} credits/mo
+                  </p>
+                </div>
+              ))}
             </div>
-            {plans.map((plan) => (
-              <div key={plan.name} className="border-l p-4 text-center">
-                <p className="text-foreground font-medium">{plan.name}</p>
-                <p className="mt-1">
-                  <span className="text-2xl font-bold">{plan.price}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {plan.period}
-                  </span>
-                </p>
-                <span className="mt-2 inline-block rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                  {plan.credits}
-                </span>
+
+            {/* Model rows */}
+            {rows.map((row, i) => (
+              <div
+                key={row.name}
+                className={
+                  i !== rows.length - 1
+                    ? 'border-border/70 grid grid-cols-[1fr_repeat(3,minmax(100px,1fr))] border-b border-dashed'
+                    : 'grid grid-cols-[1fr_repeat(3,minmax(100px,1fr))]'
+                }
+              >
+                <div className="p-4">
+                  <p className="text-foreground text-sm font-medium">
+                    {row.name}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {row.provider}
+                  </p>
+                </div>
+                {row.values.map((value, planIndex) => (
+                  <div
+                    key={planIndex}
+                    className={
+                      PLANS[planIndex].popular
+                        ? 'bg-card flex items-center justify-center border-l p-4 text-center'
+                        : 'flex items-center justify-center border-l p-4 text-center'
+                    }
+                  >
+                    <span className="text-muted-foreground text-sm">
+                      {value}
+                      <span className="ml-1 text-xs">{row.unit}</span>
+                    </span>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
+        </div>
 
-          {/* Comparison Rows */}
-          {comparisonData.map((row, idx) => {
-            if (row.isHeader) {
-              return (
-                <div
-                  key={idx}
-                  className="bg-muted/50 border-b px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-                >
-                  {row.name}
-                </div>
-              )
-            }
-
-            return (
-              <div
-                key={row.name}
-                className="grid grid-cols-4 border-b last:border-b-0 hover:bg-muted/10 transition-colors"
-              >
-                <div className="text-foreground p-4 text-sm font-medium flex items-center">
-                  {row.name}
-                </div>
-                {(['free', 'starter', 'pro'] as const).map((planKey) => {
-                  const value = row[planKey]
-                  return (
-                    <div
-                      key={planKey}
-                      className="flex items-center justify-center border-l p-4 text-sm text-center"
-                    >
-                      {typeof value === 'boolean' ? (
-                        value ? (
-                          <Check className="text-primary size-4" />
-                        ) : (
-                          <Minus className="text-muted-foreground/40 size-4" />
-                        )
-                      ) : (
-                        <span className="text-muted-foreground font-normal">
-                          {value}
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )
-          })}
-        </Card>
+        <p className="text-muted-foreground mt-4 text-sm">
+          Estimates based on default settings (1K resolution for images, 720p
+          without audio for video). Actual output may vary by model settings
+          such as resolution, quality, and audio.
+        </p>
       </div>
     </section>
   )

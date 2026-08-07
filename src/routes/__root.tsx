@@ -15,6 +15,7 @@ import { ThemeProvider } from '#/components/theme-provider'
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { Toaster } from '#/components/ui/sonner'
 import { NuqsAdapter } from 'nuqs/adapters/tanstack-router'
+import { NotFound } from '#/components/not-found'
 
 import { Provider } from 'jotai'
 
@@ -44,6 +45,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
