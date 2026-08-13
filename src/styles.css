@@ -198,6 +198,7 @@
   }
   html {
     @apply font-sans; /* body için DM Sans */
+    scroll-behavior: smooth;
   }
   h1,
   h2,
