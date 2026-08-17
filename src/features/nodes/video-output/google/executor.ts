@@ -74,24 +74,35 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         nodeId,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeVideoModel({
-        data: {
-          modelId: executionModelId as string,
-          input: {
-            prompt: context.prompt as string,
-            ...(isImageToVideo && hasAcceptMultipleImages
-              ? { image_urls: [...referenceImageUrl] }
-              : { image_url: referenceImageUrl }),
-            ...(isFirstLastFrame && {
-              first_frame_url: firstFrameUrl,
-              last_frame_url: lastFrameUrl,
-            }),
-            ...(isExtend && { videoUrl }),
-            aspect_ratio: aspectRatio,
-            resolution,
-            duration:
-              model.durationFormat === 'string' ? String(duration) : duration,
-          },
+        modelId: executionModelId as string,
+        input: {
+          prompt: context.prompt as string,
+          ...(isImageToVideo && hasAcceptMultipleImages
+            ? { image_urls: [...referenceImageUrl] }
+            : { image_url: referenceImageUrl }),
+          ...(isFirstLastFrame && {
+            first_frame_url: firstFrameUrl,
+            last_frame_url: lastFrameUrl,
+          }),
+          ...(isExtend && { videoUrl }),
+          aspect_ratio: aspectRatio,
+          resolution,
+          duration:
+            model.durationFormat === 'string' ? String(duration) : duration,
         },
       })
 

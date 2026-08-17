@@ -54,16 +54,27 @@ export const klingVideoExecutor: ProjectExecution<KlingVideoData> = async ({
         nodeId,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeVideoModel({
-        data: {
-          modelId: executionModelId,
-          input: {
-            prompt: context.prompt as string,
-            ...(referenceImageUrl && { image_url: referenceImageUrl }),
-            aspect_ratio: aspectRatio,
-            duration:
-              model.durationFormat === 'string' ? String(duration) : duration,
-          },
+        modelId: executionModelId,
+        input: {
+          prompt: context.prompt as string,
+          ...(referenceImageUrl && { image_url: referenceImageUrl }),
+          aspect_ratio: aspectRatio,
+          duration:
+            model.durationFormat === 'string' ? String(duration) : duration,
         },
       })
 

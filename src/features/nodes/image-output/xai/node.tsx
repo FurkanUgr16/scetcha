@@ -20,9 +20,6 @@ import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
-
 type XaiNodeData = {
   selectedModelId: string
   resolution: '1k' | '2k' | '4k'
@@ -41,8 +38,6 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
   })
 
   const downloadImage = useImageDownload()
-  const executeNode = useExecuteNode()
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const status = data.generationStatus as JobStatus
 
@@ -80,11 +75,6 @@ export const XaiImageNode = memo(({ id, data }: NodeProps) => {
 
   return (
     <ImageNodeTemplate
-      onExecute={() => {
-        executeNode.mutate({ nodeId: id, projectId })
-      }}
-      executeDisabled={executeNode.isPending}
-      executeLoading={executeNode.isPending}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}

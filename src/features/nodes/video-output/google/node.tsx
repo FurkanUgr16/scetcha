@@ -23,9 +23,6 @@ import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import type { VideoModel } from '../type'
 import { Slider } from '#/components/ui/slider'
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
-import { executeProject } from '#/features/dashboard/data/project'
 
 type GoogleVideoNodeProps = {
   selectedModelId: string
@@ -40,10 +37,6 @@ type GoogleVideoNodeProps = {
 export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
-
-  const executeNode = useExecuteNode()
-
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const { setEdges } = useReactFlow()
 
@@ -121,9 +114,6 @@ export const GoogleVideoNode = memo(({ data, id }: NodeProps) => {
   return (
     <VideoNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
-      onExecute={() => executeNode.mutate({ nodeId: id, projectId })}
-      executeLoading={executeNode.isPending}
-      executeDisabled={executeNode.isPending}
       cost={cost}
       selectedModel={selectedModel}
       id={id}

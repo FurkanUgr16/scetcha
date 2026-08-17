@@ -56,15 +56,27 @@ export const KlingImageExecutor: ProjectExecution<KlingImageData> = async ({
         status: JobStatus.PENDING,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeImageModel({
-        data: {
-          modelId: executionModelId,
-          input: {
-            prompt: context.prompt as string,
-            image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
-            aspect_ratio: aspectRatio,
-            resolution,
-          },
+        modelId: executionModelId,
+        input: {
+          prompt: context.prompt as string,
+          image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
+          aspect_ratio: aspectRatio,
+          resolution,
+          output_format: 'jpeg',
         },
       })
 

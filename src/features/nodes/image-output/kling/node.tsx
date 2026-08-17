@@ -19,9 +19,6 @@ import {
 import type { JobStatus } from '#/generated/prisma/enums'
 import { useImageDownload } from '../hooks/use-download'
 
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
-
 type KlingNodeProps = {
   selectedModelId: string
   resolution: '1k' | '2k' | '4k'
@@ -43,8 +40,6 @@ export const KlingImageNode = memo(({ data, id }: NodeProps) => {
   })
 
   const downloadImage = useImageDownload()
-  const executeNode = useExecuteNode()
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const handleModelChange = (val: string) => {
     const newModel = klingModels.find((model) => model.id === val)
@@ -81,11 +76,6 @@ export const KlingImageNode = memo(({ data, id }: NodeProps) => {
   return (
     <ImageNodeTemplate
       id={id}
-      onExecute={() => {
-        executeNode.mutate({ nodeId: id, projectId })
-      }}
-      executeDisabled={executeNode.isPending}
-      executeLoading={executeNode.isPending}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}

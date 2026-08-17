@@ -168,26 +168,3 @@ export const useExecuteProject = () => {
     },
   })
 }
-
-export const useExecuteNode = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async ({
-      projectId,
-      nodeId,
-    }: {
-      projectId: string
-      nodeId: string
-    }) => {
-      await executeProject({ data: { id: projectId, nodeId } })
-    },
-    onSuccess: (_, { projectId }) => {
-      queryClient.invalidateQueries({ queryKey: ['projects', projectId] })
-      toast.success('Node executed successfully')
-    },
-    onError: (error) => {
-      toast.error(`Failed to execute node: ${error.message}`)
-    },
-  })
-}

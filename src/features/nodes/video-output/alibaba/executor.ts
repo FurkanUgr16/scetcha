@@ -56,16 +56,27 @@ export const alibabaVideoExecutor: ProjectExecution<AlibabaVideoData> = async ({
         nodeId,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeVideoModel({
-        data: {
-          modelId: executionModelId as string,
-          input: {
-            prompt: context.prompt as string,
-            ...(referenceImageUrl && { image_urls: [...referenceImageUrl] }),
-            duration,
-            aspect_ratio: aspectRatio,
-            resolution,
-          },
+        modelId: executionModelId as string,
+        input: {
+          prompt: context.prompt as string,
+          ...(referenceImageUrl && { image_urls: [...referenceImageUrl] }),
+          duration,
+          aspect_ratio: aspectRatio,
+          resolution,
         },
       })
 

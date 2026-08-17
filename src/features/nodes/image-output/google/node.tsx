@@ -20,9 +20,6 @@ import { type NodeProps, useReactFlow } from '@xyflow/react'
 import { useNodeData } from '../hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
-
 type GoogleNodeData = {
   selectedModelId: string
   resolution: '1k' | '2k' | '4k'
@@ -43,9 +40,6 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   })
 
   const downloadImage = useImageDownload()
-
-  const executeNode = useExecuteNode()
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const handleModelChange = (val: string) => {
     const newModel = googleModels.find((model) => model.id === val)
@@ -83,11 +77,6 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
   return (
     <ImageNodeTemplate
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
-      onExecute={() => {
-        executeNode.mutate({ nodeId: id, projectId })
-      }}
-      executeDisabled={executeNode.isPending}
-      executeLoading={executeNode.isPending}
       cost={cost}
       selectedModel={selectedModel}
       id={id}

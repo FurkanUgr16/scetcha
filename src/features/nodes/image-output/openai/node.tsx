@@ -20,9 +20,6 @@ import { Input } from '#/components/ui/input'
 import type { JobStatus } from '#/generated/prisma/enums'
 import { useImageDownload } from '../hooks/use-download'
 
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
-
 const PRESET_DIMENSIONS: Record<string, { width: number; height: number }> = {
   square_hd: { width: 2048, height: 2048 },
   square: { width: 1024, height: 1024 },
@@ -78,8 +75,6 @@ export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
   })
 
   const downloadImage = useImageDownload()
-  const executeNode = useExecuteNode()
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
 
   const handleSizeOptionChange = (val: SizeOption) => {
     const option = val as SizeOption
@@ -135,11 +130,6 @@ export const OpenAiImageNode = memo(({ data, id }: NodeProps) => {
 
   return (
     <ImageNodeTemplate
-      onExecute={() => {
-        executeNode.mutate({ nodeId: id, projectId })
-      }}
-      executeDisabled={executeNode.isPending}
-      executeLoading={executeNode.isPending}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       cost={cost}
       selectedModel={selectedModel}

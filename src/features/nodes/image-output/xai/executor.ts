@@ -61,15 +61,27 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
         status: JobStatus.PENDING,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeImageModel({
-        data: {
-          modelId: executionModelId,
-          input: {
-            prompt: context.prompt as string,
-            image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
-            resolution,
-            aspect_ratio: aspectRatio,
-          },
+        modelId: executionModelId,
+        input: {
+          prompt: context.prompt as string,
+          image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
+          resolution,
+          aspect_ratio: aspectRatio,
+          output_format: 'jpeg',
         },
       })
 

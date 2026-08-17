@@ -230,23 +230,12 @@ export const executeProject = createServerFn({ method: 'POST' })
     }),
   )
   .handler(async ({ context, data }) => {
-    const { customer } = context
-
     const project = await prisma.project.findUniqueOrThrow({
       where: {
         userId: context.user.id,
         id: data.id,
       },
     })
-
-    if (
-      !customer.activeSubscriptions ||
-      customer.activeSubscriptions.length === 0
-    ) {
-      throw new Error(
-        'You need to have an active subscription to execute workflows.',
-      )
-    }
 
     await sendProjectExecution({
       projectId: project.id,

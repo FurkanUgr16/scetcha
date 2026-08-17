@@ -58,15 +58,27 @@ export const OpenAiExecutor: ProjectExecution<OpenAiImageData> = async ({
         status: JobStatus.PENDING,
       })
 
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
+
       const execute = await executeImageModel({
-        data: {
-          modelId: executionModelId,
-          input: {
-            prompt: context.prompt as string,
-            image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
-            resolution,
-            quality,
-          },
+        modelId: executionModelId,
+        input: {
+          prompt: context.prompt as string,
+          image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
+          resolution,
+          quality,
+          output_format: 'jpeg',
         },
       })
 

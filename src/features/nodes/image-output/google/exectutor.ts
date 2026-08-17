@@ -42,8 +42,6 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
     return state?.activeMeters[0]?.balance ?? 0
   })
 
-  console.log('balance', balance, 'cost', cost)
-
   if (balance < cost) {
     throw new NonRetriableError('Insufficient balance')
   }
@@ -57,20 +55,32 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
         nodeId,
         status: JobStatus.PENDING,
       })
+
+      const customer = await polarClient.customers.getStateExternal({
+        externalId: userId,
+      })
+
+      if (
+        !customer.activeSubscriptions ||
+        customer.activeSubscriptions.length === 0
+      ) {
+        throw new NonRetriableError(
+          'You need to have an active subscription to use this model.',
+        )
+      }
       const execute = await executeImageModel({
-        data: {
-          modelId: executionModelId,
-          input: {
-            prompt: context.prompt as string,
-            image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
-            resolution,
-            aspect_ratio: aspectRatio,
-          },
+        modelId: executionModelId,
+        input: {
+          prompt: context.prompt as string,
+          image_urls: referenceImageUrl ? [referenceImageUrl] : undefined,
+          resolution,
+          aspect_ratio: aspectRatio,
+          output_format: 'jpeg',
         },
       })
 
-      await step.run('ingest-credits', async () => {
-        const ingested = await polarClient.events.ingest({
+      if (execute) {
+        await polarClient.events.ingest({
           events: [
             {
               name: 'google-image-gen',
@@ -84,9 +94,9 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
             },
           ],
         })
-        console.log('ingested', ingested)
-        return ingested
-      })
+      } else {
+        throw new NonRetriableError('No image URL returned')
+      }
 
       await publish({
         nodeId,
@@ -104,14 +114,6 @@ export const GoogleImageExecutor: ProjectExecution<GoogleImageData> = async ({
     }
   })
   const imageUrl = result.url
-
-  console.log('imageUrl', imageUrl)
-
-  console.log('result', result)
-
-  // credits ingestion
-
-  console.log('context', context, 'result', result)
 
   return { ...context, imageUrl }
 }

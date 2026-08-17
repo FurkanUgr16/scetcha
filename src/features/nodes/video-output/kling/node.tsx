@@ -20,8 +20,6 @@ import { useNodeData } from '../../image-output/hooks/use-nodedata'
 import { Spinner } from '#/components/ui/spinner'
 import { calculateVideoCredits } from '#/features/dashboard/lib/credits'
 import { Slider } from '#/components/ui/slider'
-import { useExecuteNode } from '#/features/dashboard/hooks/use-projects'
-import { useParams } from '@tanstack/react-router'
 
 type KlingVideoNodeProps = {
   selectedModelId: string
@@ -34,9 +32,6 @@ export const KlingVideoNode = memo(({ id, data }: NodeProps) => {
   const status = data.generationStatus as JobStatus
   const downloadVideo = useVideoDownload()
 
-  const executeNode = useExecuteNode()
-
-  const { projectId } = useParams({ strict: false }) as { projectId: string }
   const { setEdges } = useReactFlow()
 
   const [nodeData, setNodeData] = useNodeData<KlingVideoNodeProps>(id, {
@@ -83,9 +78,6 @@ export const KlingVideoNode = memo(({ id, data }: NodeProps) => {
   return (
     <VideoNodeTemplate
       id={id}
-      onExecute={() => executeNode.mutate({ nodeId: id, projectId })}
-      executeLoading={executeNode.isPending}
-      executeDisabled={executeNode.isPending}
       className={`w-100 transition-colors duration-300 ${status === 'FAILED' && 'ring-2 ring-destructive'} `}
       selectedModel={selectedModel}
       cost={cost}

@@ -39,32 +39,6 @@ export const topologicalSort = (nodes: Node[], connections: Connection[]) => {
   return sortedNodeIds.map((id) => nodeMap.get(id)!).filter(Boolean)
 }
 
-export const findAncestorsNodeIds = (
-  targetNodeId: string,
-  connections: Connection[],
-): Set<string> => {
-  const parentsMap = new Map<string, string[]>()
-  for (const connection of connections) {
-    if (!parentsMap.has(connection.targetNodeId)) {
-      parentsMap.set(connection.targetNodeId, [])
-    }
-    parentsMap.get(connection.targetNodeId)!.push(connection.sourceNodeId)
-  }
-
-  const visited = new Set<string>()
-  const stack = [targetNodeId]
-  while (stack.length > 0) {
-    const nodeId = stack.pop()!
-    for (const parent of parentsMap.get(nodeId) ?? []) {
-      if (!visited.has(parent)) {
-        visited.add(parent)
-        stack.push(parent)
-      }
-    }
-  }
-  return visited
-}
-
 export const sendProjectExecution = async (data: {
   projectId: string
   nodeId?: string

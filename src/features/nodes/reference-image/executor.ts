@@ -12,7 +12,7 @@ export const ReferenceImageExecutor: ProjectExecution<
   })
   const result = {
     ...context,
-    referecenImageUrl: (data as { imageUrl: string | undefined }).imageUrl,
+    referenceImageUrl: (data as { imageUrl: string | undefined }).imageUrl,
     nodeId,
   }
   await publish({

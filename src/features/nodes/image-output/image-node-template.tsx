@@ -14,7 +14,6 @@ import { Button } from '#/components/ui/button'
 import { Download } from 'lucide-react'
 import { Spinner } from '#/components/ui/spinner'
 import type { ImageModel } from './type'
-import { Play } from 'lucide-react'
 
 type ImageNodeTemplateProps = {
   id: string
@@ -24,9 +23,6 @@ type ImageNodeTemplateProps = {
   className?: string
   onDownload: () => void
   contentDisabled: boolean
-  onExecute: () => void
-  executeDisabled: boolean
-  executeLoading: boolean
   loading: boolean
 }
 
@@ -39,9 +35,6 @@ export const ImageNodeTemplate = ({
   onDownload,
   contentDisabled,
   loading,
-  onExecute,
-  executeDisabled,
-  executeLoading,
 }: ImageNodeTemplateProps) => {
   const updateNodeInternals = useUpdateNodeInternals()
 
@@ -115,24 +108,6 @@ export const ImageNodeTemplate = ({
               <>
                 <Download className="w-4 h-4" />
                 <span>Download</span>
-              </>
-            )}
-          </Button>
-
-          <Button
-            size={'default'}
-            disabled={executeDisabled}
-            onClick={onExecute}
-          >
-            {executeLoading ? (
-              <>
-                <Spinner className="w-4 h-4 animate-spin" />
-                <span>Generating...</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4" />
-                <span>Execute Node</span>
               </>
             )}
           </Button>
