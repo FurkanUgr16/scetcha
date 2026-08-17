@@ -42,18 +42,28 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
 
   const executionModelId = isEdit ? model.editId : model.id
 
-  const balance = await step.run('check-balance', async () => {
-    const state = await polarClient.customers.getStateExternal({
+  //check user balance and subscription
+  await step.run('validate-user-and-balance', async () => {
+    const customer = await polarClient.customers.getStateExternal({
       externalId: userId,
     })
-    console.log('state', state)
-    return state?.activeMeters[0]?.balance ?? 0
+
+    const hasActiveSub = (customer?.activeSubscriptions?.length ?? 0) > 0
+    if (!hasActiveSub) {
+      throw new NonRetriableError(
+        'You need to have an active subscription to use this model.',
+      )
+    }
+
+    const balance = customer?.activeMeters?.[0]?.balance ?? 0
+    if (balance < cost) {
+      throw new NonRetriableError(
+        `Insufficient balance. Required: ${cost}, Available: ${balance}`,
+      )
+    }
   })
 
-  if (balance < cost) {
-    throw new NonRetriableError('Insufficient balance')
-  }
-
+  //fal ai
   const result = await step.run(`generate-${nodeId}`, async () => {
     try {
       await publish({
@@ -61,20 +71,7 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
         status: JobStatus.PENDING,
       })
 
-      const customer = await polarClient.customers.getStateExternal({
-        externalId: userId,
-      })
-
-      if (
-        !customer.activeSubscriptions ||
-        customer.activeSubscriptions.length === 0
-      ) {
-        throw new NonRetriableError(
-          'You need to have an active subscription to use this model.',
-        )
-      }
-
-      const execute = await executeImageModel({
+      const response = await executeImageModel({
         modelId: executionModelId,
         input: {
           prompt: context.prompt as string,
@@ -85,32 +82,17 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
         },
       })
 
-      await step.run('ingest-credits', async () => {
-        const ingested = await polarClient.events.ingest({
-          events: [
-            {
-              name: 'xai-image-gen',
-              externalCustomerId: userId,
-              metadata: {
-                cost,
-                modelId: model.id,
-                resolution,
-                aspectRatio,
-              },
-            },
-          ],
-        })
-        console.log('ingested', ingested)
-        return ingested
-      })
+      if (!response.url) {
+        throw new NonRetriableError('No image URL returned')
+      }
 
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        imageUrl,
+        imageUrl: response.url,
       })
 
-      return execute
+      return response.url
     } catch (error) {
       await publish({
         nodeId,
@@ -120,13 +102,23 @@ export const XaiExecutor: ProjectExecution<XAIImageData> = async ({
     }
   })
 
-  const imageUrl = result.url
+  //credit calculation
+  await step.run(`credit-${nodeId}`, async () => {
+    await polarClient.events.ingest({
+      events: [
+        {
+          name: 'xai-image-gen',
+          externalCustomerId: userId,
+          metadata: {
+            cost,
+            modelId: model.id,
+            resolution,
+            aspectRatio,
+          },
+        },
+      ],
+    })
+  })
 
-  console.log('imageUrl', imageUrl)
-
-  console.log('result', result)
-
-  console.log('context', context)
-
-  return { ...context, imageUrl }
+  return { ...context, imageUrl: result }
 }

@@ -56,16 +56,25 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         ? model.imageToVideoId
         : model.id
 
-  const balance = await step.run('check-balance', async () => {
-    const state = await polarClient.customers.getStateExternal({
+  await step.run('validate-user-and-balance', async () => {
+    const customer = await polarClient.customers.getStateExternal({
       externalId: userId,
     })
-    return state?.activeMeters[0]?.balance ?? 0
-  })
 
-  if (balance < cost) {
-    throw new NonRetriableError('Insufficient balance')
-  }
+    const hasActiveSub = (customer?.activeSubscriptions?.length ?? 0) > 0
+    if (!hasActiveSub) {
+      throw new NonRetriableError(
+        'You need to have an active subscription to use this model.',
+      )
+    }
+
+    const balance = customer?.activeMeters?.[0]?.balance ?? 0
+    if (balance < cost) {
+      throw new NonRetriableError(
+        `Insufficient balance. Required: ${cost}, Available: ${balance}`,
+      )
+    }
+  })
 
   const result = await step.run(`generate-${nodeId}`, async () => {
     try {
@@ -74,20 +83,7 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         nodeId,
       })
 
-      const customer = await polarClient.customers.getStateExternal({
-        externalId: userId,
-      })
-
-      if (
-        !customer.activeSubscriptions ||
-        customer.activeSubscriptions.length === 0
-      ) {
-        throw new NonRetriableError(
-          'You need to have an active subscription to use this model.',
-        )
-      }
-
-      const execute = await executeVideoModel({
+      const response = await executeVideoModel({
         modelId: executionModelId as string,
         input: {
           prompt: context.prompt as string,
@@ -106,31 +102,17 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
         },
       })
 
-      await step.run('ingest-credits', async () => {
-        await polarClient.events.ingest({
-          events: [
-            {
-              name: 'google-video-generation',
-              externalCustomerId: userId,
-              metadata: {
-                cost,
-                duration,
-                resolution,
-                withAudio,
-                aspectRatio,
-              },
-            },
-          ],
-        })
-      })
+      if (!response.url) {
+        throw new NonRetriableError('Failed to generate video')
+      }
 
       await publish({
         nodeId,
         status: JobStatus.COMPLETED,
-        videoUrl: execute.url,
+        videoUrl: response.url,
       })
 
-      return execute
+      return response.url
     } catch (error) {
       await publish({
         status: JobStatus.FAILED,
@@ -141,5 +123,23 @@ export const googleVideoExecutor: ProjectExecution<GoogeVideoData> = async ({
     }
   })
 
-  return { ...context, videoUrl: result.url }
+  await step.run(`credit-${nodeId}`, async () => {
+    await polarClient.events.ingest({
+      events: [
+        {
+          name: 'google-video-generation',
+          externalCustomerId: userId,
+          metadata: {
+            cost,
+            modelId: model.id,
+            resolution,
+            aspectRatio,
+            duration,
+          },
+        },
+      ],
+    })
+  })
+
+  return { ...context, videoUrl: result }
 }
