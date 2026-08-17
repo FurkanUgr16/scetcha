@@ -43,6 +43,7 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
 
   const handleModelChange = (val: string) => {
     const newModel = googleModels.find((model) => model.id === val)
+    if (!newModel) return
     if (newModel && !newModel.editId) {
       setEdges((edges) =>
         edges.filter(
@@ -52,7 +53,15 @@ export const GoogleImageNode = memo(({ data, id }: NodeProps) => {
       )
     }
 
-    setNodeData({ selectedModelId: val })
+    const isAspectRatioValid = newModel?.aspectRatios?.includes(
+      nodeData.aspectRatio,
+    )
+
+    const aspectRatio = isAspectRatioValid
+      ? nodeData.aspectRatio
+      : (newModel?.aspectRatios?.[0] ?? '1:1')
+
+    setNodeData({ selectedModelId: val, aspectRatio })
   }
 
   const selectedModel = googleModels.find(
