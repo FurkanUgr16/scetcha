@@ -14,8 +14,6 @@ import { Download } from 'lucide-react'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 
-import { Play } from 'lucide-react'
-
 type VideoNodeTemplateProps = {
   id: string
   children: React.ReactNode
