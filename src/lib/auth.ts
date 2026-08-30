@@ -11,7 +11,11 @@ import { ForgotPasswordEmail } from '#/features/email/components/reset-password'
 const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
 
 export const auth = betterAuth({
-  trustedOrigins: [process.env.BETTER_AUTH_URL!],
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL!,
+    'http://localhost:3000',
+    'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
+  ],
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),

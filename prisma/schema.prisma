@@ -8,8 +8,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
-
 model User {
   id            String    @id
   name          String
@@ -20,8 +18,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  projects Project[]
-
+  projects      Project[]
 
   @@unique([email])
   @@map("user")
@@ -59,8 +56,11 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
+  issuer String
+
   @@index([userId])
   @@map("account")
+  @@unique([issuer, accountId], map: "account_issuer_accountId_uidx")
 }
 
 model Verification {
@@ -75,22 +75,20 @@ model Verification {
   @@map("verification")
 }
 
-
 model Project {
-  id String @id @default(cuid())
+  id   String @id @default(cuid())
   name String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  nodes Node[]
+  nodes       Node[]
   connections Connection[]
 
 }
-
 
 enum NodeType {
   TEXT_INPUT
@@ -106,37 +104,35 @@ enum NodeType {
 }
 
 model Node {
-  id String @id @default(cuid())
+  id        String  @id @default(cuid())
   projectId String
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  name String
-  type NodeType
+  name     String
+  type     NodeType
   position Json
-  data Json @default("{}")
+  data     Json     @default("{}")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   outputConnection Connection[] @relation("FromNode")
-  inputConnection Connection[] @relation("ToNode")
-
+  inputConnection  Connection[] @relation("ToNode")
 
   @@index([projectId])
   @@map("node")
 }
 
-
 model Connection {
-  id String @id @default(cuid())
+  id        String  @id @default(cuid())
   projectId String
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  sourceNodeId  String
-  sourceNode  Node @relation("FromNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  sourceNodeId String
+  sourceNode   Node   @relation("FromNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
 
   targetNodeId String
-  targetNode  Node @relation("ToNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  targetNode   Node   @relation("ToNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
 
   sourceHandle String? // ReactFlow handle id
   targetHandle String?
@@ -145,7 +141,6 @@ model Connection {
   @@index([projectId])
   @@map("edge")
 }
-
 
 enum JobStatus {
   PENDING
