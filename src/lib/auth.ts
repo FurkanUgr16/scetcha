@@ -14,13 +14,13 @@ export const auth = betterAuth({
   trustedOrigins: [
     'localhost:3000',
     process.env.BETTER_AUTH_URL as string,
-    'https://scetcha.vercel.app/',
+    'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
   ],
   baseURL: {
     allowedHosts: [
       'localhost:3000',
       process.env.BETTER_AUTH_URL as string,
-      'https://scetcha.vercel.app/',
+      'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
     ],
   },
   advanced: {
