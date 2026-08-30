@@ -11,23 +11,7 @@ import { ForgotPasswordEmail } from '#/features/email/components/reset-password'
 const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
 
 export const auth = betterAuth({
-  trustedOrigins: [
-    'localhost:3000',
-    process.env.BETTER_AUTH_URL as string,
-    'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
-  ],
-  baseURL: {
-    allowedHosts: [
-      'localhost:3000',
-      process.env.BETTER_AUTH_URL as string,
-      'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
-    ],
-  },
-  advanced: {
-    crossSubDomainCookies: {
-      enabled: true,
-    },
-  },
+  trustedOrigins: [process.env.BETTER_AUTH_URL!],
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
