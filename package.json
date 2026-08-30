@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "dotenv -e .env.local -- sh -c \"NODE_OPTIONS='--import ./instrument.server.mjs' vite dev --port 3000\"",
-    "build": "prisma generate && prisma migrate deploy && vite build && cp instrument.server.mjs .output/server",
+    "build": "prisma generate && prisma migrate deploy && vite build && mkdir -p .vercel/output/functions/__server.func && cp instrument.server.mjs .vercel/output/functions/__server.func/",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint",
