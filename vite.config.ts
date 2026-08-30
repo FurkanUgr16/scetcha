@@ -14,6 +14,9 @@ const config = defineConfig({
     allowedHosts: ['etymologizable-jaiden-unstuttering.ngrok-free.dev'],
   },
   resolve: { tsconfigPaths: true },
+  ssr: {
+    noExternal: [/^@sentry\//],
+  },
   plugins: [
     devtools(),
     nitro({ rollupConfig: { external: [/^@sentry\//] } }),
