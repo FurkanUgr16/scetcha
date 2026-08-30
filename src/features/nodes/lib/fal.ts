@@ -1,9 +1,15 @@
 import { fal } from '@fal-ai/client'
 import type { ImageOutput, VideoOutput } from '@fal-ai/client/endpoints'
 
-fal.config({
-  credentials: process.env.FAL_KEY,
-})
+export const falAi = () => {
+  fal.config({
+    credentials: process.env.FAL_KEY,
+  })
+
+  return fal
+}
+
+const falClient = falAi()
 
 type ImageInputType = {
   modelId: string

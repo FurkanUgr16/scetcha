@@ -146,24 +146,26 @@ export const VideoNodeTemplate = ({
         )}
       </BaseNodeContent>
       <BaseNodeFooter>
-        <Button
-          className="flex items-center gap-2"
-          variant="outline"
-          disabled={contentDisabled}
-          onClick={onDownload}
-        >
-          {loading ? (
-            <>
-              <Spinner className="w-4 h-4 animate-spin" />
-              <span>Loading...</span>
-            </>
-          ) : (
-            <>
-              <Download className="w-4 h-4" />
-              <span>Download</span>
-            </>
-          )}
-        </Button>
+        <div className="flex items-center justify-between w-full">
+          <Button
+            className="flex items-center gap-2"
+            variant="outline"
+            disabled={contentDisabled}
+            onClick={onDownload}
+          >
+            {loading ? (
+              <>
+                <Spinner className="w-4 h-4 animate-spin" />
+                <span>Loading...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                <span>Download</span>
+              </>
+            )}
+          </Button>
+        </div>
       </BaseNodeFooter>
     </BaseNode>
   )
