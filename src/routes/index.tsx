@@ -1,43 +1,25 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Navbar } from '#/features/landing-page/components/navbar'
-import { HeroSection } from '#/features/landing-page/components/hero'
-import { Features } from '#/features/landing-page/components/features'
-import { FeaturesSection } from '#/features/landing-page/components/feature2'
-import { Pricing } from '#/features/landing-page/components/pricing'
-import { FAQs } from '#/features/landing-page/components/faqs'
-import { Footer } from '#/features/landing-page/components/footer'
-import { getSession } from '#/lib/auth.functions'
-import { redirect } from '@tanstack/react-router'
-import { PAGINATION } from '#/lib/pagination'
-import { Comparator } from '#/features/landing-page/components/comparator'
+
+import { ScetchaLogo } from '#/components/logo/scetcha-logo'
 
 export const Route = createFileRoute('/')({
-  beforeLoad: async () => {
-    const session = await getSession()
-    if (session)
-      throw redirect({
-        to: '/dashboard',
-        search: {
-          page: PAGINATION.DEFAULT_PAGE,
-          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-          search: '',
-        },
-      })
-  },
-  component: App,
+  component: Home,
 })
 
-function App() {
+function Home() {
   return (
-    <>
-      <Navbar />
-      <HeroSection />
-      <Features />
-      <FeaturesSection />
-      <Pricing />
-      <Comparator />
-      <FAQs />
-      <Footer />
-    </>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 px-6 text-center">
+      <ScetchaLogo className="size-12" />
+      <div className="space-y-3">
+        <h1 className="text-4xl font-semibold tracking-tight">Scetcha</h1>
+        <p className="text-muted-foreground max-w-md text-balance">
+          Fresh start — TanStack Start + Tailwind CSS only. Start building the
+          new app in <code>src/routes</code>.
+        </p>
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Edit <code>src/routes/index.tsx</code> to get going.
+      </p>
+    </main>
   )
 }
