@@ -21,7 +21,5 @@ export const authClient = createAuthClient({
    * Set `VITE_BETTER_AUTH_URL` only when the auth API lives on another origin —
    * and list that origin in `trustedOrigins` in `#/lib/auth` if you do.
    */
-  baseURL: import.meta.env.VITE_BETTER_AUTH_URL,
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
 })
-
-export const { signIn, signUp, signOut, useSession } = authClient

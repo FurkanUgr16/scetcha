@@ -30,6 +30,7 @@ export const auth = betterAuth({
     enabled: true,
     // Require a minimum of 8 characters — tune to taste.
     minPasswordLength: 8,
+    requireEmailVerification: false,
   },
 
   session: {
