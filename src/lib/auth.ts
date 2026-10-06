@@ -1,0 +1,48 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter'
+import { betterAuth } from 'better-auth'
+import { tanstackStartCookies } from 'better-auth/tanstack-start'
+
+import { db } from '#/db'
+
+/**
+ * Better Auth instance — server only.
+ *
+ * Never import this from a component or from anything that reaches the client
+ * bundle. On the client use `#/lib/auth-client` instead, and on the server
+ * reach the database exclusively through `auth.api.*` / plugins.
+ */
+export const auth = betterAuth({
+  appName: 'scetcha',
+
+  // `BETTER_AUTH_URL` is the public origin of the app (used to build callback
+  // and redirect URLs). `BETTER_AUTH_SECRET` signs tokens and cookies and must
+  // be a stable 32+ char secret in every deployed environment.
+  baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
+  secret: process.env.BETTER_AUTH_SECRET,
+
+  // Drizzle ORM + Neon Postgres. `authSchema` maps Better Auth's models
+  // (user / session / account / verification) onto the Drizzle tables.
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+  }),
+
+  emailAndPassword: {
+    enabled: true,
+    // Require a minimum of 8 characters — tune to taste.
+    minPasswordLength: 8,
+  },
+
+  session: {
+    // Rolling sessions: every active session lives 7 days and is refreshed
+    // when it is used.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24, // refresh at most once per day
+  },
+
+  // Must stay last: it lets Better Auth set cookies through TanStack Start's
+  // request/response instead of the raw `Set-Cookie` header.
+  plugins: [tanstackStartCookies()],
+})
+
+export type Session = typeof auth.$Infer.Session
+export type User = Session['user']
