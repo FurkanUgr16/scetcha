@@ -25,7 +25,10 @@ const switchThemeWithTransition = (
   doc.startViewTransition(() => setTheme(next))
 }
 
-export function ModeToggle() {
+export function ModeToggle({
+  size = 'default',
+  ...props
+}: React.ComponentProps<typeof Button>) {
   const { setTheme, theme } = useTheme()
 
   const handleToggle = () => {
@@ -36,10 +39,11 @@ export function ModeToggle() {
   return (
     <Button
       variant="ghost"
-      size="default"
+      size={size}
       aria-label={
         theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
       }
+      {...props}
       onClick={handleToggle}
     >
       {/* One glyph for both themes, so the accessible name above is what
