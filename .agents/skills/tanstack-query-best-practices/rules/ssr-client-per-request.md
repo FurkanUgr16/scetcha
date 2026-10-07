@@ -36,7 +36,7 @@ export default function App({ Component, pageProps }: AppProps) {
             staleTime: 60 * 1000, // Prevent immediate refetch after hydration
           },
         },
-      })
+      }),
   )
 
   return (
@@ -55,7 +55,11 @@ export default function App({ Component, pageProps }: AppProps) {
 // app/providers.tsx
 'use client'
 
-import { isServer, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  isServer,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
 
 function makeQueryClient() {
   return new QueryClient({
@@ -84,9 +88,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient()
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
 }
 ```

@@ -64,7 +64,11 @@ function PostPage() {
         Back to Posts
       </Link>
 
-      <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, tab: 'comments' })}>
+      <Link
+        from={Route.fullPath}
+        to="."
+        search={(prev) => ({ ...prev, tab: 'comments' })}
+      >
         Comments Tab
       </Link>
     </div>
@@ -93,9 +97,9 @@ function PostPage() {
 
 ## Special Relative Paths
 
-| Path | Meaning |
-|---|---|
-| `to="."` | Current route / `from` path |
+| Path      | Meaning                      |
+| --------- | ---------------------------- |
+| `to="."`  | Current route / `from` path  |
 | `to=".."` | First parent route of `from` |
 
 ## Context

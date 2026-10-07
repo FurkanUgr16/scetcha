@@ -29,17 +29,22 @@ function PostsPage({ posts }) {
 ## Good Example: Pages Router / Remix
 
 ```tsx
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
 
 export async function getServerSideProps() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 60 * 1000 } },
   })
 
-  // Prefetch multiple queries in parallel
+  // Prefetch multiple queries in parallel (`.catch(noop)` = the old
+  // prefetchQuery never-throws behaviour, see pf-query-method)
   await Promise.all([
-    queryClient.prefetchQuery({ queryKey: ['posts'], queryFn: fetchPosts }),
-    queryClient.prefetchQuery({ queryKey: ['tags'], queryFn: fetchTags }),
+    queryClient.query({ queryKey: ['posts'], queryFn: fetchPosts }).catch(noop),
+    queryClient.query({ queryKey: ['tags'], queryFn: fetchTags }).catch(noop),
   ])
 
   return { props: { dehydratedState: dehydrate(queryClient) } }
@@ -64,15 +69,21 @@ function Posts() {
 
 ```tsx
 // app/posts/page.tsx — Server Component
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
 
 export default async function PostsPage() {
   const queryClient = new QueryClient()
 
-  await queryClient.prefetchQuery({
-    queryKey: ['posts'],
-    queryFn: fetchPosts,
-  })
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: fetchPosts,
+    })
+    .catch(noop)
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -82,7 +93,7 @@ export default async function PostsPage() {
 }
 
 // app/posts/posts.tsx — Client Component
-'use client'
+;('use client')
 
 export default function Posts() {
   const { data } = useQuery({ queryKey: ['posts'], queryFn: fetchPosts })

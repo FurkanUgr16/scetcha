@@ -5,11 +5,11 @@
 This is a TanStack Start app. Before editing **any** file in `src/`, open and read the
 relevant rules in these three skill directories:
 
-| Skill directory | Read when the change touches |
-| --- | --- |
-| [`.pi/skills/tanstack-start-best-practices/`](.pi/skills/tanstack-start-best-practices/SKILL.md) | server functions (`createServerFn`), API routes, request/function middleware, SSR + hydration, auth/cookie security, CSRF, error handling across the client/server boundary, deploy adapters & env config |
-| [`.pi/skills/tanstack-query-best-practices/`](.pi/skills/tanstack-query-best-practices/SKILL.md) | query keys, cache/staleTime/gcTime, mutations & optimistic updates, prefetching, pagination, retries, SSR dehydration, the QueryClient lifecycle |
-| [`.pi/skills/tanstack-router-best-practices/`](.pi/skills/tanstack-router-best-practices/SKILL.md) | file-based routes & route tree, loaders, search params (validation/serialization/defaults), `Link`/`useNavigate`, preloading, code splitting, route context |
+| Skill directory                                                                                    | Read when the change touches                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`.pi/skills/tanstack-start-best-practices/`](.pi/skills/tanstack-start-best-practices/SKILL.md)   | server functions (`createServerFn`), API routes, request/function middleware, SSR + hydration, auth/cookie security, CSRF, error handling across the client/server boundary, deploy adapters & env config |
+| [`.pi/skills/tanstack-query-best-practices/`](.pi/skills/tanstack-query-best-practices/SKILL.md)   | query keys, cache/staleTime/gcTime, mutations & optimistic updates, prefetching, pagination, retries, SSR dehydration, the QueryClient lifecycle                                                          |
+| [`.pi/skills/tanstack-router-best-practices/`](.pi/skills/tanstack-router-best-practices/SKILL.md) | file-based routes & route tree, loaders, search params (validation/serialization/defaults), `Link`/`useNavigate`, preloading, code splitting, route context                                               |
 
 Each directory is `SKILL.md` (category index) + `rules/*.md` (one rule per file). Read
 `SKILL.md` first, then **only** the `rules/*.md` files that match what you are about to

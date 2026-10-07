@@ -66,9 +66,11 @@ export const Route = createFileRoute('/dashboard/settings')({
 
 ```tsx
 // routes/__root.tsx — base context
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: RootLayout,
-})
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    component: RootLayout,
+  },
+)
 
 // routes/_auth.tsx — adds user context
 export const Route = createFileRoute('/_auth')({
@@ -89,8 +91,8 @@ export const Route = createFileRoute('/_auth/dashboard')({
   },
   loader: ({ context }) => {
     // Has: queryClient, user, canManageUsers
-    context.queryClient  // from root
-    context.user         // from _auth beforeLoad
+    context.queryClient // from root
+    context.user // from _auth beforeLoad
     context.canManageUsers // from this route's beforeLoad
   },
 })

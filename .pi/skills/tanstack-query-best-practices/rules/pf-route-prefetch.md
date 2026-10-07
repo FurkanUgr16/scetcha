@@ -4,7 +4,7 @@
 
 ## Explanation
 
-Prefetch query data in route loaders so it's available instantly when the page renders. Use `ensureQueryData` for critical data that should block navigation, and `prefetchQuery` for non-critical data that can load in the background.
+Prefetch query data in route loaders so it's available instantly when the page renders. Use `await queryClient.query(...)` for critical data that should block navigation, and `queryClient.query(...).catch(noop)` for non-critical data that can load in the background. (`ensureQueryData` / `prefetchQuery` were the old names — deprecated since 5.102.0, see `pf-query-method`.)
 
 ## Bad Example
 
@@ -32,17 +32,19 @@ function PostPage() {
 ```tsx
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params, context: { queryClient } }) => {
-    // Critical data — block navigation until loaded
-    await queryClient.ensureQueryData({
+    // Critical — block navigation until loaded; throws -> error boundary
+    await queryClient.query({
       queryKey: ['post', params.postId],
       queryFn: () => fetchPost(params.postId),
     })
 
-    // Non-critical — prefetch but don't block navigation
-    queryClient.prefetchQuery({
-      queryKey: ['post-comments', params.postId],
-      queryFn: () => fetchComments(params.postId),
-    })
+    // Non-critical — prefetch but don't block navigation, never rejects
+    queryClient
+      .query({
+        queryKey: ['post-comments', params.postId],
+        queryFn: () => fetchComments(params.postId),
+      })
+      .catch(noop)
   },
   component: PostPage,
 })
@@ -77,11 +79,11 @@ function PostPage() {
 loader: async ({ params, context: { queryClient } }) => {
   // Prefetch multiple independent queries in parallel
   await Promise.all([
-    queryClient.ensureQueryData({
+    queryClient.query({
       queryKey: ['post', params.postId],
       queryFn: () => fetchPost(params.postId),
     }),
-    queryClient.ensureQueryData({
+    queryClient.query({
       queryKey: ['author', params.postId],
       queryFn: () => fetchAuthor(params.postId),
     }),
@@ -91,8 +93,8 @@ loader: async ({ params, context: { queryClient } }) => {
 
 ## Context
 
-- `ensureQueryData` returns cached data if available, only fetches on cache miss
-- `prefetchQuery` never throws — failed prefetches silently retry when the component mounts
+- `query()` returns cached data when it is within `staleTime` and fetches otherwise
+- A rejected prefetch now has to be swallowed explicitly (`.catch(noop)` — `noop` is exported from `@tanstack/react-query`) — that is what the old `prefetchQuery`-never-throws guarantee used to give you, and a rejection inside a loader's `Promise.all` fails the whole navigation
 - Without a `staleTime` above 0, prefetched data is immediately stale and refetches on mount
 - Set `staleTime` on the corresponding `useQuery` to prevent double-fetching
 - Use `queryOptions` factory to share configuration between loader and component

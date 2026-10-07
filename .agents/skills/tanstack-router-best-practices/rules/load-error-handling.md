@@ -27,7 +27,12 @@ export const Route = createFileRoute('/posts/$postId')({
 ## Good Example
 
 ```tsx
-import { createFileRoute, notFound, ErrorComponent, useRouter } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  notFound,
+  ErrorComponent,
+  useRouter,
+} from '@tanstack/react-router'
 
 export const Route = createFileRoute('/posts/$postId')({
   loader: async ({ params: { postId } }) => {

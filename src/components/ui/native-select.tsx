@@ -1,21 +1,21 @@
-import * as React from "react"
-import { cn } from "cn"
-import { IconSelector } from "@tabler/icons-react"
+import * as React from 'react'
+import { cn } from 'cn'
+import { IconSelector } from '@tabler/icons-react'
 
-type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
-  size?: "sm" | "default"
+type NativeSelectProps = Omit<React.ComponentProps<'select'>, 'size'> & {
+  size?: 'sm' | 'default'
 }
 
 function NativeSelect({
   className,
-  size = "default",
+  size = 'default',
   ...props
 }: NativeSelectProps) {
   return (
     <div
       className={cn(
-        "group/native-select relative w-fit has-[select:disabled]:opacity-50",
-        className
+        'group/native-select relative w-fit has-[select:disabled]:opacity-50',
+        className,
       )}
       data-slot="native-select-wrapper"
       data-size={size}
@@ -26,7 +26,11 @@ function NativeSelect({
         className="h-10 w-full min-w-0 appearance-none rounded-none border border-transparent border-b-input bg-transparent py-2 pr-8 pl-0 text-sm transition-[color,border-color] outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-b-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-b-destructive data-[size=sm]:h-9 dark:aria-invalid:border-b-destructive/50"
         {...props}
       />
-      <IconSelector className="pointer-events-none absolute top-1/2 right-0 size-3.5 -translate-y-1/2 text-muted-foreground select-none" aria-hidden="true" data-slot="native-select-icon" />
+      <IconSelector
+        className="pointer-events-none absolute top-1/2 right-0 size-3.5 -translate-y-1/2 text-muted-foreground select-none"
+        aria-hidden="true"
+        data-slot="native-select-icon"
+      />
     </div>
   )
 }
@@ -34,11 +38,11 @@ function NativeSelect({
 function NativeSelectOption({
   className,
   ...props
-}: React.ComponentProps<"option">) {
+}: React.ComponentProps<'option'>) {
   return (
     <option
       data-slot="native-select-option"
-      className={cn("bg-[Canvas] text-[CanvasText]", className)}
+      className={cn('bg-[Canvas] text-[CanvasText]', className)}
       {...props}
     />
   )
@@ -47,11 +51,11 @@ function NativeSelectOption({
 function NativeSelectOptGroup({
   className,
   ...props
-}: React.ComponentProps<"optgroup">) {
+}: React.ComponentProps<'optgroup'>) {
   return (
     <optgroup
       data-slot="native-select-optgroup"
-      className={cn("bg-[Canvas] text-[CanvasText]", className)}
+      className={cn('bg-[Canvas] text-[CanvasText]', className)}
       {...props}
     />
   )

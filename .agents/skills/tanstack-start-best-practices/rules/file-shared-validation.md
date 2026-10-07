@@ -17,14 +17,16 @@ export const createUser = createServerFn({ method: 'POST' })
     if (!data.email?.includes('@')) throw new Error('Invalid email')
     return data
   })
-  .handler(async ({ data }) => { /* ... */ })
+  .handler(async ({ data }) => {
+    /* ... */
+  })
 
 // client — different rules, easy to drift
 function CreateUserForm() {
   const validate = (values) => {
     const errors = {}
     if (!values.name) errors.name = 'Required'
-    if (values.name?.length > 50) errors.name = 'Too long'  // Different max!
+    if (values.name?.length > 50) errors.name = 'Too long' // Different max!
     if (!values.email) errors.email = 'Required'
     return errors
   }
@@ -38,14 +40,20 @@ function CreateUserForm() {
 import { z } from 'zod'
 
 export const createUserSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name is too long').trim(),
+  name: z
+    .string()
+    .min(1, 'Name is required')
+    .max(100, 'Name is too long')
+    .trim(),
   email: z.string().email('Invalid email address').max(255),
   role: z.enum(['user', 'editor']).default('user'),
 })
 
 export type CreateUserInput = z.infer<typeof createUserSchema>
 
-export const updateUserSchema = createUserSchema.partial().required({ name: true })
+export const updateUserSchema = createUserSchema
+  .partial()
+  .required({ name: true })
 
 export type UpdateUserInput = z.infer<typeof updateUserSchema>
 ```
@@ -65,7 +73,10 @@ export const createUser = createServerFn({ method: 'POST' })
 
 ```tsx
 // components/CreateUserForm.tsx — client uses the same schema
-import { createUserSchema, type CreateUserInput } from '../utils/schemas/user.schema'
+import {
+  createUserSchema,
+  type CreateUserInput,
+} from '../utils/schemas/user.schema'
 
 function CreateUserForm() {
   const [errors, setErrors] = useState<Record<string, string>>({})

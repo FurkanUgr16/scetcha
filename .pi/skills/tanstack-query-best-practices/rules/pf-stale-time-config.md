@@ -11,7 +11,7 @@ When prefetching data, you must set a `staleTime` above 0 on the corresponding `
 ```tsx
 // Prefetch in route loader
 loader: async ({ context: { queryClient } }) => {
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
   })
@@ -40,7 +40,7 @@ const postsQueryOptions = queryOptions({
 
 // Loader uses the same options
 loader: async ({ context: { queryClient } }) => {
-  await queryClient.prefetchQuery(postsQueryOptions)
+  await queryClient.query(postsQueryOptions)
 }
 
 // Component uses the same options — staleTime prevents double-fetch
@@ -77,6 +77,6 @@ With staleTime: 60s:
 
 - This is the most common prefetching mistake — always pair prefetch with appropriate `staleTime`
 - Use `queryOptions` to share the same config between prefetch and `useQuery`
-- `ensureQueryData` returns cached data regardless of staleness (with `revalidateIfStale: false`), but `useQuery` still refetches if stale
+- `query()` decides by `staleTime`: fresh cache entry -> returned without fetching; stale -> fetched. (`ensureQueryData`, which ignored staleness, is deprecated; its never-stale behaviour is `staleTime: 'static'` — see `pf-query-method`)
 - For SSR, set a global default `staleTime` above 0 to avoid double-fetching all queries
-- The `staleTime` passed to `prefetchQuery` only controls whether the prefetch itself runs — it does not affect the `useQuery` subscriber
+- The `staleTime` on the query is shared state, not a prefetch-only knob: whatever the loader passed becomes the query's option until an observer overrides it, so a numeric `staleTime` in the prefetch is what the later `useQuery` reads

@@ -64,11 +64,11 @@ function TodoList() {
 
 ## Mutation Status Reference
 
-| Status | Boolean | Meaning |
-|--------|---------|---------|
-| `'idle'` | `isIdle` | Mutation has not been called yet |
-| `'pending'` | `isPending` | Mutation is currently executing |
-| `'error'` | `isError` | Last mutation attempt failed |
+| Status      | Boolean     | Meaning                              |
+| ----------- | ----------- | ------------------------------------ |
+| `'idle'`    | `isIdle`    | Mutation has not been called yet     |
+| `'pending'` | `isPending` | Mutation is currently executing      |
+| `'error'`   | `isError`   | Last mutation attempt failed         |
 | `'success'` | `isSuccess` | Last mutation completed successfully |
 
 ## Context

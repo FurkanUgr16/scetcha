@@ -13,7 +13,7 @@ When using SSR, set a default `staleTime` above 0 for the server-side `QueryClie
 export async function getServerSideProps() {
   const queryClient = new QueryClient() // staleTime defaults to 0
 
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
   })
@@ -45,7 +45,7 @@ export async function getServerSideProps() {
     },
   })
 
-  await queryClient.prefetchQuery({
+  await queryClient.query({
     queryKey: ['posts'],
     queryFn: fetchPosts,
   })
@@ -62,7 +62,7 @@ const [queryClient] = React.useState(
           staleTime: 60 * 1000, // Same as server — no refetch within 1 minute
         },
       },
-    })
+    }),
 )
 ```
 
@@ -90,5 +90,5 @@ function makeQueryClient() {
 - Staleness is measured from `dataUpdatedAt` (when fetched on server) — ensure server clock is accurate
 - Set `staleTime` on both server and client `QueryClient` for consistent behavior
 - Use `queryOptions` to centralize per-query staleTime overrides
-- `staleTime: Infinity` makes data permanently fresh — only manual invalidation triggers refetch
+- `staleTime: 'static'` never considers data stale — only manual invalidation, and no automatic refetch at all (`refetchQueries` skips a static query). Prefer it over `Infinity` for never-changing data, and never on a query a mutation must refresh (`pf-query-method`)
 - This applies to all SSR approaches: Pages Router, App Router, Remix, TanStack Start

@@ -1,5 +1,13 @@
 import { relations } from 'drizzle-orm'
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  uuid,
+  jsonb,
+} from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -73,9 +81,36 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 )
 
+/**
+ * Any value that survives a `JSON.stringify` round-trip.
+ *
+ * `jsonb()` columns infer as `unknown`, and `unknown` is rejected by TanStack
+ * Start's return-type validation — a server function can only return values it
+ * knows are serializable. Typing the column with this makes every read of
+ * `project.data` serializable by construction.
+ */
+export type Json =
+  string | number | boolean | null | Array<Json> | { [key: string]: Json }
+
+export const projects = pgTable(
+  'projects',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('projects').notNull().default('New Project'),
+    data: jsonb('data').$type<Json>(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [index('project_user_id_idx').on(table.userId)],
+)
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  project: many(projects),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -91,3 +126,12 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+export const projectRelations = relations(projects, ({ one }) => ({
+  user: one(user, {
+    fields: [projects.userId],
+    references: [user.id],
+  }),
+}))
+
+export type Project = typeof projects.$inferSelect

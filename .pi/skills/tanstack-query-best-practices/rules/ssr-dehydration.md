@@ -13,7 +13,7 @@ For server-side rendering, prefetch queries on the server, dehydrate the cache t
 // server-side
 export async function getServerSideProps() {
   const data = await fetchPosts()
-  return { props: { posts: data } }  // Bypasses React Query cache
+  return { props: { posts: data } } // Bypasses React Query cache
 }
 
 // client-side
@@ -25,7 +25,7 @@ function PostsPage({ posts }: { posts: Post[] }) {
     // Will refetch on client, causing flash
   })
 
-  return <PostList posts={data ?? posts} />  // Awkward fallback pattern
+  return <PostList posts={data ?? posts} /> // Awkward fallback pattern
 }
 ```
 
@@ -43,7 +43,9 @@ import { postQueries } from '@/lib/queries'
 export default async function PostsPage() {
   const queryClient = new QueryClient()
 
-  await queryClient.prefetchQuery(postQueries.list())
+  // `query()` is the current imperative fetch; `.catch(noop)` keeps the
+  // never-throws behaviour `prefetchQuery` used to have (see pf-query-method)
+  await queryClient.query(postQueries.list()).catch(noop)
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -53,7 +55,7 @@ export default async function PostsPage() {
 }
 
 // components/PostList.tsx
-'use client'
+;('use client')
 
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { postQueries } from '@/lib/queries'
@@ -63,7 +65,7 @@ export function PostList() {
 
   return (
     <ul>
-      {posts.map(post => (
+      {posts.map((post) => (
         <li key={post.id}>{post.title}</li>
       ))}
     </ul>
@@ -81,7 +83,7 @@ import { postQueries } from '@/lib/queries'
 export const Route = createFileRoute('/posts')({
   loader: async ({ context: { queryClient } }) => {
     // Prefetch in route loader
-    await queryClient.ensureQueryData(postQueries.list())
+    await queryClient.query(postQueries.list())
   },
   component: PostsPage,
 })
@@ -103,23 +105,25 @@ export async function render(url: string) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000,  // Prevent immediate client refetch
+        staleTime: 60 * 1000, // Prevent immediate client refetch
       },
     },
   })
 
   // Prefetch required data
-  await queryClient.prefetchQuery({
-    queryKey: ['posts'],
-    queryFn: fetchPosts,
-  })
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: fetchPosts,
+    })
+    .catch(noop)
 
   const dehydratedState = dehydrate(queryClient)
 
   const html = renderToString(
     <QueryClientProvider client={queryClient}>
       <App />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   )
 
   // Serialize safely - JSON.stringify is XSS vulnerable
@@ -136,7 +140,11 @@ export async function render(url: string) {
 }
 
 // client.tsx
-import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  hydrate,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 hydrate(queryClient, window.__DEHYDRATED_STATE__)
@@ -145,7 +153,7 @@ hydrateRoot(
   document.getElementById('app'),
   <QueryClientProvider client={queryClient}>
     <App />
-  </QueryClientProvider>
+  </QueryClientProvider>,
 )
 ```
 

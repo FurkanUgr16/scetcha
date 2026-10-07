@@ -1,0 +1,148 @@
+import { db } from '#/db'
+import { projects, type Project } from '#/db/schema'
+import { and, eq, desc } from 'drizzle-orm'
+
+/**
+ * Every single-row read/write below destructures out of an
+ * `Array<Project | undefined>` rather than straight out of the drizzle result.
+ * Drizzle types `select()`/`.returning()` as arrays that always have a row, but
+ * both resolve to `[]` when the `where` matched nothing — a deleted or foreign
+ * project — and that is the case every caller here has to handle. Widening the
+ * row type once keeps `[]` reachable without a cast.
+ */
+
+/**
+ * Projects owned by `userId`, newest first.
+ *
+ * Returns an empty array when the user has no projects — `select()` always
+ * resolves to an array, so callers should not expect a throw.
+ */
+export async function getProjects(userId: string): Promise<Array<Project>> {
+  const list = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.userId, userId))
+    .orderBy(desc(projects.createdAt))
+
+  return list
+}
+
+/**
+ * A single project owned by `userId`, or a thrown `'Project not found'`.
+ *
+ * Every writer here takes `(userId, …)` in the same order — the owner first —
+ * because the owner is the one argument that must never come from client input,
+ * and because it makes swapping two `string` arguments by accident visible at
+ * the call site.
+ *
+ * The owner is part of the `where`, not an extra lookup: `projectId` is the one
+ * project id that arrives from client input (the URL), so filtering by
+ * `userId` too is what stops one account from reading another's project by
+ * guessing an id. A foreign id and a missing id both resolve to the same
+ * failure deliberately — the data layer does not leak which project ids exist.
+ *
+ * `.limit(1)` keeps the wire payload to one row.
+ */
+export async function getProjectById(
+  userId: string,
+  projectId: string,
+): Promise<Project> {
+  const rows: Array<Project | undefined> = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
+    .limit(1)
+
+  const [project] = rows
+
+  if (!project) throw new Error('Project not found')
+
+  return project
+}
+
+/**
+ * Insert an *empty* project for `userId` and return the stored row.
+ *
+ * Written against the `project` table in `#/db/schema`, column by column:
+ *
+ * | column                        | on insert                                                    |
+ * | ----------------------------- | ------------------------------------------------------------ |
+ * | `userId`                      | always the session user — never caller-supplied                |
+ * | `name` (`text('project')`)    | `'New Project'` unless a name is passed, the same literal the |
+ * |                               | column carries as `.default('New Project')`                    |
+ * | `data` (`jsonb('data')`)      | always `null`                                                  |
+ * | `id` / `createdAt`/`updatedAt`| left out, so `defaultRandom` / `defaultNow` run                |
+ *
+ * `data` is deliberately written as `null` rather than omitted or seeded with
+ * `{}`: it is a nullable `Json` column that holds the canvas, and there is no
+ * canvas until the editor saves for the first time — so a fresh project always
+ * reads back as `project.data === null`, one shape for the editor to handle.
+ *
+ * `.returning()` gives back the row the database actually wrote, so the caller
+ * gets the real `id` and timestamps instead of reconstructing them.
+ */
+export async function createProject(
+  userId: string,
+  name = 'New Project',
+): Promise<Project> {
+  const [created] = await db
+    .insert(projects)
+    .values({ userId, name, data: null })
+    .returning()
+
+  return created
+}
+
+/**
+ * Rename `projectId` for `userId` and return the stored row, or `undefined`
+ * when no row matched — either the project does not exist or it belongs to
+ * someone else, which is the same answer on purpose (see `getProjectById`).
+ *
+ * `updatedAt` is written by hand: unlike `user`/`session` in `#/db/schema`, the
+ * `projects.updated_at` column has only `defaultNow()`, no `$onUpdate`, so a
+ * rename would otherwise leave the "Updated:" date on `/dashboard` stuck at
+ * creation time. `data` is untouched — renaming never edits the canvas.
+ *
+ * `.returning()` gives back the row as written (post-`trim`, so the caller sees
+ * the stored name rather than what was typed).
+ */
+export async function updateProjectName(
+  userId: string,
+  projectId: string,
+  name: string,
+): Promise<Project | undefined> {
+  const rows: Array<Project | undefined> = await db
+    .update(projects)
+    .set({ name, updatedAt: new Date() })
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
+    .returning()
+
+  const [project] = rows
+
+  return project
+}
+
+/**
+ * Delete `projectId` for `userId` and return the row as it was immediately
+ * before it went.
+ *
+ * Owner-scoped for the same reason as every other function here, and equally
+ * silent about which id was wrong — a second delete of the same project returns
+ * nothing instead of failing, which is why the mutation can treat it as
+ * idempotent. Nothing references `project` today, so this one statement is the
+ * whole delete, and the rail drops its row through the optimistic mutation in
+ * `./hooks` rather than by re-reading the list.
+ */
+export async function deleteProject(
+  userId: string,
+  projectId: string,
+): Promise<Project | undefined> {
+  const rows: Array<Project | undefined> = await db
+    .delete(projects)
+    .where(and(eq(projects.userId, userId), eq(projects.id, projectId)))
+    .returning()
+
+  const [project] = rows
+
+  return project
+}

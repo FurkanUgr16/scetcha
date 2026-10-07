@@ -11,8 +11,8 @@ Always provide default values for search params so the app works when users visi
 ```tsx
 // No defaults — crashes or shows errors on bare URL visit
 const searchSchema = z.object({
-  page: z.number(),           // Required — /products without ?page= throws
-  sort: z.enum(['name', 'price']),  // Required — no fallback
+  page: z.number(), // Required — /products without ?page= throws
+  sort: z.enum(['name', 'price']), // Required — no fallback
 })
 
 export const Route = createFileRoute('/products')({
@@ -90,7 +90,10 @@ import * as v from 'valibot'
 
 const searchSchema = v.object({
   page: v.optional(v.fallback(v.number(), 1), 1),
-  sort: v.optional(v.fallback(v.picklist(['name', 'price', 'date']), 'name'), 'name'),
+  sort: v.optional(
+    v.fallback(v.picklist(['name', 'price', 'date']), 'name'),
+    'name',
+  ),
   query: v.optional(v.fallback(v.string(), ''), ''),
 })
 

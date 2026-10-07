@@ -16,20 +16,34 @@ Comprehensive guidelines for implementing TanStack Query (React Query) patterns 
 - Integrating with SSR/SSG
 - Refactoring existing data fetching code
 
+## Version
+
+Rules track TanStack Query **v5.10x**. Two things from earlier revisions of these rules
+are no longer true:
+
+- `fetchQuery`, `prefetchQuery`, `ensureQueryData` and the `*InfiniteQuery` variants are
+  `@deprecated` (since `@tanstack/query-core` 5.102.0) and removed in v6. Use
+  `queryClient.query()` / `queryClient.infiniteQuery()` — see `pf-query-method`.
+- `staleTime` is `number | 'static'`; `'static'` (never stale) is the current spelling of
+  "never refetch", not `Infinity` — see `cache-stale-time`.
+
 ## Rule Categories by Priority
 
-| Priority | Category | Rules | Impact |
-|----------|----------|-------|--------|
-| CRITICAL | Query Keys | 5 rules | Prevents cache bugs and data inconsistencies |
-| CRITICAL | Caching | 5 rules | Optimizes performance and data freshness |
-| HIGH | Mutations | 6 rules | Ensures data integrity and UI consistency |
-| HIGH | Error Handling | 3 rules | Prevents poor user experiences |
-| MEDIUM | Prefetching | 4 rules | Improves perceived performance |
-| MEDIUM | Parallel Queries | 2 rules | Enables dynamic parallel fetching |
-| MEDIUM | Infinite Queries | 3 rules | Prevents pagination bugs |
-| MEDIUM | SSR Integration | 4 rules | Enables proper hydration |
-| LOW | Performance | 4 rules | Reduces unnecessary re-renders |
-| LOW | Offline Support | 2 rules | Enables offline-first patterns |
+| Priority | Category         | Rules   | Impact                                       |
+| -------- | ---------------- | ------- | -------------------------------------------- |
+| CRITICAL | Query Keys       | 5 rules | Prevents cache bugs and data inconsistencies |
+| CRITICAL | Caching          | 5 rules | Optimizes performance and data freshness     |
+| HIGH     | Mutations        | 6 rules | Ensures data integrity and UI consistency    |
+| HIGH     | Error Handling   | 3 rules | Prevents poor user experiences               |
+| MEDIUM   | Prefetching      | 4 rules | Improves perceived performance               |
+| MEDIUM   | Parallel Queries | 2 rules | Enables dynamic parallel fetching            |
+| MEDIUM   | Infinite Queries | 3 rules | Prevents pagination bugs                     |
+| MEDIUM   | SSR Integration  | 4 rules | Enables proper hydration                     |
+| LOW      | Performance      | 4 rules | Reduces unnecessary re-renders               |
+| LOW      | Offline Support  | 2 rules | Enables offline-first patterns               |
+
+Prefetching carries one CRITICAL rule — `pf-query-method` — because it is the migration off
+the deprecated imperative API.
 
 ## Quick Reference
 
@@ -69,7 +83,7 @@ Comprehensive guidelines for implementing TanStack Query (React Query) patterns 
 - `pf-intent-prefetch` — Prefetch on user intent (hover, focus)
 - `pf-route-prefetch` — Prefetch data during route transitions
 - `pf-stale-time-config` — Set staleTime when prefetching
-- `pf-ensure-query-data` — Use ensureQueryData for conditional prefetching
+- `pf-query-method` — Use `queryClient.query()` for imperative fetches (replaces `ensureQueryData`/`fetchQuery`/`prefetchQuery`)
 
 ### Infinite Queries (Prefix: `inf-`)
 
@@ -104,6 +118,7 @@ Comprehensive guidelines for implementing TanStack Query (React Query) patterns 
 ## How to Use
 
 Each rule file in the `rules/` directory contains:
+
 1. **Explanation** — Why this pattern matters
 2. **Bad Example** — Anti-pattern to avoid
 3. **Good Example** — Recommended implementation
