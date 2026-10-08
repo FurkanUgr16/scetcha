@@ -15,6 +15,7 @@ import { ThemeProvider } from '#/components/theme-provider'
 import { NotFound } from '#/components/not-found'
 import { TooltipProvider } from '#/components/ui/tooltip'
 import { Toaster } from '#/components/ui/toast'
+import { NuqsAdapter } from 'nuqs/adapters/tanstack-router'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -52,12 +53,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="antialiased">
-        <TooltipProvider>
-          <ThemeProvider>
-            {children}
-            <Toaster />
-          </ThemeProvider>
-        </TooltipProvider>
+        <NuqsAdapter>
+          <TooltipProvider>
+            <ThemeProvider>
+              {children}
+              <Toaster />
+            </ThemeProvider>
+          </TooltipProvider>
+        </NuqsAdapter>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

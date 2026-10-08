@@ -1,15 +1,17 @@
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddleware } from '#/lib/auth.functions'
 import {
-  getProjects,
+  listProjects,
+  getProjectsPerPage,
   getProjectById,
   createProject,
   deleteProject,
   updateProjectName,
 } from './data'
-import { projectIdInput, renameProjectInput } from './validation'
-import type { Project } from '#/db/schema'
 
+import type { Project } from '#/db/schema'
+import { paginationSchema } from './params'
+import { z } from 'zod'
 /**
  * All projects owned by the signed-in user.
  *
@@ -20,9 +22,22 @@ import type { Project } from '#/db/schema'
 export const getProjectsServerFn = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
-    const projects = await getProjects(context.user.id)
+    const projects = await listProjects(context.user.id)
 
     return projects
+  })
+
+export const listProjectPerPageServerFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator(paginationSchema)
+  .handler(async ({ context, data }) => {
+    const project = await getProjectsPerPage({
+      userId: context.user.id,
+
+      params: data,
+    })
+
+    return project
   })
 
 /**
@@ -37,7 +52,11 @@ export const getProjectByIdServerFn = createServerFn({
   method: 'GET',
 })
   .middleware([authMiddleware])
-  .validator(projectIdInput)
+  .validator(
+    z.object({
+      projectId: z.string(),
+    }),
+  )
   .handler(async ({ context, data }): Promise<Project> => {
     const project = await getProjectById(context.user.id, data.projectId)
 
@@ -74,7 +93,12 @@ export const updateProjectNameServerFn = createServerFn({
   method: 'POST',
 })
   .middleware([authMiddleware])
-  .validator(renameProjectInput)
+  .validator(
+    z.object({
+      projectId: z.string(),
+      name: z.string(),
+    }),
+  )
   .handler(async ({ context, data }) => {
     const project = await updateProjectName(
       context.user.id,
@@ -100,7 +124,11 @@ export const deleteProjectServerFn = createServerFn({
   method: 'POST',
 })
   .middleware([authMiddleware])
-  .validator(projectIdInput)
+  .validator(
+    z.object({
+      projectId: z.string(),
+    }),
+  )
   .handler(async ({ context, data }) => {
     const project = await deleteProject(context.user.id, data.projectId)
 

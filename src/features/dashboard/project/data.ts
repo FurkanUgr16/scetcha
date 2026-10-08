@@ -1,6 +1,7 @@
 import { db } from '#/db'
 import { projects, type Project } from '#/db/schema'
-import { and, eq, desc } from 'drizzle-orm'
+import { and, eq, desc, asc, ilike, count } from 'drizzle-orm'
+import { type PaginationParams } from './params'
 
 /**
  * Every single-row read/write below destructures out of an
@@ -17,7 +18,7 @@ import { and, eq, desc } from 'drizzle-orm'
  * Returns an empty array when the user has no projects — `select()` always
  * resolves to an array, so callers should not expect a throw.
  */
-export async function getProjects(userId: string): Promise<Array<Project>> {
+export async function listProjects(userId: string): Promise<Array<Project>> {
   const list = await db
     .select()
     .from(projects)
@@ -25,6 +26,67 @@ export async function getProjects(userId: string): Promise<Array<Project>> {
     .orderBy(desc(projects.createdAt))
 
   return list
+}
+
+type GetProjectsPerPageProp = {
+  userId: string
+  params: PaginationParams
+}
+
+/**
+ * `search` as a `LIKE` *contains* pattern.
+ *
+ * Two things the raw term is not safe as:
+ *
+ * - unpadded: `ilike(name, 'foo')` is an equality test with case folded, not a
+ *   substring search, so the search box looked broken for anything but a full
+ *   project name. `%` on both sides is what makes it "contains".
+ * - unescaped: `%` and `_` are LIKE metacharacters, so a name that actually
+ *   contains them (`20% done`, `side_project`) has to escape them (and the
+ *   escape character itself) or the pattern means something else. The value
+ *   reaches Postgres as a parameter, so the backslashes are LIKE escapes only.
+ */
+
+export async function getProjectsPerPage({
+  params,
+  userId,
+}: GetProjectsPerPageProp) {
+  const { page, pageSize, search } = params
+
+  // Whitespace-only is "no search", not "match names containing a space".
+
+  const where = and(
+    eq(projects.userId, userId),
+    search ? ilike(projects.name, `${search}`) : undefined,
+  )
+
+  const [items, [{ totalProjects }]] = await Promise.all([
+    db
+      .select()
+      .from(projects)
+      .where(where)
+      .orderBy(asc(projects.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+
+    db.select({ totalProjects: count() }).from(projects).where(where),
+  ])
+
+  // Floor of 1: an empty result set still has the page it is showing, so
+  // `page === totalPages` disables "next" instead of offering a page 0.
+  const totalPages = Math.max(1, Math.ceil(totalProjects / pageSize))
+  const hasNextPage = page < totalPages
+  const hasPrevPage = page > 1
+
+  return {
+    projects: items,
+    page,
+    pageSize,
+    totalProjects,
+    totalPages,
+    hasNextPage,
+    hasPrevPage,
+  }
 }
 
 /**
@@ -47,13 +109,11 @@ export async function getProjectById(
   userId: string,
   projectId: string,
 ): Promise<Project> {
-  const rows: Array<Project | undefined> = await db
+  const [project] = await db
     .select()
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
     .limit(1)
-
-  const [project] = rows
 
   if (!project) throw new Error('Project not found')
 
@@ -110,14 +170,12 @@ export async function updateProjectName(
   userId: string,
   projectId: string,
   name: string,
-): Promise<Project | undefined> {
-  const rows: Array<Project | undefined> = await db
+) {
+  const [project] = await db
     .update(projects)
     .set({ name, updatedAt: new Date() })
     .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
     .returning()
-
-  const [project] = rows
 
   return project
 }

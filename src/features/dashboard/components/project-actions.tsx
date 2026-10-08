@@ -47,51 +47,16 @@ import { Spinner } from '#/components/ui/spinner'
 import {
   useDeleteProject,
   useUpdateProjectName,
-} from '#/features/dashboard/project/hooks'
-import {
-  PROJECT_NAME_MAX,
-  renameProjectInput,
-} from '#/features/dashboard/project/validation'
+} from '#/features/dashboard/project/hooks/use-projects'
 
 import type { Project } from '#/db/schema'
+import z from 'zod'
 
-/**
- * Per-project actions for a rail row: rename and delete.
- *
- * Both mutations are optimistic and cache-owned (`useUpdateProjectName` /
- * `useDeleteProject`), which is what lets the two dialogs below close the
- * *moment* they are confirmed instead of waiting for the request: the row
- * already shows the outcome, and a failure rolls the cache back and toasts. It
- * is also why deleting stays correct even though confirming removes the row and
- * therefore this component — a mutation lives in the `QueryCache`, not in the
- * component that started it, so the rollback/invalidate still runs.
- *
- * The dialogs are rendered *beside* the menu rather than inside it. Base UI
- * documents that combination exactly: control the dialog state and open it from
- * the item's `onClick`, so the menu closes on its own terms and the dialog takes
- * focus from there — no focus fight between two floating layers.
- *
- * `SidebarMenuAction` (never a button nested in the row) is the sidebar's own
- * slot for this: it is absolutely positioned inside `SidebarMenuItem`, so it
- * sits *next to* the row's `<a>`, the row keeps reserving `pr-8` for it, and
- * `showOnHover` keeps the rail quiet until the pointer or keyboard reaches the
- * row. It hides itself while the rail is collapsed — these actions belong with
- * the readable name, not with the glyph.
- */
-export function ProjectActions({
-  userId,
-  project,
-}: {
-  userId: string
-  project: Project
-}) {
+export function ProjectActions({ project }: { project: Project }) {
   const [isRenameOpen, setRenameOpen] = useState(false)
   const [isDeleteOpen, setDeleteOpen] = useState(false)
 
-  // Only the delete needs its mutation here (its confirm button lives in this
-  // component's tree and its `isPending` is what blocks a second confirm); the
-  // rename form owns its own.
-  const remove = useDeleteProject(userId)
+  const remove = useDeleteProject()
 
   return (
     <>
@@ -131,7 +96,6 @@ export function ProjectActions({
       </DropdownMenu>
 
       <RenameProjectDialog
-        userId={userId}
         project={project}
         open={isRenameOpen}
         onOpenChange={setRenameOpen}
@@ -151,13 +115,7 @@ export function ProjectActions({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {/* `AlertDialogCancel` is Base UI's `AlertDialog.Close` wearing a
-                `Button` — it is the *dismiss* half of the pair, which is why
-                `variant="destructive"` is what turns it into the confirm
-                button. Clicking it closes the dialog and fires the mutation in
-                one gesture: the optimistic row removal is the feedback, so
-                holding the dialog open for the request would only delay the
-                toast the mutation raises on failure. */}
+
             <AlertDialogCancel
               variant="destructive"
               disabled={remove.isPending}
@@ -173,47 +131,33 @@ export function ProjectActions({
   )
 }
 
-/**
- * Rename form for one project.
- *
- * The same house pattern as the auth forms — `useForm` validated `onSubmit` by
- * the *server's own* schema (`renameProjectInput`), so the dialog cannot accept
- * a name the handler would reject, and `value` arrives already trimmed
- * (`file-shared-validation`). `projectId` rides along as a default value rather
- * than a rendered field: it is not editable, it just makes the validated submit
- * value exactly the mutation's input. `maxLength` is the same
- * `PROJECT_NAME_MAX`, so the length message can only be reached by pasting.
- *
- * `mutateAsync` rather than `mutate` because closing is conditional: a rejected
- * rename must leave the dialog open with the text still editable. The failure is
- * reported once, by the mutation's `onError` (rollback + toast), so the `catch`
- * here only keeps the rejection out of form state.
- *
- * Rendered only while its `Dialog` is open (`DialogContent` portals when open),
- * so `defaultValues` are re-read from the row on every open — including the name
- * the previous rename just wrote.
- */
+const renameSchema = z.object({
+  projectId: z.string(),
+  name: z.string(),
+})
+
 function RenameProjectDialog({
-  userId,
   project,
   open,
   onOpenChange,
 }: {
-  userId: string
   project: Project
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const rename = useUpdateProjectName(userId)
+  const rename = useUpdateProjectName()
 
   const form = useForm({
     defaultValues: { projectId: project.id, name: project.name },
-    validators: { onSubmit: renameProjectInput },
+    validators: {
+      onSubmit: renameSchema,
+    },
     onSubmit: async ({ value }) => {
       try {
-        await rename.mutateAsync(value)
+        await rename.mutateAsync({
+          data: { name: value.name, projectId: value.projectId },
+        })
       } catch {
-        // Rolled back and toasted by the mutation — stay open, let them fix it.
         return
       }
 
@@ -256,7 +200,7 @@ function RenameProjectDialog({
                         field.handleChange(event.target.value)
                       }
                       aria-invalid={isInvalid}
-                      maxLength={PROJECT_NAME_MAX}
+                      maxLength={20}
                       autoComplete="off"
                     />
                     {isInvalid && (
