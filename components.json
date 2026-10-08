@@ -19,7 +19,7 @@
   },
   "iconLibrary": "tabler",
   "rtl": false,
-  "menuColor": "inverted",
+  "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {}
 }

@@ -26,6 +26,7 @@ import {
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
 import { authClient } from '#/lib/auth-client'
+import { ModeToggle, useModeToggle } from '#/components/mode-toggle'
 
 import type { User } from '#/lib/auth'
 
@@ -60,6 +61,15 @@ function initials(name: string) {
  * that is left — see the note on `AppSidebar`. `aria-label` carries the
  * accessible name in that state, because a `display: none` child contributes
  * nothing to it.
+ *
+ * The theme switch is the last row of the menu, under "Log out", and it is the
+ * `ModeToggle` itself rendered *as* the menu item (Base UI's `render` prop), so
+ * the row keeps `DropdownMenuItem`'s highlight, sizing and type while the button
+ * keeps the switching. `h-auto` is what lets the item's `py-2` set the height —
+ * `Button`'s own `h-10` has no counterpart in the item's classes and would
+ * otherwise make this row taller than its siblings. The label is `nextTheme`
+ * ("Light mode" while the app is dark, "Dark mode" while it is light): the row
+ * promises what the click does, not what is stored.
  */
 export function NavUser({
   user,
@@ -67,6 +77,8 @@ export function NavUser({
 }: React.ComponentProps<typeof SidebarFooter> & { user: User }) {
   const navigate = useNavigate()
   const [isPending, startTransition] = useTransition()
+  // Only the label is read here; `ModeToggle` switches through the same hook.
+  const { nextTheme } = useModeToggle()
   const avatarSrc = user.image || fallbackAvatar(user.name)
 
   /**
@@ -164,6 +176,21 @@ export function NavUser({
                   )}
                   <span>Log out</span>
                 </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {/* Own group, not a member of the destructive one above: same
+                    rhythm as the separators between the other groups. The menu
+                    closes on click (Base UI's default), which is what you want
+                    from a switch that repaints the whole app. */}
+                <DropdownMenuItem
+                  render={
+                    <ModeToggle
+                      label={nextTheme === 'dark' ? 'Dark mode' : 'Light mode'}
+                      className="h-auto w-full justify-start hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent"
+                    />
+                  }
+                />
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>

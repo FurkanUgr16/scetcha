@@ -1,11 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 
-import { ModeToggle } from '#/components/mode-toggle'
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from '#/components/ui/sidebar'
+import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
 import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
 import { getSession } from '#/lib/auth.functions'
 
@@ -53,6 +48,10 @@ export const Route = createFileRoute('/_dashboard')({
  * so it lives here in the layout rather than inside `AppSidebar`. It persists
  * collapsed/expanded state in the `sidebar_state` cookie and binds Cmd/Ctrl+B.
  *
+ * There is no header bar: the rail owns its own chrome now, so the sidebar
+ * toggle sits in `AppSidebar`'s header and the theme toggle in `NavUser`'s
+ * footer, and the inset is nothing but the page.
+ *
  * `user` comes from this route's `beforeLoad` context — already fetched for the
  * auth check, so the sidebar footer costs no extra request.
  */
@@ -63,13 +62,6 @@ function RouteComponent() {
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-2">
-          {/* Reachable on mobile too, where the sidebar renders inside a Sheet. */}
-          <SidebarTrigger />
-          {/* `ms-auto` (logical, so RTL flips with the document) pushes the
-              toggle to the far end of the header. */}
-          <ModeToggle size="icon-sm" className="ms-auto" />
-        </header>
         <div className="flex flex-1 flex-col gap-4 p-4">
           <Outlet />
         </div>

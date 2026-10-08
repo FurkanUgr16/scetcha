@@ -29,12 +29,43 @@ Do not say "I know TanStack" — the rules files hold the project-specific decis
 If a rule conflicts with what you were about to write, follow the rule and flag the
 conflict to the user.
 
+## REQUIRED: React Flow / xyflow — look it up, never remember it
+
+Any change that touches a flow canvas — code that imports `@xyflow/react` (or the old
+`reactflow` package): `<ReactFlow />`, nodes, edges, handles, `MiniMap` / `Controls` /
+`Background`, viewport, `useReactFlow`, custom node/edge types, whiteboard features —
+requires reading [`.pi/skills/xyflow-react/SKILL.md`](.pi/skills/xyflow-react/SKILL.md)
+**before** writing code.
+
+**Your training data is not a valid source for React Flow.** The library renames public API
+between versions (v11 → v12 renamed ~20 things, e.g. `onEdgeUpdate` → `onReconnect`,
+`parentNode` → `parentId`, `nodeInternals` → `nodeLookup`) and keeps adding APIs that never
+existed in your weights — `@xyflow/react@12.12.0` exports
+`experimental_useOnNodesChangeMiddleware` / `experimental_useOnEdgesChangeMiddleware`, which
+are not mentioned anywhere in the published docs. Every prop, hook, type, util, store selector and CSS
+class you use must come from a source you opened **in this session**, in this order:
+
+1. **Full docs dump** — `curl -fsSL https://reactflow.dev/llms-full.txt` (every docs page as one
+   markdown file) and `https://reactflow.dev/llms.txt` (title → URL index). Grep them, never
+   read them whole; the `rf` / `awk` single-page recipe is in the skill. No docs cache in this
+   repo on purpose — a stale cache is just someone else's training data.
+2. **Single page** — `fetch_content` on the matching `https://reactflow.dev/...` URL.
+3. **Installed package** — `node_modules/@xyflow/react/dist/esm/` (`grep -n "^export" index.d.ts`
+   is the whole public surface; then `types/` and `hooks/`) or
+   <https://github.com/xyflow/xyflow> for ground truth about the exact version installed.
+
+Then state which pages you checked. Docs beat memory; if the docs contradict a rule here, or
+are ambiguous, say so instead of guessing. `@xyflow/react` is not a dependency yet — when it
+is needed, `bun add @xyflow/react` and diff what you write against the changelog at
+<https://github.com/xyflow/xyflow/blob/main/packages/react/CHANGELOG.md>.
+
 ## Other skills in `.pi/skills/`
 
 Load on demand, same pattern: `shadcn/`, `neon/`, `neon-postgres/`,
 `neon-object-storage/`, `better-auth-best-practices/`,
 `better-auth-security-best-practices/`, `email-and-password-best-practices/`,
-`create-auth/`.
+`create-auth/`. (`xyflow-react/` is written by hand, not installed from a registry, so it has
+no `skills-lock.json` entry — see its own section above.)
 
 ## Project stack
 
@@ -47,3 +78,6 @@ Load on demand, same pattern: `shadcn/`, `neon/`, `neon-postgres/`,
 - TanStack Query wiring lives in `src/integrations/tanstack-query/`; context typed in
   `src/routes/__root.tsx`.
 - Keep dependencies minimal — add a package only when the task actually needs it.
+- Flow canvas: `@xyflow/react` (v12 API, `import { ReactFlow } from '@xyflow/react'`). Not
+  installed yet; when it is, its docs are fetched live from reactflow.dev — see the section
+  above.
