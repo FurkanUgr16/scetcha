@@ -72,7 +72,7 @@ export function AppSidebar({
               </SidebarMenuItem>
             </SidebarMenu>
 
-            <SidebarTrigger className="size-8 shrink-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-7 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent" />
+            <SidebarTrigger className="size-8 shrink-0 group-data-[collapsible=icon]:mt-2 group-data-[collapsible=icon]:size-7 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent" />
           </div>
         </SidebarHeader>
 

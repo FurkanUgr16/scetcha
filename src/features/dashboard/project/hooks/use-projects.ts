@@ -1,8 +1,6 @@
 import {
-  keepPreviousData,
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
@@ -23,8 +21,6 @@ export const projectsOptions = queryOptions({
   queryKey: ['projects'],
   queryFn: () => getProjectsServerFn(),
 })
-
-const PER_PAGE_STALE_TIME = 30_000
 
 const queryKeys = {
   all: ['projects'] as const,

@@ -1,6 +1,6 @@
 import { db } from '#/db'
 import { projects, type Project } from '#/db/schema'
-import { and, eq, desc, asc, ilike, count } from 'drizzle-orm'
+import { and, eq, desc, ilike, count } from 'drizzle-orm'
 import { type PaginationParams } from './params'
 
 /**
@@ -65,7 +65,7 @@ export async function getProjectsPerPage({
       .select()
       .from(projects)
       .where(where)
-      .orderBy(asc(projects.createdAt))
+      .orderBy(desc(projects.createdAt))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
 

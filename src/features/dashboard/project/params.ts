@@ -1,9 +1,4 @@
-import {
-  parseAsInteger,
-  parseAsString,
-  createLoader,
-  type inferParserType,
-} from 'nuqs'
+import { parseAsInteger, parseAsString, type inferParserType } from 'nuqs'
 
 import { z } from 'zod'
 

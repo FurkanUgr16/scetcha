@@ -30,7 +30,7 @@ export const Route = createFileRoute('/_dashboard/dashboard/')({
 function RouteComponent() {
   const [params, setParams] = useQueryStates(paginationParams)
 
-  const { search, onSearch } = useSearch({ params, setParams })
+  const { search, onSearchChange } = useSearch({ params, setParams })
 
   const {
     data: { page, projects, totalPages },
@@ -44,20 +44,20 @@ function RouteComponent() {
         <h1 className="text-2xl font-semibold m-4">Your Projects</h1>
         <ProjectSearch
           value={search}
-          onChange={onSearch}
+          onChange={onSearchChange}
           placeholder="Search projects..."
         />
       </div>
       <Suspense fallback={isLoading && <ProjectCardSkeleton />}>
-        <ProjectsView projects={projects} />
-        <ProjectPagination
-          page={page}
-          totalPages={totalPages}
-          // Partial write: nuqs keeps `pageSize`/`search` as they are in the
-          // URL and the loader refetches under the new key.
-          onPageChange={() => setParams({ ...params, page })}
-          disabled={isFetching}
-        />
+        <div className="h-full w-full flex flex-col justify-between gap-2">
+          <ProjectsView projects={projects} />
+          <ProjectPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(page) => setParams({ ...params, page })}
+            disabled={isFetching}
+          />
+        </div>
       </Suspense>
     </div>
   )
