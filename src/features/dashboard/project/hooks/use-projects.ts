@@ -7,10 +7,12 @@ import {
 import { useNavigate } from '@tanstack/react-router'
 
 import { toast } from '#/components/ui/toast'
+import { DEFAULT_STALE_TIME } from '#/integrations/tanstack-query/root-provider'
 
 import {
   createProjectServerFn,
   deleteProjectServerFn,
+  getProjectByIdServerFn,
   getProjectsServerFn,
   listProjectPerPageServerFn,
   updateProjectNameServerFn,
@@ -36,34 +38,60 @@ export function useGetProjects() {
 /**
  * One page of projects, keyed by everything that changes the result set.
  *
- * `staleTime` is what makes the loader and the hook agree on one request: the
- * route loader seeds the cache, and the observer below then sees the entry as
- * fresh instead of refetching it on mount. Create / rename / delete all
- * invalidate `queryKeys.all`, which covers this key too, so the window where a
- * page can look stale is closed by mutation, not by a timer.
+ * The loader and the hook below both pass *these* options to the same cache
+ * entry, so they share one `staleTime`: the loader seeds the cache, the observer
+ * then finds the entry fresh and does not refetch on mount. That shared
+ * freshness is also what keeps `isFetching` — and any markup built from it —
+ * identical on the server render and the hydration render
+ * (`DEFAULT_STALE_TIME` explains the mechanism).
+ *
+ * Create / rename / delete all invalidate `queryKeys.all`, which covers this key
+ * too, so the window where a page can look stale is closed by mutation, not by a
+ * timer.
  */
 export const projectPerPageOptions = (params: PaginationParams) => {
   return queryOptions({
     queryKey: queryKeys.perPage(params),
     queryFn: () => listProjectPerPageServerFn({ data: params }),
+    staleTime: DEFAULT_STALE_TIME,
   })
 }
 
 /**
- * The page for `params`, keeping the previous page on screen while the next one
- * loads.
+ * One project by id — the editor route's entry in the same cache.
  *
- * Deliberately `useQuery` and not `useSuspenseQuery`: `useSuspenseQuery` forces
- * `placeholderData: undefined` (see its options type), so on every page or
- * search change it would suspend, unmount the grid and the pagination bar, and
- * hand control to the `<Suspense>` fallback — the flash this used to produce.
- * `keepPreviousData` leaves the previous result rendered (`isPlaceholderData`
- * while the new key is in flight), which is the pagination pattern in
- * `perf-placeholder-data`.
+ * The `/dashboard/project/$projectId` loader awaits *these* options, so the row
+ * is in the cache before the shell mounts: the canvas reads it through the same
+ * factory instead of starting a second request (`load-ensure-query-data`,
+ * `qk-factory-pattern`). One `staleTime` on both sides of that handover, for the
+ * reason `projectPerPageOptions` spells out — the loader's entry is still fresh
+ * at hydration, so neither render reports `isFetching`.
  *
- * `data` is therefore `undefined` until the first result lands; the loader
- * normally seeds it before this renders, so callers only need it as a skeleton
- * guard.
+ * A wrong or foreign id is not a nullable read. `getProjectById` filters by the
+ * session owner and throws `Project not found`, and the loader lets that escape
+ * to the route's error boundary rather than swallowing it
+ * (`load-error-handling`); rename/delete invalidate `queryKeys.all`, which
+ * covers this key too.
+ */
+export const projectByIdOptions = (projectId: string) => {
+  return queryOptions({
+    queryKey: queryKeys.id(projectId),
+    queryFn: () => getProjectByIdServerFn({ data: { projectId } }),
+    staleTime: DEFAULT_STALE_TIME,
+  })
+}
+
+/**
+ * The page for `params`.
+ *
+ * `useSuspenseQuery` always suspends while the key it observes has no data, so a
+ * page / page-size / search change unmounts the grid and the pagination bar and
+ * hands over to the surrounding `<Suspense>` fallback — `placeholderData:
+ * keepPreviousData` (the "previous page stays on screen while the next one
+ * loads" pattern, `perf-placeholder-data`) is not available here because
+ * `useSuspenseQuery` forces it to `undefined`. Getting that behaviour means
+ * switching this to `useQuery` and guarding `data === undefined` at the call
+ * site; until then `data` is always defined when this returns.
  */
 export function useGetProjectsPerPage(params: PaginationParams) {
   return useSuspenseQuery(projectPerPageOptions(params))
