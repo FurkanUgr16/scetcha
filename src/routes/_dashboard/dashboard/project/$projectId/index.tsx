@@ -1,8 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-
-import { Spinner } from '#/components/ui/spinner'
 import { ProjectShell } from '#/features/dashboard/components/project-shell'
+import {
+  ProjectError,
+  ProjectNotFound,
+} from '#/features/dashboard/components/project-error'
 import { projectByIdOptions } from '#/features/dashboard/project/hooks/use-projects'
+import { ProjectLoading } from '#/features/dashboard/components/project-loading'
 
 /**
  * Project editor. The route stays a mount point — the canvas/right-sidebar
@@ -18,6 +21,13 @@ import { projectByIdOptions } from '#/features/dashboard/project/hooks/use-proje
  * the cache under `projectByIdOptions`' key, which is where the canvas picks it
  * up when it stops being a placeholder — no second request, no loader return
  * value to keep in sync (`load-ensure-query-data`, `pf-query-method`).
+ *
+ * `errorComponent`/`notFoundComponent` stay in the shell rather than falling
+ * through to `GlobalError` / the root `NotFound` on purpose: the failure is
+ * about *one board*, so it gets an explanation that names the id, an action that
+ * fits ("Back to projects" for an id that will never resolve), and it renders
+ * inside the dashboard sidebar instead of replacing the document
+ * (`err-not-found`, `load-error-handling`).
  */
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
@@ -26,7 +36,9 @@ export const Route = createFileRoute(
     await queryClient.query(projectByIdOptions(params.projectId))
   },
   component: RouteComponent,
-  pendingComponent: RoutePending,
+  pendingComponent: ProjectLoading,
+  errorComponent: ProjectError,
+  notFoundComponent: ProjectNotFound,
 })
 
 /**
@@ -48,16 +60,6 @@ export const Route = createFileRoute(
  * The visible cases are therefore a cold/direct visit that waits on the database
  * and a slow connection — exactly when a spinner is worth drawing.
  */
-function RoutePending() {
-  return (
-    <div className="flex flex-1 items-center justify-center p-6">
-      <div className="text-muted-foreground flex items-center gap-2">
-        <Spinner className="size-5" />
-        <span className="text-sm">Loading workflow</span>
-      </div>
-    </div>
-  )
-}
 
 function RouteComponent() {
   const { projectId } = Route.useParams()
