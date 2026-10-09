@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { IconCategory, IconFolderX, IconPlus } from '@tabler/icons-react'
+import { format } from 'date-fns'
 
 import { Button } from '#/components/ui/button'
 import { Card, CardHeader } from '#/components/ui/card'
@@ -16,8 +17,6 @@ import { Spinner } from '#/components/ui/spinner'
 import { useCreateProject } from '#/features/dashboard/project/hooks/use-projects'
 
 import type { Project } from '#/db/schema'
-
-const dateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -41,11 +40,11 @@ function ProjectCard({ project }: { project: Project }) {
         </p>
         <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <time dateTime={project.createdAt.toISOString()}>
-            Created: {dateFormatter.format(project.createdAt)}
+            Created: {format(project.createdAt, 'dd/MM/yyyy')}
           </time>
           <span aria-hidden>·</span>
           <time dateTime={project.updatedAt.toISOString()}>
-            Updated: {dateFormatter.format(project.updatedAt)}
+            Updated: {format(project.updatedAt, 'dd/MM/yyyy')}
           </time>
         </div>
       </div>

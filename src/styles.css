@@ -3,6 +3,9 @@
 @plugin '@tailwindcss/typography';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+/* React Flow base + default styles. Must load after `tailwindcss` (and after the
+ * shadcn preflight) so Tailwind's reset does not win over the canvas styles. */
+@import '@xyflow/react/dist/style.css';
 @import '@fontsource-variable/dm-sans';
 
 @custom-variant dark (&:is(.dark *));

@@ -17,7 +17,7 @@ import { RightSidebar } from './right-sidebar'
  * `flex-basis` in SSR and on the client, so nothing moves during hydration
  * (`ssr-hydration-safety`).
  */
-const SIDEBAR_DEFAULT_SIZE = '20rem'
+const SIDEBAR_DEFAULT_SIZE = '16rem'
 
 /** Narrowest the sidebar can be dragged — below this it stops being usable. */
 const SIDEBAR_MIN_SIZE = '14rem'
