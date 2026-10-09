@@ -81,3 +81,9 @@ no `skills-lock.json` entry — see its own section above.)
 - Flow canvas: `@xyflow/react` (v12 API, `import { ReactFlow } from '@xyflow/react'`). Not
   installed yet; when it is, its docs are fetched live from reactflow.dev — see the section
   above.
+
+<!-- TRIGGER.DEV SKILLS START -->
+## Trigger.dev agent skills
+
+This project has Trigger.dev agent skills installed in `.agents/skills/`. Before writing or changing Trigger.dev code (background tasks, scheduled tasks, realtime, or chat.agent AI agents), load the most relevant skill: `trigger-authoring-chat-agent`, `trigger-authoring-tasks`, `trigger-chat-agent-advanced`, `trigger-cost-savings`, `trigger-getting-started`, `trigger-realtime-and-frontend`.
+<!-- TRIGGER.DEV SKILLS END -->
