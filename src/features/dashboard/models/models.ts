@@ -1,6 +1,6 @@
 type ImageModelProvider =
   'google' | 'openai' | 'black-forest-labs' | 'bytedance' | 'grok'
-type VideoModelProvider = 'google' | 'bytedance' | 'kwaivgi'
+type VideoModelProvider = 'google'
 
 type Provider = ImageModelProvider | VideoModelProvider
 type ModelId = `${string}/${string}`
@@ -9,12 +9,11 @@ type AspectRatio = `${number}:${number}` | `${number}x${number}`
 
 type ImageResolution =
   '1K' | '2K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '3k' | '4k'
-type VideoResolution = '480p' | '720p' | '1080p' | '4k'
+type VideoResolution = '360p' | '480p' | '720p' | '1080p' | '4k'
 type Resolution = ImageResolution | VideoResolution
 type Quality = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'auto'
 
 type Duration = { values: number[] } | { min: number; max: number }
-type ImageInput = 'string[]' | 'string'
 
 type Pricing = {
   base: number
@@ -24,6 +23,7 @@ type Pricing = {
       resoltion?: Resolution
       quality?: Quality
       duration?: Duration
+      hasAudio?: boolean
     }
     price?: number
   }[]
@@ -38,7 +38,6 @@ type BaseModelDefinition = {
     resolution?: readonly Resolution[]
     quality?: readonly Quality[]
     duration?: Duration
-    imageInput?: ImageInput
   }
   pricing: Pricing
 }
@@ -61,7 +60,6 @@ export const supportedImageModels = [
     modelType: 'image',
     modelProvider: 'google',
     input: {
-      imageInput: 'string[]',
       aspectRatio: [
         '1:1',
         '1:4',
@@ -96,7 +94,6 @@ export const supportedImageModels = [
     modelType: 'image',
     modelProvider: 'google',
     input: {
-      imageInput: 'string[]',
       aspectRatio: [
         '1:1',
         '1:4',
@@ -146,7 +143,6 @@ export const supportedImageModels = [
         '9:16',
         '16:9',
       ],
-      imageInput: 'string[]',
     },
     pricing: {
       base: 0.034,
@@ -160,7 +156,7 @@ export const supportedImageModels = [
     modelType: 'image',
     input: {
       resolution: ['1K', '2K', '4K'],
-      imageInput: 'string[]',
+
       aspectRatio: [
         '1:1',
         '2:3',
@@ -190,7 +186,6 @@ export const supportedImageModels = [
     modelProvider: 'google',
     modelType: 'image',
     input: {
-      imageInput: 'string[]',
       aspectRatio: [
         '1:1',
         '2:3',
@@ -236,7 +231,6 @@ export const supportedImageModels = [
         '3840x2160',
         '2160x3840',
       ],
-      imageInput: 'string[]',
     },
     pricing: {
       base: 1,
@@ -277,7 +271,6 @@ export const supportedImageModels = [
         '3840x2160',
         '2160x3840',
       ],
-      imageInput: 'string[]',
     },
     pricing: {
       base: 1,
@@ -318,7 +311,6 @@ export const supportedImageModels = [
         '3840x2160',
         '2160x3840',
       ],
-      imageInput: 'string[]',
     },
     pricing: {
       base: 1,
@@ -356,7 +348,6 @@ export const supportedImageModels = [
         '1:2',
         '9:21',
       ],
-      imageInput: 'string[]',
     },
     pricing: {
       base: 1,
@@ -378,17 +369,7 @@ export const supportedImageModels = [
     modelProvider: 'bytedance',
     input: {
       resolution: ['2k', '3k'],
-      aspectRatio: [
-        '1:1',
-        '4:3',
-        '3:4',
-        '16:9',
-        ' 9:16',
-        '3:2',
-        ' 2:3',
-        '21:9',
-      ],
-      imageInput: 'string[]',
+      aspectRatio: ['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3', '21:9'],
     },
     pricing: {
       base: 0.035,
@@ -419,7 +400,6 @@ export const supportedImageModels = [
         '20:9',
         '9:20',
       ],
-      imageInput: 'string',
     },
     pricing: {
       base: 0.04,
@@ -449,7 +429,6 @@ export const supportedImageModels = [
         '20:9',
         '9:20',
       ],
-      imageInput: 'string',
     },
     pricing: {
       base: 0.02,
@@ -459,8 +438,68 @@ export const supportedImageModels = [
 ] as const satisfies readonly ImageModelDefiniton[]
 
 // TODO: add video models
-export const supportedVideoModels =
-  [] as const satisfies readonly VideoModelDefinition[]
+export const supportedVideoModels = [
+  // google
+  {
+    id: 'google/veo-3.1',
+    label: 'Veo 3.1',
+    modelProvider: 'google',
+    modelType: 'video',
+    input: {
+      aspectRatio: ['16:9', '9:16'],
+      duration: { values: [4, 6, 8] },
+      resolution: ['720p', '1080p'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { hasAudio: true }, price: 0.4 },
+        { options: { hasAudio: false }, price: 0.2 },
+      ],
+    },
+  },
+  {
+    id: 'google/veo-3.1-fast',
+    label: 'Veo 3.1 Fast',
+    modelProvider: 'google',
+    modelType: 'video',
+    input: {
+      aspectRatio: ['16:9', '9:16'],
+      duration: { values: [4, 6, 8] },
+      resolution: ['720p', '1080p'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { hasAudio: true }, price: 0.15 },
+        { options: { hasAudio: false }, price: 0.1 },
+      ],
+    },
+  },
+  {
+    id: 'google/gemini-omni-1.1',
+    label: 'Gemini Omni 1.1',
+    modelProvider: 'google',
+    modelType: 'video',
+    input: {
+      resolution: ['360p', '720p', '1080p', '4k'],
+      aspectRatio: ['16:9', '9:16'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { resoltion: '360p' }, price: 0.05 },
+        { options: { resoltion: '720p' }, price: 0.15 },
+        { options: { resoltion: '1080p' }, price: 0.23 },
+        { options: { resoltion: '4k' }, price: 0.45 },
+      ],
+    },
+  },
+  // TODO: add more video model
+] as const satisfies readonly VideoModelDefinition[]
 
 export const supportedModels = [
   ...supportedImageModels,
@@ -506,5 +545,7 @@ type VideoModelIdByProvider<P extends VideoModelProvider> = Extract<
 >['id']
 
 export const DEFAULT_VIDEO_MODEL_PER_PROVIDER: {
-  [P in VideoModelProvider]?: VideoModelIdByProvider<P>
-} = {}
+  [P in VideoModelProvider]: VideoModelIdByProvider<P>
+} = {
+  google: 'google/veo-3.1',
+}
