@@ -8,7 +8,7 @@ type ModelId = `${string}/${string}`
 type AspectRatio = `${number}:${number}` | `${number}x${number}`
 
 type ImageResolution =
-  '1K' | '2K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '4k'
+  '1K' | '2K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '3k' | '4k'
 type VideoResolution = '480p' | '720p' | '1080p' | '4k'
 type Resolution = ImageResolution | VideoResolution
 type Quality = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'auto'
@@ -54,6 +54,7 @@ type VideoModelDefinition = BaseModelDefinition & {
 type ModelDefinition = ImageModelDefiniton | VideoModelDefinition
 
 export const supportedImageModels = [
+  //google
   {
     id: 'google/nano-banana-2.1',
     label: 'Nano Banana 2.1',
@@ -208,6 +209,7 @@ export const supportedImageModels = [
       unit: 'image',
     },
   },
+  // openai
   {
     id: 'openai/gpt-image-2.5-flare',
     label: 'Gpt Image 2.5 Flare',
@@ -329,6 +331,7 @@ export const supportedImageModels = [
       ],
     },
   },
+  //black forest
   {
     id: 'black-forest-labs/flux-3-image',
     label: 'Flux 3 Image',
@@ -367,7 +370,92 @@ export const supportedImageModels = [
       ],
     },
   },
-  // TODO: add bytedance and grok image models
+  // bytedance
+  {
+    id: 'bytedance/seedream-5-lite',
+    label: 'Seedream 5 Lite',
+    modelType: 'image',
+    modelProvider: 'bytedance',
+    input: {
+      resolution: ['2k', '3k'],
+      aspectRatio: [
+        '1:1',
+        '4:3',
+        '3:4',
+        '16:9',
+        ' 9:16',
+        '3:2',
+        ' 2:3',
+        '21:9',
+      ],
+      imageInput: 'string[]',
+    },
+    pricing: {
+      base: 0.035,
+      unit: 'image',
+    },
+  },
+  //grok
+  {
+    id: 'xai/grok-imagine-image-2',
+    label: 'Grok Imagine Image 2',
+    modelProvider: 'grok',
+    modelType: 'image',
+    input: {
+      quality: ['low', 'medium'],
+      resolution: ['1k', '2k'],
+      aspectRatio: [
+        '1:1',
+        '16:9',
+        '9:16',
+        '4:3',
+        '3:4',
+        '3:2',
+        '2:3',
+        '2:1',
+        '1:2',
+        '19.5:9',
+        '9:19.5',
+        '20:9',
+        '9:20',
+      ],
+      imageInput: 'string',
+    },
+    pricing: {
+      base: 0.04,
+      unit: 'image',
+    },
+  },
+  {
+    id: 'xai/grok-imagine-image',
+    label: 'Grok Imagine Image',
+    modelProvider: 'grok',
+    modelType: 'image',
+    input: {
+      quality: ['low', 'medium'],
+      resolution: ['1k', '2k'],
+      aspectRatio: [
+        '1:1',
+        '16:9',
+        '9:16',
+        '4:3',
+        '3:4',
+        '3:2',
+        '2:3',
+        '2:1',
+        '1:2',
+        '19.5:9',
+        '9:19.5',
+        '20:9',
+        '9:20',
+      ],
+      imageInput: 'string',
+    },
+    pricing: {
+      base: 0.02,
+      unit: 'image',
+    },
+  },
 ] as const satisfies readonly ImageModelDefiniton[]
 
 // TODO: add video models
@@ -380,6 +468,9 @@ export const supportedModels = [
 ] as const satisfies readonly ModelDefinition[]
 
 type SupportedModel = (typeof supportedModels)[number]
+
+type SupportedImageModel = (typeof supportedImageModels)[number]
+type SupportedVideoModel = (typeof supportedVideoModels)[number]
 
 export type SupportedModelId = SupportedModel['id']
 
@@ -394,15 +485,26 @@ export function filteredModelByProvider<P extends Provider>(provider: P) {
   )
 }
 
-type ModelIdByProvider<P extends Provider> = Extract<
-  SupportedModel,
+type ImageModelIdByProvider<P extends ImageModelProvider> = Extract<
+  SupportedImageModel,
   { modelProvider: P }
 >['id']
 
-export const DEFAULT_MODEL_PER_PROVIDER: {
-  [P in Provider]?: ModelIdByProvider<P>
+export const DEFAULT_IMAGE_MODEL_PER_PROVIDER: {
+  [P in ImageModelProvider]: ImageModelIdByProvider<P>
 } = {
   google: 'google/nano-banana-2.1',
   openai: 'openai/gpt-image-2.5-flare',
   'black-forest-labs': 'black-forest-labs/flux-3-image',
+  bytedance: 'bytedance/seedream-5-lite',
+  grok: 'xai/grok-imagine-image-2',
 }
+
+type VideoModelIdByProvider<P extends VideoModelProvider> = Extract<
+  SupportedVideoModel,
+  { modelProvider: P }
+>['id']
+
+export const DEFAULT_VIDEO_MODEL_PER_PROVIDER: {
+  [P in VideoModelProvider]?: VideoModelIdByProvider<P>
+} = {}
