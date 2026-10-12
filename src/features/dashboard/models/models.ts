@@ -1,6 +1,7 @@
 type ImageModelProvider =
   'google' | 'openai' | 'black-forest-labs' | 'bytedance' | 'grok'
-type VideoModelProvider = 'google'
+type VideoModelProvider =
+  'google' | 'alibaba' | 'kwaivgi' | 'grok' | 'bytedance'
 
 type Provider = ImageModelProvider | VideoModelProvider
 type ModelId = `${string}/${string}`
@@ -10,6 +11,7 @@ type AspectRatio = `${number}:${number}` | `${number}x${number}`
 type ImageResolution =
   '1K' | '2K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '3k' | '4k'
 type VideoResolution = '360p' | '480p' | '720p' | '1080p' | '4k'
+type Mode = 'standard' | 'pro' | '4k' | 'std'
 type Resolution = ImageResolution | VideoResolution
 type Quality = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'auto'
 
@@ -24,6 +26,8 @@ type Pricing = {
       quality?: Quality
       duration?: Duration
       hasAudio?: boolean
+      mode?: Mode
+      isVideoInput?: boolean
     }
     price?: number
   }[]
@@ -38,6 +42,9 @@ type BaseModelDefinition = {
     resolution?: readonly Resolution[]
     quality?: readonly Quality[]
     duration?: Duration
+    mode?: Mode[]
+    hasAudio?: boolean
+    isVideoInput?: boolean
   }
   pricing: Pricing
 }
@@ -449,6 +456,7 @@ export const supportedVideoModels = [
       aspectRatio: ['16:9', '9:16'],
       duration: { values: [4, 6, 8] },
       resolution: ['720p', '1080p'],
+      hasAudio: true,
     },
     pricing: {
       base: 1,
@@ -468,6 +476,7 @@ export const supportedVideoModels = [
       aspectRatio: ['16:9', '9:16'],
       duration: { values: [4, 6, 8] },
       resolution: ['720p', '1080p'],
+      hasAudio: true,
     },
     pricing: {
       base: 1,
@@ -498,6 +507,412 @@ export const supportedVideoModels = [
       ],
     },
   },
+  // alibaba
+  {
+    id: 'alibaba/wan-3-prime',
+    label: 'Wan 3 Prime',
+    modelProvider: 'alibaba',
+    modelType: 'video',
+    input: {
+      aspectRatio: ['16:9', '9:16', '1:1', '4:3', '3:4'],
+      duration: { min: 2, max: 30 },
+      resolution: ['480p', '720p', '1080p'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { resoltion: '480p' }, price: 0.068 },
+        { options: { resoltion: '480p' }, price: 0.14 },
+        { options: { resoltion: '480p' }, price: 0.28 },
+      ],
+    },
+  },
+  {
+    id: 'alibaba/wan-3',
+    label: 'Wan 3',
+    modelProvider: 'alibaba',
+    modelType: 'video',
+    input: {
+      aspectRatio: ['16:9', '9:16', '1:1', '4:3', '3:4'],
+      duration: { min: 2, max: 30 },
+      resolution: ['480p', '720p', '1080p'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { resoltion: '480p' }, price: 0.025 },
+        { options: { resoltion: '480p' }, price: 0.05 },
+        { options: { resoltion: '480p' }, price: 0.1 },
+      ],
+    },
+  },
+  {
+    id: 'alibaba/happyhorse-1.1',
+    label: 'Happy Horse 1.1',
+    modelProvider: 'alibaba',
+    modelType: 'video',
+    input: {
+      duration: { values: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+      resolution: ['720p', '1080p'],
+      aspectRatio: ['16:9', '9:16', '1:1', '4:3', '3:4'],
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { resoltion: '720p' }, price: 0.14 },
+        { options: { resoltion: '1080p' }, price: 0.18 },
+      ],
+    },
+  },
+
+  //kwaivgi
+  {
+    id: 'kwaivgi/kling-v3-video',
+    label: 'Kling V3 Video',
+    modelProvider: 'kwaivgi',
+    modelType: 'video',
+    input: {
+      mode: ['standard', 'pro', '4k'],
+      duration: { min: 3, max: 15 },
+      aspectRatio: ['16:9', '9:16', '1:1'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { mode: 'standard', hasAudio: false },
+          price: 0.168,
+        },
+        {
+          options: { mode: 'standard', hasAudio: true },
+          price: 0.252,
+        },
+        {
+          options: { mode: 'pro', hasAudio: false },
+          price: 0.224,
+        },
+        {
+          options: { mode: 'standard', hasAudio: true },
+          price: 0.336,
+        },
+        {
+          options: { mode: 'pro' },
+          price: 0.42,
+        },
+      ],
+    },
+  },
+  {
+    id: 'kwaivgi/kling-v3-omni-video',
+    label: 'Kling V3 Omni Video',
+    modelProvider: 'kwaivgi',
+    modelType: 'video',
+    input: {
+      mode: ['standard', 'pro', '4k'],
+      duration: { min: 3, max: 15 },
+      aspectRatio: ['16:9', '9:16', '1:1'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { mode: 'standard', hasAudio: false },
+          price: 0.168,
+        },
+        {
+          options: { mode: 'standard', hasAudio: true },
+          price: 0.224,
+        },
+        {
+          options: { mode: 'pro', hasAudio: false },
+          price: 0.224,
+        },
+        {
+          options: { mode: 'standard', hasAudio: true },
+          price: 0.28,
+        },
+        {
+          options: { mode: 'pro' },
+          price: 0.42,
+        },
+      ],
+    },
+  },
+  {
+    id: 'kwaivgi/kling-o1',
+    label: 'Kling O1',
+    modelProvider: 'kwaivgi',
+    modelType: 'video',
+    input: {
+      mode: ['std', 'pro'],
+      duration: { values: [3, 4, 5, 6, 7, 8, 9, 10] },
+      aspectRatio: ['16:9', '9:16', '1:1'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { mode: 'std', isVideoInput: false },
+          price: 0.084,
+        },
+        {
+          options: { mode: 'std', isVideoInput: true },
+          price: 0.126,
+        },
+        {
+          options: { mode: 'pro', isVideoInput: false },
+          price: 0.112,
+        },
+        {
+          options: { mode: 'pro', isVideoInput: true },
+          price: 0.168,
+        },
+      ],
+    },
+  },
+  {
+    id: 'kwaivgi/kling-v2.6',
+    label: 'Kling V2.6 Pro',
+    modelProvider: 'kwaivgi',
+    modelType: 'video',
+    input: {
+      duration: { values: [5, 10] },
+      aspectRatio: ['16:9', '9:16', '1:1'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        { options: { hasAudio: false }, price: 0.07 },
+        { options: { hasAudio: true }, price: 0.14 },
+      ],
+    },
+  },
+
+  // grok
+  {
+    id: 'xai/grok-imagine-video-1.5',
+    label: 'Grok Imagine Video 1.5',
+    modelProvider: 'grok',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 15 },
+      aspectRatio: ['16:9', '4:3', '1:1', '9:16', '3:4', '3:2', '2:3'],
+      resolution: ['720p', '480p'],
+    },
+    pricing: {
+      base: 0.08,
+      unit: 'second',
+    },
+  },
+  {
+    id: 'xai/grok-imagine-r2v',
+    label: 'Grok Imagine R2V',
+    modelProvider: 'grok',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 10 },
+      aspectRatio: ['16:9', '4:3', '1:1', '9:16', '3:4', '3:2', '2:3'],
+      resolution: ['720p', '480p'],
+    },
+    pricing: {
+      base: 0.05,
+      unit: 'second',
+    },
+  },
+  {
+    id: 'xai/grok-imagine-video-extension',
+    label: 'Grok Imagine Video Extension',
+    modelProvider: 'grok',
+    modelType: 'video',
+    input: {
+      duration: { min: 2, max: 10 },
+    },
+    pricing: {
+      base: 0.05,
+      unit: 'second',
+    },
+  },
+  {
+    id: 'xai/grok-imagine-video',
+    label: 'Grok Imagine Video',
+    modelProvider: 'grok',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 15 },
+      aspectRatio: ['16:9', '4:3', '1:1', '9:16', '3:4', '3:2', '2:3'],
+      resolution: ['720p', '480p'],
+    },
+    pricing: {
+      base: 0.05,
+      unit: 'second',
+    },
+  },
+
+  // bytedance
+  {
+    id: 'bytedance/seedance-2.5',
+    label: 'Seedance 2.5',
+    modelProvider: 'bytedance',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 30 },
+      resolution: ['480p', '720p'],
+      aspectRatio: ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { resoltion: '480p', isVideoInput: false },
+          price: 0.1028,
+        },
+        {
+          options: { resoltion: '480p', isVideoInput: true },
+          price: 0.4304,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: false },
+          price: 0.2312,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: true },
+          price: 0.9676,
+        },
+      ],
+    },
+  },
+  {
+    id: 'bytedance/seedance-2.0',
+    label: 'Seedance 2.0',
+    modelProvider: 'bytedance',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 15 },
+      resolution: ['480p', '720p', '1080p', '4k'],
+      aspectRatio: ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9', '9:21'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { resoltion: '480p', isVideoInput: false },
+          price: 0.08,
+        },
+        {
+          options: { resoltion: '480p', isVideoInput: true },
+          price: 0.1,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: false },
+          price: 0.18,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: true },
+          price: 0.22,
+        },
+        {
+          options: { resoltion: '1080p', isVideoInput: false },
+          price: 0.45,
+        },
+        {
+          options: { resoltion: '1080p', isVideoInput: true },
+          price: 0.55,
+        },
+        {
+          options: { resoltion: '4k', isVideoInput: false },
+          price: 1,
+        },
+        {
+          options: { resoltion: '4k', isVideoInput: true },
+          price: 1.25,
+        },
+      ],
+    },
+  },
+  {
+    id: 'bytedance/seedance-2.0-fast',
+    label: 'Seedance 2.0 Fast',
+    modelProvider: 'bytedance',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 15 },
+      resolution: ['480p', '720p'],
+      aspectRatio: ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9', '9:21'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { resoltion: '480p', isVideoInput: false },
+          price: 0.07,
+        },
+        {
+          options: { resoltion: '480p', isVideoInput: true },
+          price: 0.08,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: false },
+          price: 0.15,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: true },
+          price: 0.17,
+        },
+      ],
+    },
+  },
+  {
+    id: 'bytedance/seedance-2.0-fast',
+    label: 'Seedance 2.0 Fast',
+    modelProvider: 'bytedance',
+    modelType: 'video',
+    input: {
+      duration: { min: 1, max: 15 },
+      resolution: ['480p', '720p'],
+      aspectRatio: ['16:9', '4:3', '1:1', '3:4', '9:16', '21:9', '9:21'],
+      hasAudio: true,
+    },
+    pricing: {
+      base: 1,
+      unit: 'second',
+      multipliers: [
+        {
+          options: { resoltion: '480p', isVideoInput: false },
+          price: 0.04,
+        },
+        {
+          options: { resoltion: '480p', isVideoInput: true },
+          price: 0.05,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: false },
+          price: 0.09,
+        },
+        {
+          options: { resoltion: '720p', isVideoInput: true },
+          price: 0.11,
+        },
+      ],
+    },
+  },
+
   // TODO: add more video model
 ] as const satisfies readonly VideoModelDefinition[]
 
@@ -506,12 +921,15 @@ export const supportedModels = [
   ...supportedVideoModels,
 ] as const satisfies readonly ModelDefinition[]
 
-type SupportedModel = (typeof supportedModels)[number]
-
 type SupportedImageModel = (typeof supportedImageModels)[number]
 type SupportedVideoModel = (typeof supportedVideoModels)[number]
 
-export type SupportedModelId = SupportedModel['id']
+type SupportedModel = SupportedImageModel | SupportedVideoModel
+
+type SupportedImageModelId = SupportedImageModel['id']
+type SupportedVideoModelId = SupportedVideoModel['id']
+
+export type SupportedModelId = SupportedImageModelId | SupportedVideoModelId
 
 export type SupportedModelInput = SupportedModel['input'] & {
   prompt: string
@@ -537,7 +955,7 @@ export const DEFAULT_IMAGE_MODEL_PER_PROVIDER: {
   'black-forest-labs': 'black-forest-labs/flux-3-image',
   bytedance: 'bytedance/seedream-5-lite',
   grok: 'xai/grok-imagine-image-2',
-}
+} as const satisfies Record<string, SupportedImageModelId>
 
 type VideoModelIdByProvider<P extends VideoModelProvider> = Extract<
   SupportedVideoModel,
@@ -548,4 +966,8 @@ export const DEFAULT_VIDEO_MODEL_PER_PROVIDER: {
   [P in VideoModelProvider]: VideoModelIdByProvider<P>
 } = {
   google: 'google/veo-3.1',
-}
+  alibaba: 'alibaba/wan-3',
+  kwaivgi: 'kwaivgi/kling-v3-video',
+  grok: 'xai/grok-imagine-video-1.5',
+  bytedance: 'bytedance/seedance-2.5',
+} as const satisfies Record<string, SupportedVideoModelId>
