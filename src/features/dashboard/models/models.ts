@@ -597,11 +597,11 @@ export const supportedVideoModels = [
           price: 0.224,
         },
         {
-          options: { mode: 'standard', hasAudio: true },
+          options: { mode: 'pro', hasAudio: true },
           price: 0.336,
         },
         {
-          options: { mode: 'pro' },
+          options: { mode: '4k' },
           price: 0.42,
         },
       ],
@@ -635,11 +635,11 @@ export const supportedVideoModels = [
           price: 0.224,
         },
         {
-          options: { mode: 'standard', hasAudio: true },
+          options: { mode: 'pro', hasAudio: true },
           price: 0.28,
         },
         {
-          options: { mode: 'pro' },
+          options: { mode: '4k' },
           price: 0.42,
         },
       ],
