@@ -59,13 +59,41 @@ are ambiguous, say so instead of guessing. `@xyflow/react` is not a dependency y
 is needed, `bun add @xyflow/react` and diff what you write against the changelog at
 <https://github.com/xyflow/xyflow/blob/main/packages/react/CHANGELOG.md>.
 
+## REQUIRED: Polar.sh — look it up, never remember it
+
+Any change that talks to Polar — code importing `@polar-sh/*`, a checkout / customer portal /
+webhook route, products, subscriptions, benefits, license keys, meters, or `polar` CLI use —
+requires reading [`.pi/skills/polar/SKILL.md`](.pi/skills/polar/SKILL.md) **before** writing
+code.
+
+**Your training data is not a valid source for Polar.** Polar moved to date-based API
+versions (`Polar-Version: YYYY-MM`, quarterly releases) and a versioned SDK entrypoint, and
+that redesign is newer than your weights. Verified against `@polar-sh/sdk@1.0.2`:
+`import { Polar } from '@polar-sh/sdk'` no longer exists (the root export ships error
+classes only — it is `createPolar` from `@polar-sh/sdk/2026-10`), and there is no
+`@polar-sh/sdk/webhooks` subpath. Stale snippets are still on some *official docs pages* and
+in Polar's own agent skills, so the rule is: docs for behaviour and field meaning, the
+**installed package + the OpenAPI file of your pinned API version** for import paths,
+identifiers and payload shapes. Never write an SDK import, a `polar.<service>.<method>`
+name, a webhook payload field, or a CLI flag from memory.
+
+Docs are fetched live, never cached in the repo: `https://polar.sh/docs/llms-full.txt`
+(grep it, ~780 KB) + `https://polar.sh/docs/llms.txt` (index) +
+`https://polar.sh/docs/openapi/<version>.openapi.json` (schemas) — the `pl "<url-slug>"`
+awk recipe and the three-tier lookup order are in the skill. Polar ships official skills
+(`polar-integration`, `polar-testing`, `polar-migration`, `setup-polar`) at
+<https://github.com/polarsource/skills> for recipes and checklists — but their import
+snippets are already out of date, so tier 3 still arbitrates. State the API version +
+environment (sandbox vs prod) your code targets in every Polar summary.
+
 ## Other skills in `.pi/skills/`
 
 Load on demand, same pattern: `shadcn/`, `neon/`, `neon-postgres/`,
 `neon-object-storage/`, `better-auth-best-practices/`,
 `better-auth-security-best-practices/`, `email-and-password-best-practices/`,
-`create-auth/`. (`xyflow-react/` is written by hand, not installed from a registry, so it has
-no `skills-lock.json` entry — see its own section above.)
+`create-auth/`. (`xyflow-react/` and `polar/` are written by hand, not installed from a
+registry, so they have no `skills-lock.json` entry — see their own sections above; both are
+mirrored in `.agents/skills/` for other agents.)
 
 ## Project stack
 
@@ -81,6 +109,9 @@ no `skills-lock.json` entry — see its own section above.)
 - Flow canvas: `@xyflow/react` (v12 API, `import { ReactFlow } from '@xyflow/react'`). Not
   installed yet; when it is, its docs are fetched live from reactflow.dev — see the section
   above.
+- Billing: Polar (`@polar-sh/sdk`, versioned entrypoint `@polar-sh/sdk/<api-version>`; the
+  `@polar-sh/tanstack-start` and `@polar-sh/better-auth` adapters are the supported route
+  shapes here). Not installed yet; docs fetched live from polar.sh — see the section above.
 
 <!-- TRIGGER.DEV SKILLS START -->
 ## Trigger.dev agent skills
