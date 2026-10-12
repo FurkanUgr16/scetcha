@@ -9,7 +9,6 @@ import {
   updateProjectName,
 } from './data'
 
-import type { Project } from '#/db/schema'
 import { paginationSchema } from './params'
 import { z } from 'zod'
 /**
@@ -57,7 +56,7 @@ export const getProjectByIdServerFn = createServerFn({
       projectId: z.string(),
     }),
   )
-  .handler(async ({ context, data }): Promise<Project> => {
+  .handler(async ({ context, data }) => {
     const project = await getProjectById(context.user.id, data.projectId)
 
     return project
@@ -67,7 +66,7 @@ export const getProjectByIdServerFn = createServerFn({
  * Create an empty project and return the stored row.
  *
  * No input at all: `createProject` fills `name` with the literal the column
- * defaults to and `data` with `null`, and the owner comes from the session.
+ * defaults to and `workflow` with `null`, and the owner comes from the session.
  */
 export const createProjectServerFn = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])

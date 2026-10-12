@@ -105,10 +105,7 @@ export async function getProjectsPerPage({
  *
  * `.limit(1)` keeps the wire payload to one row.
  */
-export async function getProjectById(
-  userId: string,
-  projectId: string,
-): Promise<Project> {
+export async function getProjectById(userId: string, projectId: string) {
   const [project] = await db
     .select()
     .from(projects)
@@ -130,24 +127,21 @@ export async function getProjectById(
  * | `userId`                      | always the session user — never caller-supplied                |
  * | `name` (`text('project')`)    | `'New Project'` unless a name is passed, the same literal the |
  * |                               | column carries as `.default('New Project')`                    |
- * | `data` (`jsonb('data')`)      | always `null`                                                  |
+ * | `workflow` (`jsonb('workflow')`)| always `null`                                                  |
  * | `id` / `createdAt`/`updatedAt`| left out, so `defaultRandom` / `defaultNow` run                |
  *
- * `data` is deliberately written as `null` rather than omitted or seeded with
- * `{}`: it is a nullable `Json` column that holds the canvas, and there is no
- * canvas until the editor saves for the first time — so a fresh project always
- * reads back as `project.data === null`, one shape for the editor to handle.
+ * `workflow` is deliberately written as `null` rather than omitted or seeded with
+ * `{}`: it is a nullable `WorkflowGraph` column that holds the canvas, and there is
+ * no canvas until the editor saves for the first time — so a fresh project always
+ * reads back as `project.workflow === null`, one shape for the editor to handle.
  *
  * `.returning()` gives back the row the database actually wrote, so the caller
  * gets the real `id` and timestamps instead of reconstructing them.
  */
-export async function createProject(
-  userId: string,
-  name = 'New Project',
-): Promise<Project> {
+export async function createProject(userId: string, name = 'New Project') {
   const [created] = await db
     .insert(projects)
-    .values({ userId, name, data: null })
+    .values({ userId, name, workflow: null })
     .returning()
 
   return created
@@ -161,7 +155,7 @@ export async function createProject(
  * `updatedAt` is written by hand: unlike `user`/`session` in `#/db/schema`, the
  * `projects.updated_at` column has only `defaultNow()`, no `$onUpdate`, so a
  * rename would otherwise leave the "Updated:" date on `/dashboard` stuck at
- * creation time. `data` is untouched — renaming never edits the canvas.
+ * creation time. `workflow` is untouched — renaming never edits the canvas.
  *
  * `.returning()` gives back the row as written (post-`trim`, so the caller sees
  * the stored name rather than what was typed).

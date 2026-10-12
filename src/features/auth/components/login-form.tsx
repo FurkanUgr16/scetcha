@@ -29,6 +29,7 @@ import {
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
 import { cn } from '#/lib/utils'
+import { PAGINATION } from '#/features/dashboard/project/params'
 
 /**
  * Client-side gate before the request goes out. `minPasswordLength` mirrors
@@ -91,7 +92,15 @@ export function LoginForm({
       toast.add({ title: 'Welcome back', type: 'success' })
       // `replace`: keep /login out of history so Back does not return to a
       // form the user has already completed.
-      await navigate({ to: '/dashboard', replace: true })
+      await navigate({
+        to: '/dashboard',
+        replace: true,
+        search: {
+          page: PAGINATION.DEFAULT_PAGE,
+          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+          search: '',
+        },
+      })
     },
   })
 

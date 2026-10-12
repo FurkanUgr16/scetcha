@@ -3,7 +3,7 @@ type ImageModelProvider =
 type VideoModelProvider =
   'google' | 'alibaba' | 'kwaivgi' | 'grok' | 'bytedance'
 
-type Provider = ImageModelProvider | VideoModelProvider
+export type Provider = ImageModelProvider | VideoModelProvider
 type ModelId = `${string}/${string}`
 
 type AspectRatio = `${number}:${number}` | `${number}x${number}`
@@ -933,6 +933,7 @@ export type SupportedModelId = SupportedImageModelId | SupportedVideoModelId
 
 export type SupportedModelInput = SupportedModel['input'] & {
   prompt: string
+  additionalInput?: string[] | string
 }
 
 export function filteredModelByProvider<P extends Provider>(provider: P) {

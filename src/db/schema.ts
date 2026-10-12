@@ -1,3 +1,5 @@
+import type { Nodes } from '#/features/dashboard/nodes/nodeRegistry'
+import type { Edge } from '@xyflow/react'
 import { relations } from 'drizzle-orm'
 import {
   pgTable,
@@ -81,17 +83,6 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 )
 
-/**
- * Any value that survives a `JSON.stringify` round-trip.
- *
- * `jsonb()` columns infer as `unknown`, and `unknown` is rejected by TanStack
- * Start's return-type validation — a server function can only return values it
- * knows are serializable. Typing the column with this makes every read of
- * `project.data` serializable by construction.
- */
-export type Json =
-  string | number | boolean | null | Array<Json> | { [key: string]: Json }
-
 export const projects = pgTable(
   'projects',
   {
@@ -99,8 +90,8 @@ export const projects = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    name: text('projects').notNull().default('New Project'),
-    data: jsonb('data').$type<Json>(),
+    name: text('name').notNull().default('New Project'),
+    workflow: jsonb('workflow').$type<NodeGraph>(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -135,3 +126,24 @@ export const projectRelations = relations(projects, ({ one }) => ({
 }))
 
 export type Project = typeof projects.$inferSelect
+
+/**
+ * The canvas, as it lives in the `workflow` jsonb.
+ *
+ * `Pick` rather than `Node`/`Edge` outright: those are React Flow's *render*
+ * types, and the fields they add for rendering (`Edge.label`,
+ * `Edge.domAttributes.children` — both `ReactNode`) cannot cross the
+ * server/client boundary, so a handler returning a whole `Project` fails
+ * `ValidateSerializable` (`sf-create-server-fn`). `measured`/`dragging`/`style`
+ * are view state too — the persisted graph only keeps the fields that describe
+ * the flow itself, typed off the xyflow originals so a rename still shows up here.
+ */
+type NodeGraph = {
+  nodes: Array<Pick<Nodes, 'id' | 'type' | 'position' | 'data' | 'parentId'>>
+  edges: Array<
+    Pick<
+      Edge,
+      'id' | 'type' | 'source' | 'target' | 'sourceHandle' | 'targetHandle'
+    >
+  >
+}

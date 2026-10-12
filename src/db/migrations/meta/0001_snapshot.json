@@ -1,6 +1,6 @@
 {
-  "id": "5ed4e115-4c9a-400e-81b1-f348ebbada3f",
-  "prevId": "84759b4b-7dfe-4625-a25d-02e8415940d5",
+  "id": "aeff48a3-5ee4-46b0-82b5-99e3352e160c",
+  "prevId": "ccc14b13-0006-46d6-ab77-1029b0bf0564",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -143,15 +143,15 @@
           "primaryKey": false,
           "notNull": true
         },
-        "projects": {
-          "name": "projects",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "default": "'New Project'"
         },
-        "data": {
-          "name": "data",
+        "workflow": {
+          "name": "workflow",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
