@@ -1,7 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { Navbar } from '#/features/landing-page/components/navbar'
 import { HeroSection } from '#/features/landing-page/components/home'
+import { getSession } from '#/lib/auth.functions'
+import { PAGINATION } from '#/features/dashboard/project/params'
 
 /**
  * Public landing page. No loader on purpose: the hero and the navbar CTAs are
@@ -12,6 +14,19 @@ import { HeroSection } from '#/features/landing-page/components/home'
  */
 export const Route = createFileRoute('/')({
   component: Home,
+  beforeLoad: async () => {
+    const session = await getSession()
+
+    if (session)
+      throw redirect({
+        to: '/dashboard',
+        search: {
+          page: PAGINATION.DEFAULT_PAGE,
+          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+          search: '',
+        },
+      })
+  },
 })
 
 function Home() {
