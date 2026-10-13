@@ -23,7 +23,6 @@
  * in actually has a size to measure.
  */
 import {
-  ReactFlowProvider,
   Background,
   ReactFlow,
   addEdge,
@@ -84,25 +83,23 @@ function ProjectFlow() {
     setEdges((current) => addEdge(connection, current))
 
   return (
-    <ReactFlowProvider>
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        colorMode={theme}
-        fitView
-        fitViewOptions={{
-          padding: 0.4,
-          maxZoom: 0.8,
-        }}
-        proOptions={{
-          hideAttribution: true,
-        }}
-      >
-        <Background />
-      </ReactFlow>
-    </ReactFlowProvider>
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      colorMode={theme}
+      fitView
+      fitViewOptions={{
+        padding: 0.4,
+        maxZoom: 0.8,
+      }}
+      proOptions={{
+        hideAttribution: true,
+      }}
+    >
+      <Background />
+    </ReactFlow>
   )
 }

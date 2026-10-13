@@ -109,7 +109,7 @@ export function NavUser({
                     No `inset`: that adds `pl-9.5` to line the text up past an
                     icon column this label has no icon for, which pushed the
                     email to the right; `text-center` centers it in the popup. */}
-                <DropdownMenuLabel className="text-center">
+                <DropdownMenuLabel className="text-center truncate">
                   {user.email}
                 </DropdownMenuLabel>
               </DropdownMenuGroup>

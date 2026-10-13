@@ -6,6 +6,8 @@ import {
 } from '#/features/dashboard/components/project-error'
 import { projectByIdOptions } from '#/features/dashboard/project/hooks/use-projects'
 import { ProjectLoading } from '#/features/dashboard/components/project-loading'
+import { ReactFlowProvider } from '@xyflow/react'
+import { ProjectRunProvider } from '#/features/dashboard/project/run-project-provider'
 
 /**
  * Project editor. The route stays a mount point — the canvas/right-sidebar
@@ -64,8 +66,10 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { projectId } = Route.useParams()
   return (
-    <>
-      <ProjectShell projectId={projectId} />
-    </>
+    <ProjectRunProvider projectId={projectId}>
+      <ReactFlowProvider>
+        <ProjectShell projectId={projectId} />
+      </ReactFlowProvider>
+    </ProjectRunProvider>
   )
 }
