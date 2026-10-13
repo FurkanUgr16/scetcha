@@ -7,34 +7,6 @@ import {
 import { Canvas } from './canvas'
 import { RightSidebar } from './right-sidebar'
 
-/**
- * Default width of the right sidebar.
- *
- * Pixels, not a percentage: `react-resizable-panels` warns that percentage
- * *defaults* shift on the server ("Slight layout shift may occur when
- * server-rendering panels with percentage-based default sizes") because the
- * server cannot measure the group. A pixel default serialises to the same
- * `flex-basis` in SSR and on the client, so nothing moves during hydration
- * (`ssr-hydration-safety`).
- */
-const SIDEBAR_DEFAULT_SIZE = '16rem'
-
-/** Narrowest the sidebar can be dragged — below this it stops being usable. */
-const SIDEBAR_MIN_SIZE = '14rem'
-
-/**
- * Widest the sidebar gets, as a share of the window rather than a fixed width,
- * so the canvas always keeps the majority of the screen.
- *
- * A constraint (unlike a default) is applied after mount, when the group has a
- * measured size, so the SSR caveat above does not apply to it.
- */
-const SIDEBAR_MAX_SIZE = '50%'
-
-/**
- * Floor for the canvas — keeps a long drag from collapsing the surface the user
- * is actually working on.
- */
 const CANVAS_MIN_SIZE = '16rem'
 
 /**
@@ -65,15 +37,7 @@ export function ProjectShell({ projectId }: { projectId: string }) {
         <Canvas projectId={projectId} />
       </ResizablePanel>
       <ResizableHandle withHandle aria-label="Resize project panels" />
-      <ResizablePanel
-        id="right-sidebar"
-        defaultSize={SIDEBAR_DEFAULT_SIZE}
-        minSize={SIDEBAR_MIN_SIZE}
-        maxSize={SIDEBAR_MAX_SIZE}
-        groupResizeBehavior="preserve-pixel-size"
-      >
-        <RightSidebar />
-      </ResizablePanel>
+      <RightSidebar projectId={projectId} />
     </ResizablePanelGroup>
   )
 }
