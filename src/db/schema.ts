@@ -1,4 +1,4 @@
-import type { Nodes } from '#/features/dashboard/nodes/nodeRegistry'
+import type { NodesType } from '#/features/dashboard/nodes/nodeRegistry'
 import type { Edge } from '@xyflow/react'
 import { relations } from 'drizzle-orm'
 import {
@@ -139,7 +139,9 @@ export type Project = typeof projects.$inferSelect
  * the flow itself, typed off the xyflow originals so a rename still shows up here.
  */
 type NodeGraph = {
-  nodes: Array<Pick<Nodes, 'id' | 'type' | 'position' | 'data' | 'parentId'>>
+  nodes: Array<
+    Pick<NodesType, 'id' | 'type' | 'position' | 'data' | 'parentId'>
+  >
   edges: Array<
     Pick<
       Edge,

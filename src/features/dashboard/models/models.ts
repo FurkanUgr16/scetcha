@@ -972,3 +972,7 @@ export const DEFAULT_VIDEO_MODEL_PER_PROVIDER: {
   grok: 'xai/grok-imagine-video-1.5',
   bytedance: 'bytedance/seedance-2.5',
 } as const satisfies Record<string, SupportedVideoModelId>
+
+export const defaults = <T extends SupportedModelId>(modelId: T) => ({
+  modelId,
+})

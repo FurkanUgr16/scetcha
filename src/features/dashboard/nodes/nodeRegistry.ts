@@ -14,6 +14,7 @@ import type { Node } from '@xyflow/react'
 import {
   DEFAULT_IMAGE_MODEL_PER_PROVIDER,
   DEFAULT_VIDEO_MODEL_PER_PROVIDER,
+  defaults,
 } from '../models/index'
 import type {
   SupportedModelId,
@@ -37,9 +38,6 @@ type NodeDefinition = {
 // A node is one (output, provider) pair; `modelId` is the model it starts with and
 // `input` its option set. The full list a node offers is derived from `type`:
 // filteredModelByProvider(type's provider) filtered by type's output.
-const defaults = <T extends SupportedModelId>(modelId: T) => ({
-  modelId,
-})
 
 // output arity: an image node can return several urls, a video node returns one.
 export const nodeRegistry = {
@@ -138,4 +136,4 @@ export type NodeData = {
   output: NodeOutput
 }
 
-export type Nodes = Node<Record<SupportedModelId, NodeData>>
+export type NodesType = Node<NodeData>

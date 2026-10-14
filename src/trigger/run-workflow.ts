@@ -28,7 +28,7 @@ export const executeWorkflow = task({
     for (const id in sorted) {
       const node = byId.get(id)!
 
-      logger.log(`Running step: ${node.type}`)
+      logger.log(`Running step: ${node.data.type}`)
 
       // TODO: add replicate
     }
