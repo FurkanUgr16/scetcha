@@ -1,9 +1,9 @@
-import type { ComponentProps } from "react";
-import { Handle, type HandleProps } from "@xyflow/react";
+import type { ComponentProps } from 'react'
+import { Handle, type HandleProps } from '@xyflow/react'
 
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils'
 
-export type BaseHandleProps = HandleProps;
+export type BaseHandleProps = HandleProps
 
 export function BaseHandle({
   className,
@@ -11,14 +11,8 @@ export function BaseHandle({
   ...props
 }: ComponentProps<typeof Handle>) {
   return (
-    <Handle
-      {...props}
-      className={cn(
-        "dark:border-secondary dark:bg-secondary h-[11px] w-[11px] rounded-full border border-slate-300 bg-slate-100 transition",
-        className,
-      )}
-    >
+    <Handle {...props} className={cn(className)}>
       {children}
     </Handle>
-  );
+  )
 }
