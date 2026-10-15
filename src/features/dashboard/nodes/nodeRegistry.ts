@@ -6,6 +6,7 @@ import {
   IconBrandTiktok,
   IconBrandX,
   IconMovie,
+  IconPhotoPlus,
   type TablerIcon,
 } from '@tabler/icons-react'
 
@@ -23,16 +24,19 @@ import type {
 } from '../models/index'
 
 type ModelType = `${OutputType}-${Provider}`
+type ToolNodes = 'image-node'
 type OutputType = 'image' | 'video'
+type NodeCategory = OutputType | 'image-node'
+
 type NodeOutput = string | string[]
 
 type NodeDefinition = {
-  type: ModelType
-  modelId: SupportedModelId
+  type: ModelType | ToolNodes
+  modelId?: SupportedModelId
   description?: string
-  input: SupportedModelInput[]
+  input?: SupportedModelInput[]
   icon: TablerIcon
-  output: NodeOutput[]
+  output?: NodeOutput[]
 }
 
 // A node is one (output, provider) pair; `modelId` is the model it starts with and
@@ -125,15 +129,16 @@ export const nodeRegistry = {
       output: [],
     },
   ],
-} as const satisfies Record<OutputType, NodeDefinition[]>
+  'image-node': [{ icon: IconPhotoPlus, type: 'image-node' }],
+} as const satisfies Record<NodeCategory, NodeDefinition[]>
 
-export type NodeType = (typeof nodeRegistry)[OutputType][number]['type']
+export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
 
 export type NodeData = {
   type: NodeType
-  inputs: SupportedModelInput[]
-  outputType: OutputType
-  output: NodeOutput
+  inputs?: SupportedModelInput[]
+  outputType?: OutputType
+  output?: NodeOutput
 }
 
 export type NodesType = Node<NodeData>
