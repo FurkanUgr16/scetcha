@@ -33,6 +33,7 @@ import {
   type OnConnect,
 } from '@xyflow/react'
 import { useEffect, useState } from 'react'
+import { nodeComponents } from '../nodes/components/node-component'
 
 import { useTheme } from '#/components/theme-provider'
 
@@ -91,6 +92,7 @@ function ProjectFlow() {
       onConnect={onConnect}
       colorMode={theme}
       fitView
+      nodeTypes={nodeComponents}
       fitViewOptions={{
         padding: 0.4,
         maxZoom: 0.8,

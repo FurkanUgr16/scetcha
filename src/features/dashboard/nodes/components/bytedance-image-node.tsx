@@ -44,4 +44,4 @@ export const BytedanceImageNode = memo(() => {
   )
 })
 
-BytedanceImageNode.displayName = 'OpenaiVideoNode'
+BytedanceImageNode.displayName = 'BytedanceImageNode'

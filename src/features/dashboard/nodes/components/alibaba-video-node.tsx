@@ -44,4 +44,4 @@ export const AlibabaVideoNode = memo(() => {
   )
 })
 
-BlackForestImageNode.displayName = 'GrokImageNode'
+AlibabaVideoNode.displayName = 'AlibabaVideoNode'

@@ -44,4 +44,4 @@ export const BlackForestImageNode = memo(() => {
   )
 })
 
-BlackForestImageNode.displayName = 'GrokImageNode'
+BlackForestImageNode.displayName = 'BlackForestImageNode'

@@ -1,6 +1,28 @@
 import type { NodeType } from '../nodeRegistry'
-import { ImageNode } from './image-node'
+import {
+  AlibabaVideoNode,
+  BlackForestImageNode,
+  BytedanceImageNode,
+  BytedanceVideoNode,
+  GoogleImageNode,
+  GoogleVideoNode,
+  GrokImageNode,
+  GrokVideoNode,
+  ImageNode,
+  OpenaiImageNode,
+  KwaivgiVideoNode,
+} from '../index'
 
 export const nodeComponents = {
   'image-node': ImageNode,
-} as const satisfies Partial<Record<NodeType, React.ComponentType>>
+  'image-google': GoogleImageNode,
+  'video-google': GoogleVideoNode,
+  'image-openai': OpenaiImageNode,
+  'image-black-forest-labs': BlackForestImageNode,
+  'image-bytedance': BytedanceImageNode,
+  'image-grok': GrokImageNode,
+  'video-alibaba': AlibabaVideoNode,
+  'video-bytedance': BytedanceVideoNode,
+  'video-grok': GrokVideoNode,
+  'video-kwaivgi': KwaivgiVideoNode,
+} as const satisfies Record<NodeType, React.ComponentType>

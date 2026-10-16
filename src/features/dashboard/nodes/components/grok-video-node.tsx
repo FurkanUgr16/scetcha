@@ -44,4 +44,4 @@ export const GrokVideoNode = memo(() => {
   )
 })
 
-GrokVideoNode.displayName = 'GrokImageNode'
+GrokVideoNode.displayName = 'GrokVideoNode'
