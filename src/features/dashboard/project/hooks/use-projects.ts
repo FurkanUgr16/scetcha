@@ -81,6 +81,10 @@ export const projectByIdOptions = (projectId: string) => {
   })
 }
 
+export const useGetProjectById = (projectId: string) => {
+  return useSuspenseQuery(projectByIdOptions(projectId))
+}
+
 /**
  * The page for `params`.
  *

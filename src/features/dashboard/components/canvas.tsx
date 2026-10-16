@@ -26,15 +26,17 @@ import {
   Background,
   ReactFlow,
   addEdge,
+  applyNodeChanges,
   useEdgesState,
   useNodesState,
+  type Connection,
   type Edge,
-  type Node,
-  type OnConnect,
+  type NodeChange,
 } from '@xyflow/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { nodeComponents } from '../nodes/components/node-component'
-
+import type { NodesType } from '../nodes/nodeRegistry'
+import { useGetProjectById } from '../project/hooks/use-projects'
 import { useTheme } from '#/components/theme-provider'
 
 /**
@@ -44,19 +46,6 @@ import { useTheme } from '#/components/theme-provider'
  * bottom, hence the downward layout. Swapping in a project's stored flow means
  * replacing these two arrays and nothing else.
  */
-const INITIAL_NODES: Node[] = [
-  { id: 'sketch', position: { x: 0, y: 0 }, data: { label: 'Sketch' } },
-  { id: 'note-a', position: { x: -140, y: 150 }, data: { label: 'Note A' } },
-  { id: 'note-b', position: { x: 140, y: 150 }, data: { label: 'Note B' } },
-  { id: 'ship', position: { x: 0, y: 300 }, data: { label: 'Ship' } },
-]
-
-const INITIAL_EDGES: Edge[] = [
-  { id: 'sketch-note-a', source: 'sketch', target: 'note-a' },
-  { id: 'sketch-note-b', source: 'sketch', target: 'note-b' },
-  { id: 'note-a-ship', source: 'note-a', target: 'ship' },
-  { id: 'note-b-ship', source: 'note-b', target: 'ship' },
-]
 
 export function Canvas({ projectId }: { projectId: string }) {
   const [mounted, setMounted] = useState(false)
@@ -67,7 +56,7 @@ export function Canvas({ projectId }: { projectId: string }) {
     return <div className="size-full bg-background" />
   }
 
-  return <ProjectFlow key={projectId} />
+  return <ProjectFlow projectId={projectId} key={projectId} />
 }
 
 /**
@@ -75,13 +64,24 @@ export function Canvas({ projectId }: { projectId: string }) {
  * it entirely: `Canvas` is what the server renders, this is what appears once
  * the board has a measured panel to live in.
  */
-function ProjectFlow() {
-  const { theme } = useTheme()
-  const [nodes, , onNodesChange] = useNodesState(INITIAL_NODES)
-  const [edges, setEdges, onEdgesChange] = useEdgesState(INITIAL_EDGES)
+function ProjectFlow({ projectId }: { projectId: string }) {
+  const { data: project } = useGetProjectById(projectId)
 
-  const onConnect: OnConnect = (connection) =>
-    setEdges((current) => addEdge(connection, current))
+  const { theme } = useTheme()
+  // `workflow` is a nullable jsonb, so a brand new project has no graph at all:
+  // `?? []` is the empty board. The explicit generics keep the state in React
+  // Flow's own render types (`NodesType`/`Edge`) rather than the narrower
+  // persisted `Pick`s, so `measured`/`selected`/`dragging` stay available.
+  const [nodes, _, onNodesChange] = useNodesState<NodesType>(
+    project.workflow?.nodes ?? [],
+  )
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(
+    project.workflow?.edges ?? [],
+  )
+
+  const onConnect = useCallback((changes: Connection) => {
+    setEdges((edgesSnapshots) => addEdge(changes, edgesSnapshots))
+  }, [])
 
   return (
     <ReactFlow
