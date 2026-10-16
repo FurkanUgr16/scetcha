@@ -32,7 +32,7 @@ export const ImageNode = memo(() => {
           type="source"
           position={Position.Right}
           id="source-image"
-          className="w-8! h-8! bg-background! border-2 border-border flex items-center justify-center -right-6 top-4  transition-colors hover:border-primary"
+          className="w-8 h-8 bg-background border-2 border-border flex items-center justify-center -right-6 top-4  transition-colors hover:border-primary"
           isValidConnection={(connection) =>
             connection.targetHandle === 'target-image'
           }

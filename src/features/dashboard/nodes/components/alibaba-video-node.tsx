@@ -1,0 +1,47 @@
+import { memo } from 'react'
+import { BaseHandle } from '#/components/base-handle'
+import { Position } from '@xyflow/react'
+import { IconPhoto } from '@tabler/icons-react'
+
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeHeader,
+  BaseNodeHeaderTitle,
+} from '#/components/base-node'
+
+export const AlibabaVideoNode = memo(() => {
+  return (
+    <BaseNode>
+      <BaseNodeHeader>
+        <BaseNodeHeaderTitle>
+          <div className="flex flex-col items-center gap-2">
+            <span>BlackForestImage Node</span>
+            <span className="text-xs text-muted-foreground">
+              Upload Image to reference to AI model
+            </span>
+          </div>
+        </BaseNodeHeaderTitle>
+      </BaseNodeHeader>
+      <BaseNodeContent>
+        {
+          // TODO: add file upload logic
+        }
+
+        <BaseHandle
+          type="source"
+          position={Position.Right}
+          id="source-image"
+          className="w-8 h-8 bg-background border-2 border-border flex items-center justify-center -right-6 top-4  transition-colors hover:border-primary"
+          isValidConnection={(connection) =>
+            connection.targetHandle === 'target-image'
+          }
+        >
+          <IconPhoto className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>
+      </BaseNodeContent>
+    </BaseNode>
+  )
+})
+
+BlackForestImageNode.displayName = 'GrokImageNode'
