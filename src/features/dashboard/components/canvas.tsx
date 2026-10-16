@@ -24,29 +24,38 @@
  */
 import {
   Background,
+  Panel,
   ReactFlow,
   addEdge,
+  applyEdgeChanges,
   applyNodeChanges,
   useEdgesState,
   useNodesState,
   type Connection,
   type Edge,
+  type EdgeChange,
   type NodeChange,
 } from '@xyflow/react'
 import { useEffect, useState, useCallback } from 'react'
+import {
+  IconCloud,
+  IconCloudCheck,
+  IconCloudExclamation,
+} from '@tabler/icons-react'
+import { Spinner } from '#/components/ui/spinner'
 import { nodeComponents } from '../nodes/components/node-component'
-import type { NodesType } from '../nodes/nodeRegistry'
+import type { NodesType, NodeType } from '../nodes/nodeRegistry'
 import { useGetProjectById } from '../project/hooks/use-projects'
 import { useTheme } from '#/components/theme-provider'
+import { useDebouncedCallback } from 'use-debounce'
+import { toast } from '#/components/ui/toast'
+import { useUpdateProject } from '../project/hooks/use-projects'
 
-/**
- * Dummy board — enough nodes and connections to see the canvas do its job
- * (drag, pan, zoom, minimap, `fitView`) before anything is persisted. Real
- * default nodes put the target handle on top and the source handle on the
- * bottom, hence the downward layout. Swapping in a project's stored flow means
- * replacing these two arrays and nothing else.
- */
-
+// The save mutation — and the save badge's isPending/isSuccess/isError flags —
+// are handed in rather than created here: Query 5 keeps mutation state per
+// `useMutation()` instance, so a hook call in the sibling sidebar could never
+// see a save started by the board (`UpdateProjectMutation` points at the
+// component that owns it).
 export function Canvas({ projectId }: { projectId: string }) {
   const [mounted, setMounted] = useState(false)
 
@@ -56,7 +65,36 @@ export function Canvas({ projectId }: { projectId: string }) {
     return <div className="size-full bg-background" />
   }
 
-  return <ProjectFlow projectId={projectId} key={projectId} />
+  return <ProjectFlow projectId={projectId} />
+}
+
+/**
+ * Save state of the board, floated over the canvas in the `<Panel>` below.
+ * The four cloud icons are the whole UI: spinner while the debounced save is in
+ * flight, then cloud / cloud-check / cloud-exclamation for idle / saved / failed.
+ */
+function SaveIcon({
+  isSaving,
+  isSaved,
+  isError,
+}: {
+  isSaving: boolean
+  isSaved: boolean
+  isError: boolean
+}) {
+  return (
+    <div>
+      {isSaving ? (
+        <Spinner className="animate-spin size-5 text-muted-foreground" />
+      ) : isSaved && !isError ? (
+        <IconCloudCheck className="size-5 text-green-500" />
+      ) : isError ? (
+        <IconCloudExclamation className="size-5 text-destructive" />
+      ) : (
+        <IconCloud className="size-5 text-primary-foreground" />
+      )}
+    </div>
+  )
 }
 
 /**
@@ -72,16 +110,65 @@ function ProjectFlow({ projectId }: { projectId: string }) {
   // `?? []` is the empty board. The explicit generics keep the state in React
   // Flow's own render types (`NodesType`/`Edge`) rather than the narrower
   // persisted `Pick`s, so `measured`/`selected`/`dragging` stay available.
-  const [nodes, _, onNodesChange] = useNodesState<NodesType>(
+  const [nodes, setNodes] = useNodesState<NodesType>(
     project.workflow?.nodes ?? [],
   )
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(
-    project.workflow?.edges ?? [],
+  const [edges, setEdges] = useEdgesState<Edge>(project.workflow?.edges ?? [])
+  const updateProject = useUpdateProject()
+
+  const debounced = useDebouncedCallback(async () => {
+    try {
+      await updateProject.mutateAsync({
+        data: {
+          projectId,
+          workflow: {
+            nodes: nodes.map((node) => ({
+              id: node.id,
+              position: node.position,
+              type: node.type as NodeType,
+              data: node.data || [],
+            })),
+            edges: edges.map((edge) => ({
+              id: edge.id,
+              source: edge.source,
+              target: edge.target,
+              sourceHandle: edge.sourceHandle,
+              targetHandle: edge.targetHandle,
+            })),
+          },
+        },
+      })
+    } catch (error) {
+      toast.add({
+        title: error instanceof Error ? error.message : String(error),
+      })
+    } finally {
+    }
+  }, 1500)
+
+  const onNodesChange = useCallback(
+    (changes: NodeChange<NodesType>[]) => {
+      setNodes((nodeSnapshots) => applyNodeChanges(changes, nodeSnapshots))
+      debounced()
+    },
+    [debounced],
   )
 
-  const onConnect = useCallback((changes: Connection) => {
-    setEdges((edgesSnapshots) => addEdge(changes, edgesSnapshots))
-  }, [])
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setEdges((eds) => applyEdgeChanges(changes, eds))
+      debounced()
+    },
+    [debounced],
+  )
+
+  const onConnect = useCallback(
+    (changes: Connection) => {
+      setEdges((edgesSnapshots) => addEdge(changes, edgesSnapshots))
+      debounced()
+    },
+    [debounced],
+  )
 
   return (
     <ReactFlow
@@ -97,11 +184,26 @@ function ProjectFlow({ projectId }: { projectId: string }) {
         padding: 0.4,
         maxZoom: 0.8,
       }}
+      panOnDrag
+      snapGrid={[10, 10]}
+      snapToGrid
+      panOnScroll
       proOptions={{
         hideAttribution: true,
       }}
     >
       <Background />
+      {/* `<Panel>` is React Flow's own overlay primitive: it is positioned by the
+          library inside the flow container, so it tracks the canvas (and not the
+          resizable panel around it) and stays put while the viewport pans/zooms.
+          `bg-card` so the icon stays legible over nodes. */}
+      <Panel position="top-right">
+        <SaveIcon
+          isSaving={updateProject.isPending}
+          isSaved={updateProject.isSuccess}
+          isError={updateProject.isError}
+        />
+      </Panel>
     </ReactFlow>
   )
 }

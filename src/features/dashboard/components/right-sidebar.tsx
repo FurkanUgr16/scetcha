@@ -100,9 +100,13 @@ function AddNode() {
   const add = (type: NodeType) => {
     const { x, y, zoom } = getViewport()
 
+    // Pane px -> flow coords: a flow point `p` is drawn at `p * zoom + x` (see the
+    // `translate(...) scale(...)` viewport transform), so the inverse is
+    // `(pane - x) / zoom`. Centre of the visible canvas, jittered in pane px so a
+    // second add doesn't land exactly on top of the first node.
     const position = {
-      x: ((Math.random() + width / 2 + x) * 50) / zoom,
-      y: ((Math.random() + height / 2 + y) * 50) / zoom,
+      x: (width / 2 + Math.random() * 120 - x) / zoom,
+      y: (height / 2 + Math.random() * 120 - y) / zoom,
     }
 
     addNodes({

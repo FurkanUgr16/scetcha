@@ -16,6 +16,7 @@ import {
   getProjectsServerFn,
   listProjectPerPageServerFn,
   updateProjectNameServerFn,
+  updateProjectServerFn,
 } from '../functions'
 import { PAGINATION, type PaginationParams } from '../params'
 
@@ -139,6 +140,63 @@ export function useUpdateProjectName() {
       toast.add({
         type: 'error',
         title: 'Failed to update project name',
+        description: error.message,
+      })
+    },
+  })
+}
+
+/**
+ * The variables `updateProjectServerFn` takes — `{ data: { projectId, workflow } }`.
+ *
+ * Read off the server function instead of spelling the canvas out again here: the
+ * validator in `../functions` is the one definition of what a save accepts, and a
+ * hook-local copy of that shape is one renamed field away from silently accepting
+ * a graph the server then rejects.
+ */
+type UpdateProjectVariables = Parameters<typeof updateProjectServerFn>[0]
+
+/**
+ * The save mutation as the editor holds it.
+ *
+ * The canvas takes one of these as a prop instead of calling `useUpdateProject()`
+ * itself, because Query 5 scopes `isPending`/`isSuccess`/`isError` to a single
+ * `useMutation()` instance — see `#/features/dashboard/components/project-shell`.
+ */
+export type UpdateProjectMutation = ReturnType<typeof useUpdateProject>
+
+/**
+ * Save the board the editor is showing.
+ *
+ * No optimistic cache write, because the board *is* the optimistic state: the
+ * canvas owns its nodes in React Flow state and already shows the edit, while the
+ * cached row keeps holding the last saved graph. Nothing has to be rolled back on
+ * failure for the same reason — the cache never left the server's side of the
+ * truth — but the failure has to be *shown*, since a save that silently did not
+ * happen is the one way this feature loses work.
+ *
+ * `onSuccess` invalidates the `['projects']` prefix, which is the rail, the grid
+ * page and this project's own entry (`queryKeys.id`): the saved graph and the new
+ * `updatedAt` land wherever the row is shown. The editor refetches its own entry
+ * and gets back exactly what it sent — the canvas is untouched, `useNodesState`
+ * reads its initial value once — and that round-trip is the cost of keeping every
+ * other view honest.
+ */
+export function useUpdateProject() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ data: { projectId, workflow } }: UpdateProjectVariables) =>
+      updateProjectServerFn({ data: { projectId, workflow } }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.all,
+      })
+    },
+    onError: (error) => {
+      toast.add({
+        type: 'error',
+        title: 'Failed to save project',
         description: error.message,
       })
     },

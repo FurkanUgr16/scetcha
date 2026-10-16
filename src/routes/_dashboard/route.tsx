@@ -61,12 +61,24 @@ function RouteComponent() {
     if (onProject) setOpen(false)
   }, [onProject, setOpen])
 
+  /**
+   * The shell is exactly one viewport tall (`h-svh`, where the stock wrapper is
+   * only `min-h-svh`) and scrolls nowhere: a route that needs to scroll owns its
+   * own scroll area (the board's inspector, the project grid). `h-full` on a
+   * route only resolves because every ancestor down to `main` has a definite
+   * height, and `min-h-0` on `main` is what stops a long page from growing the
+   * shell past the screen.
+   */
   return (
-    <SidebarProvider open={open} onOpenChange={setOpen}>
+    <SidebarProvider
+      open={open}
+      onOpenChange={setOpen}
+      className="h-svh overflow-hidden"
+    >
       <AppSidebar user={user} />
       <SidebarInset>
         <Suspense fallback={<p>Loading...</p>}>
-          <main className="flex-1">
+          <main className="min-h-0 flex-1">
             <Outlet />
           </main>
         </Suspense>

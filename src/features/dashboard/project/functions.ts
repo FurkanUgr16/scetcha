@@ -1,5 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddleware } from '#/lib/auth.functions'
+import type { NodeType } from '../nodes/nodeRegistry'
+import type { SupportedModelInput } from '#/features/dashboard/models'
 import {
   listProjects,
   getProjectsPerPage,
@@ -7,6 +9,7 @@ import {
   createProject,
   deleteProject,
   updateProjectName,
+  updateProject,
 } from './data'
 
 import { paginationSchema } from './params'
@@ -103,6 +106,88 @@ export const updateProjectNameServerFn = createServerFn({
       context.user.id,
       data.projectId,
       data.name,
+    )
+
+    if (!project) {
+      throw new Error('Project not found')
+    }
+
+    return project
+  })
+
+/**
+ * The canvas as the editor sends it: `projectId` plus the whole graph.
+ *
+ * The schema lists *exactly* the fields `#/db/schema` persists and nothing else,
+ * which makes it a serializer as well as a validator: zod objects drop unknown
+ * keys, so parsing is what keeps React Flow's render state (`measured`,
+ * `selected`, `dragging`, `Edge.label`) out of the `workflow` jsonb, where it
+ * would otherwise come back as board state on the next load.
+ *
+ * Two fields cannot be written in zod, both because their types are derived from
+ * `nodeRegistry` rather than spelled out: `data.type` is the `NodeType` union and
+ * `data.inputs` the per-model input union. They are shape-checked here and given
+ * their domain types, so the handler hands `updateProject` the persisted graph
+ * type instead of a widened `string`/`unknown`.
+ *
+ * Array length is not bounded — a board is as big as the user builds it, and an
+ * oversized body is the host's request-size limit to reject, not this schema's.
+ */
+const workflowInput = z.object({
+  projectId: z.string(),
+  workflow: z.object({
+    nodes: z.array(
+      z.object({
+        id: z.string(),
+        type: z.string().optional(),
+        position: z.object({ x: z.number(), y: z.number() }),
+        data: z.object({
+          type: z.custom<NodeType>(),
+          inputs: z.custom<Array<SupportedModelInput>>().optional(),
+          output: z.union([z.string(), z.array(z.string())]).optional(),
+        }),
+        parentId: z.string().optional(),
+      }),
+    ),
+    edges: z.array(
+      z.object({
+        id: z.string(),
+        type: z.string().optional(),
+        source: z.string(),
+        target: z.string(),
+        // `.nullish()`, not `.optional()`: xyflow types both handles
+        // `string | null` (`@xyflow/system`'s `EdgeBase`), and an edge that has
+        // never been re-connected arrives as `null` — a handle id is only needed
+        // when a node has several handles of the same kind.
+        sourceHandle: z.string().nullish(),
+        targetHandle: z.string().nullish(),
+      }),
+    ),
+  }),
+})
+
+/**
+ * Save the canvas of a project the caller owns.
+ *
+ * The whole graph goes in one call and one write (`updateProject`), so a save is
+ * all-or-nothing: no version of a failed request leaves the stored board with
+ * some nodes applied. `workflow` arrives from the client, which is again why the
+ * row is resolved by the owner-scoped `where` rather than trusted from the body —
+ * and why a `projectId` matching no row of this user's is thrown instead of
+ * ignored: the editor has to hear about it, because its board and the server have
+ * just diverged.
+ *
+ * Returns the stored row in the same shape `getProjectByIdServerFn` returns, so a
+ * caller can write it straight into the project cache.
+ */
+export const updateProjectServerFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(workflowInput)
+  .handler(async ({ context, data }) => {
+    const project = await updateProject(
+      context.user.id,
+      data.projectId,
+      data.workflow,
     )
 
     if (!project) {

@@ -49,7 +49,7 @@ function RouteComponent() {
         />
       </div>
       <Suspense fallback={isLoading && <ProjectCardSkeleton />}>
-        <div className="h-full w-full flex flex-col justify-between gap-2">
+        <div className="flex min-h-0 w-full flex-1 flex-col justify-between gap-2">
           <ProjectsView projects={projects} />
           <ProjectPagination
             page={page}

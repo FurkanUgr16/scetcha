@@ -175,6 +175,50 @@ export async function updateProjectName(
 }
 
 /**
+ * The canvas, read off the column so the writer below cannot drift from
+ * `#/db/schema`: `workflow` is a nullable jsonb, so the graph stored *in* it is
+ * the non-null side of the column type.
+ */
+type WorkflowGraph = NonNullable<Project['workflow']>
+
+/**
+ * Write the canvas of `projectId` — every node with the `data` the user just
+ * edited, plus the edges between them — and return the stored row, or
+ * `undefined` when no row matched, the same deliberately vague answer
+ * `updateProjectName` gives for an unknown or foreign id.
+ *
+ * `workflow` is the only column touched: renaming goes through
+ * `updateProjectName`, and `name` being absent from `set` is what keeps a save
+ * from overwriting a title another tab just changed.
+ *
+ * The whole graph is written in one statement rather than node by node, so the
+ * stored board is always a complete board — a request that fails halfway cannot
+ * leave half the nodes applied — and a node the user deleted really disappears,
+ * because the jsonb is replaced, not merged.
+ *
+ * `updatedAt` is written by hand for the reason given on `updateProjectName`
+ * (`updated_at` has `defaultNow()`, no `$onUpdate`), so a save moves the
+ * "Updated:" date on `/dashboard`.
+ *
+ * The caller sends the persisted shape (`#/db/schema`'s `workflow` `Pick`s):
+ * whatever else rides along on the live React Flow nodes is written into the
+ * jsonb verbatim and comes back as board state on the next load.
+ */
+export async function updateProject(
+  userId: string,
+  projectId: string,
+  workflow: WorkflowGraph,
+) {
+  const [project] = await db
+    .update(projects)
+    .set({ workflow, updatedAt: new Date() })
+    .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
+    .returning()
+
+  return project
+}
+
+/**
  * Delete `projectId` for `userId` and return the row as it was immediately
  * before it went.
  *

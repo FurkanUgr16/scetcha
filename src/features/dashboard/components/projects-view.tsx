@@ -96,7 +96,7 @@ export function ProjectsView({ projects }: { projects: Array<Project> }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 px-4">
+    <div className="grid min-h-0 flex-1 content-start grid-cols-1 gap-4 overflow-y-auto px-4 sm:grid-cols-2 lg:grid-cols-4">
       {projects.map((project) => (
         <ProjectCard key={project.id} project={project} />
       ))}

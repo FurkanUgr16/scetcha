@@ -25,14 +25,23 @@ const CANVAS_MIN_SIZE = '16rem'
  * keeps the library's default `preserve-relative-size`, which the group requires
  * at least one panel to have.
  *
- * `min-h-0` + `flex-1` matter as much as the panel props: this renders inside
- * `/_dashboard`'s `div.flex-1.flex-col`, and `ResizablePanelGroup`'s own
- * `h-full` only resolves if every ancestor has a definite height — flexing into
- * the parent's free space is what makes the split fill the viewport for real.
+ * The group adds nothing to its own `h-full w-full` base classes: it fills the
+ * `main` of `/_dashboard`, which is viewport-height and `min-h-0`, so both
+ * percentages resolve and the canvas really does get the screen. `w-screen`
+ * would measure the *window* here, not the space the sidebar left, and put a
+ * horizontal scrollbar on the page.
+ *
+ * The save mutation is created *here* and handed to the canvas, which draws the
+ * save icon itself (top-right `<Panel>` over the flow), so the badge reads the
+ * state of the very mutation the board saves through. Query 5 scopes
+ * `isPending`/`isSuccess`/`isError` to one `useMutation()` instance, so calling
+ * the hook once per child would leave the save icon on `idle` for ever; this
+ * component already renders both children, so it is the shallowest place that
+ * can hold it.
  */
 export function ProjectShell({ projectId }: { projectId: string }) {
   return (
-    <ResizablePanelGroup id="project-panels" className="min-h-0 w-full flex-1">
+    <ResizablePanelGroup id="project-panels" className="min-h-0">
       <ResizablePanel id="canvas" minSize={CANVAS_MIN_SIZE}>
         <Canvas projectId={projectId} />
       </ResizablePanel>
