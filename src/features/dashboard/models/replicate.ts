@@ -8,6 +8,8 @@ function getReplicateApiKey() {
   return apiKey
 }
 
+const auth = getReplicateApiKey()
+
 export const replicate = new Replicate({
-  auth: getReplicateApiKey(),
+  auth,
 })

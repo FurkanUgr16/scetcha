@@ -10,7 +10,7 @@ import {
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
 
-export const OpenaiVideoNode = memo(() => {
+export const KwaivgiVideoNode = memo(() => {
   return (
     <BaseNode>
       <BaseNodeHeader>
@@ -44,4 +44,4 @@ export const OpenaiVideoNode = memo(() => {
   )
 })
 
-OpenaiVideoNode.displayName = 'OpenaiVideoNode'
+KwaivgiVideoNode.displayName = 'KwaivgiVideoNode'

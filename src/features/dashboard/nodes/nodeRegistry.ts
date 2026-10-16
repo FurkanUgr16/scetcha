@@ -24,16 +24,19 @@ import type {
 } from '../models/index'
 
 type ModelType = `${OutputType}-${Provider}`
-type ToolNodes = 'image-node'
+type ToolNodes = {
+  imageNode: 'image-node'
+}
 type OutputType = 'image' | 'video'
-type NodeCategory = OutputType | 'image-node'
+export type NodeCategory = OutputType | ToolNodes[keyof ToolNodes]
 
 type NodeOutput = string | string[]
 
 type NodeDefinition = {
-  type: ModelType | ToolNodes
+  type: ModelType | ToolNodes[keyof ToolNodes]
   modelId?: SupportedModelId
-  description?: string
+  modelName: string
+
   input?: SupportedModelInput[]
   icon: TablerIcon
   output?: NodeOutput[]
@@ -49,7 +52,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_IMAGE_MODEL_PER_PROVIDER.google),
       type: 'image-google',
-      description: 'Nano Banana family',
+      modelName: 'Google Image Models',
       icon: IconBrandGoogle,
       input: [],
       output: [],
@@ -57,7 +60,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_IMAGE_MODEL_PER_PROVIDER.openai),
       type: 'image-openai',
-      description: 'GPT Image family',
+      modelName: 'OpenAI Image Models',
       icon: IconBrandOpenai,
       input: [],
       output: [],
@@ -65,7 +68,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_IMAGE_MODEL_PER_PROVIDER['black-forest-labs']),
       type: 'image-black-forest-labs',
-      description: 'FLUX family',
+      modelName: 'Flux Image Models',
       icon: IconAperture,
       input: [],
       output: [],
@@ -73,7 +76,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_IMAGE_MODEL_PER_PROVIDER.bytedance),
       type: 'image-bytedance',
-      description: 'Seedream family',
+      modelName: 'Bytedance Image Models',
       icon: IconBrandTiktok,
       input: [],
       output: [],
@@ -81,7 +84,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_IMAGE_MODEL_PER_PROVIDER.grok),
       type: 'image-grok',
-      description: 'Grok Imagine image family',
+      modelName: 'xAI Image Models',
       icon: IconBrandX,
       input: [],
       output: [],
@@ -91,7 +94,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_VIDEO_MODEL_PER_PROVIDER.google),
       type: 'video-google',
-      description: 'Veo / Gemini Omni family',
+      modelName: 'Google Video Models',
       icon: IconBrandGoogle,
       input: [],
       output: [],
@@ -99,7 +102,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_VIDEO_MODEL_PER_PROVIDER.alibaba),
       type: 'video-alibaba',
-      description: 'Wan family',
+      modelName: 'Alibaba Video Models',
       icon: IconBrandAlipay,
       input: [],
       output: [],
@@ -107,7 +110,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_VIDEO_MODEL_PER_PROVIDER.kwaivgi),
       type: 'video-kwaivgi',
-      description: 'Kling family',
+      modelName: 'Kwaivgi Video Models',
       icon: IconMovie,
       input: [],
       output: [],
@@ -115,7 +118,7 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_VIDEO_MODEL_PER_PROVIDER.grok),
       type: 'video-grok',
-      description: 'Grok Imagine video family',
+      modelName: 'xAI Video Models',
       icon: IconBrandX,
       input: [],
       output: [],
@@ -123,13 +126,15 @@ export const nodeRegistry = {
     {
       ...defaults(DEFAULT_VIDEO_MODEL_PER_PROVIDER.bytedance),
       type: 'video-bytedance',
-      description: 'Seedance family',
+      modelName: 'Bytedance Video Models',
       icon: IconBrandTiktok,
       input: [],
       output: [],
     },
   ],
-  'image-node': [{ icon: IconPhotoPlus, type: 'image-node' }],
+  'image-node': [
+    { icon: IconPhotoPlus, type: 'image-node', modelName: 'Image Node' },
+  ],
 } as const satisfies Record<NodeCategory, NodeDefinition[]>
 
 export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
@@ -137,8 +142,14 @@ export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
 export type NodeData = {
   type: NodeType
   inputs?: SupportedModelInput[]
-  outputType?: OutputType
   output?: NodeOutput
 }
+
+export type NodeDef = {
+  [K in NodeType]: Extract<
+    (typeof nodeRegistry)[NodeCategory][number],
+    { type: K }
+  >
+}[NodeType]
 
 export type NodesType = Node<NodeData>

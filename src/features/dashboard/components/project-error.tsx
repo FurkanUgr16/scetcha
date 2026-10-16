@@ -126,6 +126,8 @@ function ProjectErrorView({
       // Primary when it is the only action (a missing project), secondary when
       // it sits next to "Try again" — one primary button per screen.
       variant={onRetry ? 'outline' : 'default'}
+      // render prop is a <Link> → an <a>, not a native button
+      nativeButton={false}
     >
       <IconLayoutGrid data-icon="inline-start" />
       Back to projects
