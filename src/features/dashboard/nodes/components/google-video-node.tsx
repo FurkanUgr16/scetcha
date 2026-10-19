@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { BaseHandle } from '#/components/base-handle'
 import { Position, type NodeProps } from '@xyflow/react'
-import { IconPhoto } from '@tabler/icons-react'
+import { IconMovie, IconPhotoPlus } from '@tabler/icons-react'
 
 import {
   BaseNode,
@@ -27,24 +27,26 @@ export const GoogleVideoNode = memo(({ data }: NodeProps<NodesType>) => {
       </BaseNodeHeader>
       <BaseNodeContent>
         {/* TODO: add result image state coming from the database */}
-        <NodeResult output={data.output} />
+        <NodeResult output={data.output} kind="video" />
 
         <BaseHandle
           type="target"
           position={Position.Left}
           id="target-image"
-          className="w-8! h-8! bg-background! border-2! border-border! -left-6! top-4! transition-colors"
-        />
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-4! transition-colors"
+        >
+          <IconPhotoPlus className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>
         <BaseHandle
           type="source"
           position={Position.Right}
-          id="source-image"
+          id="source-video"
           className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -right-6! top-4! transition-colors `hover:border-primary!"
           isValidConnection={(connection) =>
             connection.targetHandle === 'target-image'
           }
         >
-          <IconPhoto className="w-4 h-4 text-muted-foreground pointer-events-none" />
+          <IconMovie className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
       </BaseNodeContent>
     </BaseNode>

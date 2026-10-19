@@ -29,12 +29,7 @@ export const ImageNode = memo(({ data }: NodeProps<NodesType>) => {
         {/* TODO: add result image state coming from the database */}
         <NodeResult output={data.output} />
 
-        <BaseHandle
-          type="target"
-          position={Position.Left}
-          id="target-image"
-          className="w-8! h-8! bg-background! border-2! border-border! -left-6! top-4! transition-colors"
-        />
+        {/* No target handle: this node is a file upload, it has no input edge. */}
         <BaseHandle
           type="source"
           position={Position.Right}

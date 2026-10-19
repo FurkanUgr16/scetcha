@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { BaseHandle } from '#/components/base-handle'
 import { Position, type NodeProps } from '@xyflow/react'
-import { IconPhoto } from '@tabler/icons-react'
+import { IconPhoto, IconPhotoPlus } from '@tabler/icons-react'
 
 import {
   BaseNode,
@@ -33,8 +33,10 @@ export const GrokImageNode = memo(({ data }: NodeProps<NodesType>) => {
           type="target"
           position={Position.Left}
           id="target-image"
-          className="w-8! h-8! bg-background! border-2! border-border! -left-6! top-4! transition-colors"
-        />
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -left-6! top-4! transition-colors"
+        >
+          <IconPhotoPlus className="w-4 h-4 text-muted-foreground pointer-events-none" />
+        </BaseHandle>
         <BaseHandle
           type="source"
           position={Position.Right}
