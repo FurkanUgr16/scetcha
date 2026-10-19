@@ -41,7 +41,12 @@ import {
   IconCloud,
   IconCloudCheck,
   IconCloudExclamation,
+  IconHandGrab,
+  IconPointer2,
 } from '@tabler/icons-react'
+import { formatForDisplay, useHotkeys } from '@tanstack/react-hotkeys'
+import { Button } from '#/components/ui/button'
+import { Kbd } from '#/components/ui/kbd'
 import { Spinner } from '#/components/ui/spinner'
 import { nodeComponents } from '../nodes/components/node-component'
 import type { NodesType, NodeType } from '../nodes/nodeRegistry'
@@ -98,6 +103,62 @@ function SaveIcon({
 }
 
 /**
+ * How the viewport is moved: `scroll` is the design-tool setup (wheel pans,
+ * left-drag selects, middle/right-drag pans), `drag` is React Flow's own
+ * default (left-drag pans, wheel zooms).
+ */
+type PanMode = 'scroll' | 'drag'
+
+/** The two tools, in button order. `hotkey` is what is registered *and* shown. */
+const PAN_MODES = [
+  { mode: 'scroll', hotkey: 'V', icon: IconPointer2, label: 'Pan on scroll' },
+  { mode: 'drag', hotkey: 'H', icon: IconHandGrab, label: 'Pan on drag' },
+] as const
+
+/**
+ * The mode switch, bottom-right of the canvas: two buttons that mirror the
+ * `V` / `H` hotkeys. The hotkeys live here so they are registered exactly as
+ * long as the board (and therefore the buttons) is on screen.
+ */
+function PanModeControls({
+  mode,
+  onChange,
+}: {
+  mode: PanMode
+  onChange: (mode: PanMode) => void
+}) {
+  useHotkeys(
+    PAN_MODES.map((panMode) => ({
+      hotkey: panMode.hotkey,
+      callback: () => onChange(panMode.mode),
+    })),
+  )
+
+  return (
+    <div className="flex gap-1 border p-1.5">
+      {PAN_MODES.map(({ mode: panMode, hotkey, icon: Icon, label }) => (
+        <Button
+          key={panMode}
+          size="xs"
+          variant={mode === panMode ? 'secondary' : 'ghost'}
+          aria-pressed={mode === panMode}
+          // No Tooltip here on purpose: the native one is enough for a tool switch.
+          title={`${label} (${formatForDisplay(hotkey)})`}
+          onClick={() => onChange(panMode)}
+        >
+          <div className="flex items-center gap-2">
+            <Icon />
+            {/* The binding, formatted by the hotkeys library so the cap can never
+                disagree with what `useHotkeys` registers. */}
+            <Kbd>{formatForDisplay(hotkey)}</Kbd>
+          </div>
+        </Button>
+      ))}
+    </div>
+  )
+}
+
+/**
  * The flow itself. Separate from `Canvas` so the mount gate above can withhold
  * it entirely: `Canvas` is what the server renders, this is what appears once
  * the board has a measured panel to live in.
@@ -115,6 +176,9 @@ function ProjectFlow({ projectId }: { projectId: string }) {
   )
   const [edges, setEdges] = useEdgesState<Edge>(project.workflow?.edges ?? [])
   const updateProject = useUpdateProject()
+  // Local to the board on purpose: which tool is active is not part of the
+  // persisted `workflow` jsonb.
+  const [panMode, setPanMode] = useState<PanMode>('drag')
 
   const debounced = useDebouncedCallback(async () => {
     try {
@@ -184,10 +248,14 @@ function ProjectFlow({ projectId }: { projectId: string }) {
         padding: 0.4,
         maxZoom: 0.8,
       }}
-      panOnDrag
+      // The two modes of `PanModeControls`. In `scroll` mode left-drag draws a
+      // selection box instead (`selectionOnDrag`) and only the middle/right
+      // buttons pan — the design-tool setup from the React Flow panning guide.
+      panOnDrag={panMode === 'drag' ? true : [1, 2]}
+      selectionOnDrag={panMode === 'scroll'}
+      panOnScroll={panMode === 'scroll'}
       snapGrid={[10, 10]}
       snapToGrid
-      panOnScroll
       proOptions={{
         hideAttribution: true,
       }}
@@ -203,6 +271,9 @@ function ProjectFlow({ projectId }: { projectId: string }) {
           isSaved={updateProject.isSuccess}
           isError={updateProject.isError}
         />
+      </Panel>
+      <Panel position="bottom-right">
+        <PanModeControls mode={panMode} onChange={setPanMode} />
       </Panel>
     </ReactFlow>
   )
