@@ -142,6 +142,12 @@ export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
 export type NodeData = {
   type: NodeType
   inputs?: SupportedModelInput[]
+  /**
+   * What the node hands to the board: the urls a run produced, or — for a tool
+   * node like the Image Node, which runs nothing — the Neon Object Storage key of
+   * the file it holds. A key and not a URL: the bucket is private and a presigned
+   * GET expires, so the URL is re-resolved per read (`useObjectAssets`).
+   */
   output?: NodeOutput
 }
 

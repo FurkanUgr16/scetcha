@@ -16,7 +16,7 @@ import { deleteUserAsset, listUserAssets, uploadUserAsset } from './s3-client'
  */
 
 /**
- * Upload one file into the caller's `users/<id>/` prefix.
+ * Upload one image into the caller's `users/<id>/` prefix.
  *
  * The client sends the `FormData` of an `<input type="file">` straight through
  * (`uploadObject({ data: formData })` — Start posts it as
@@ -24,6 +24,12 @@ import { deleteUserAsset, listUserAssets, uploadUserAsset } from './s3-client'
  * out of the `file` field; the name inside it is untrusted and `assetKey`
  * rebuilds the key from the session id. Size limit and key scoping live in
  * `uploadUserAsset`.
+ *
+ * The stored name is a fresh uuid folder around the file's own name: the key is
+ * the address, so two nodes that upload a file called `cat.png` would otherwise
+ * share one object and one upload would silently rewrite the other's image. The
+ * folder keeps `cat.png` readable at the end of the key, which is what the node
+ * shows as the file name.
  */
 export const uploadObject = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
@@ -35,7 +41,11 @@ export const uploadObject = createServerFn({ method: 'POST' })
     return { file }
   })
   .handler(async ({ context, data }) => {
-    return await uploadUserAsset(context.user.id, data.file)
+    return await uploadUserAsset(
+      context.user.id,
+      data.file,
+      `${crypto.randomUUID()}/${data.file.name}`,
+    )
   })
 
 /**

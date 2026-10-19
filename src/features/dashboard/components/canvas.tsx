@@ -31,6 +31,7 @@ import {
   applyNodeChanges,
   useEdgesState,
   useNodesState,
+  useReactFlow,
   type Connection,
   type Edge,
   type EdgeChange,
@@ -49,12 +50,15 @@ import { Button } from '#/components/ui/button'
 import { Kbd } from '#/components/ui/kbd'
 import { Spinner } from '#/components/ui/spinner'
 import { nodeComponents } from '../nodes/components/node-component'
-import type { NodesType, NodeType } from '../nodes/nodeRegistry'
-import { useGetProjectById } from '../project/hooks/use-projects'
+import { toWorkflow } from '../project/workflow'
+import type { NodesType } from '../nodes/nodeRegistry'
+import {
+  useGetProjectById,
+  useUpdateProject,
+} from '../project/hooks/use-projects'
 import { useTheme } from '#/components/theme-provider'
 import { useDebouncedCallback } from 'use-debounce'
 import { toast } from '#/components/ui/toast'
-import { useUpdateProject } from '../project/hooks/use-projects'
 
 // The save mutation — and the save badge's isPending/isSuccess/isError flags —
 // are handed in rather than created here: Query 5 keeps mutation state per
@@ -176,6 +180,14 @@ function ProjectFlow({ projectId }: { projectId: string }) {
   )
   const [edges, setEdges] = useEdgesState<Edge>(project.workflow?.edges ?? [])
   const updateProject = useUpdateProject()
+  // The store holds the *live* board: a node component writes `data` through
+  // `updateNodeData` (see `../nodes/use-node-data`), which updates the store and
+  // never comes back through `onNodesChange`. Reading `getNodes()`/`getEdges()`
+  // is therefore the only way this component sees those writes — both for what
+  // it saves and for what it hands back as the `nodes` prop, which React Flow
+  // re-adopts every time its identity changes (a stale array here would put the
+  // pre-upload data back into the store).
+  const { getNodes, getEdges } = useReactFlow<NodesType>()
   // Local to the board on purpose: which tool is active is not part of the
   // persisted `workflow` jsonb.
   const [panMode, setPanMode] = useState<PanMode>('drag')
@@ -185,37 +197,24 @@ function ProjectFlow({ projectId }: { projectId: string }) {
       await updateProject.mutateAsync({
         data: {
           projectId,
-          workflow: {
-            nodes: nodes.map((node) => ({
-              id: node.id,
-              position: node.position,
-              type: node.type as NodeType,
-              data: node.data || [],
-            })),
-            edges: edges.map((edge) => ({
-              id: edge.id,
-              source: edge.source,
-              target: edge.target,
-              sourceHandle: edge.sourceHandle,
-              targetHandle: edge.targetHandle,
-            })),
-          },
+          workflow: toWorkflow(getNodes(), getEdges()),
         },
       })
     } catch (error) {
       toast.add({
         title: error instanceof Error ? error.message : String(error),
       })
-    } finally {
     }
   }, 1500)
 
   const onNodesChange = useCallback(
     (changes: NodeChange<NodesType>[]) => {
-      setNodes((nodeSnapshots) => applyNodeChanges(changes, nodeSnapshots))
+      // Same reason: apply the change to the store's board, not to the state
+      // this component happens to be holding.
+      setNodes(() => applyNodeChanges(changes, getNodes()))
       debounced()
     },
-    [debounced],
+    [debounced, getNodes],
   )
 
   const onEdgesChange = useCallback(

@@ -11,7 +11,7 @@ description: >
   and you are writing task code, switch to the trigger-authoring-tasks skill.
 type: core
 library: trigger.dev
-library_version: "4.7.3"
+library_version: '4.7.3'
 sources:
   - docs/quick-start.mdx
   - docs/manual-setup.mdx
@@ -86,17 +86,23 @@ Create it in the project root (or `trigger.config.mjs` for JavaScript). The `pro
 ref and `dirs` are the only required fields.
 
 ```ts
-import { defineConfig } from "@trigger.dev/sdk";
+import { defineConfig } from '@trigger.dev/sdk'
 
 export default defineConfig({
-  project: "<project ref>", // e.g. "proj_abc123", from the dashboard
-  dirs: ["./src/trigger"], // where your tasks live
+  project: '<project ref>', // e.g. "proj_abc123", from the dashboard
+  dirs: ['./src/trigger'], // where your tasks live
   maxDuration: 3600,
   retries: {
     enabledInDev: false,
-    default: { maxAttempts: 3, factor: 2, minTimeoutInMs: 1000, maxTimeoutInMs: 10000, randomize: true },
+    default: {
+      maxAttempts: 3,
+      factor: 2,
+      minTimeoutInMs: 1000,
+      maxTimeoutInMs: 10000,
+      randomize: true,
+    },
   },
-});
+})
 ```
 
 Use the Bun runtime by adding `runtime: "bun"`. Build extensions (`prismaExtension`,
@@ -110,14 +116,14 @@ a named export with a project-unique `id`.
 
 ```ts
 // src/trigger/example.ts
-import { task } from "@trigger.dev/sdk";
+import { task } from '@trigger.dev/sdk'
 
 export const helloWorld = task({
-  id: "hello-world",
+  id: 'hello-world',
   run: async (payload: { name: string }) => {
-    return { message: `Hello ${payload.name}!` };
+    return { message: `Hello ${payload.name}!` }
   },
-});
+})
 ```
 
 ### 5. Wire tsconfig and gitignore
@@ -162,10 +168,12 @@ Once a task exists, trigger it from backend code with a **type-only** import so 
 task code is never bundled into your app. Trigger by id, not by calling the task object.
 
 ```ts
-import { tasks } from "@trigger.dev/sdk";
-import type { helloWorld } from "@/trigger/example"; // type-only
+import { tasks } from '@trigger.dev/sdk'
+import type { helloWorld } from '@/trigger/example' // type-only
 
-const handle = await tasks.trigger<typeof helloWorld>("hello-world", { name: "Ada" });
+const handle = await tasks.trigger<typeof helloWorld>('hello-world', {
+  name: 'Ada',
+})
 ```
 
 `TRIGGER_SECRET_KEY` must be set wherever this runs. Framework specifics live in the

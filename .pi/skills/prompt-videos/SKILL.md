@@ -16,7 +16,6 @@ This skill describes general prompting techniques. To choose a model, use the [f
 
 For pricing and feature comparison, see the [compare-models](../compare-models/SKILL.md) skill.
 
-
 ## Scene description
 
 A good video prompt is a scene description, not a caption. Write what happens, where, and how it looks.
@@ -44,7 +43,6 @@ Modern video models handle long, dense prompts well. Don't write "a man on the p
 ### Name subjects directly
 
 Use descriptive phrases like "the woman in the red jacket" or "the bearded man in flannel." Avoid pronouns, which are ambiguous to video models just as they are to image models.
-
 
 ## Camera and cinematography
 
@@ -100,7 +98,6 @@ A natural progression for short clips is wide > medium > close-up > extreme clos
 - 7-12s: close-up on the key moment
 - 12-15s: extreme close-up on a detail (a hand, an eye, a drop of rain)
 
-
 ## Audio and dialogue
 
 Many video models generate audio natively alongside the visuals. If you don't prompt for the audio you want, the model will guess, and it often guesses wrong.
@@ -139,7 +136,6 @@ If a model mispronounces a name or word, spell it phonetically in the prompt. Fo
 
 In multi-character scenes, the model can mix up who says what. Tie dialogue to distinctive visual descriptions: "The woman wearing pink says: ..." and "The man with glasses replies: ..."
 
-
 ## Multi-shot and time-coded prompting
 
 Some models support generating multiple shots within a single clip (up to ~15 seconds). You can direct each shot individually using time codes.
@@ -155,6 +151,7 @@ Write timestamps directly into the prompt:
 ```
 
 Each shot should specify:
+
 - Camera position and motion
 - Subject action
 - Lighting or mood shifts
@@ -184,7 +181,6 @@ Without explicit transitions, the model improvises, which may or may not match y
 (12-15s) Seamless pull-out to hero frame, product centered, volumetric
          lighting, minimal cream background, elegant silence.
 ```
-
 
 ## Reference inputs
 
@@ -236,7 +232,6 @@ The most powerful results come from combining multiple reference types:
 - An audio track for rhythm and pacing
 - A text prompt describing how everything fits together
 
-
 ## Style control
 
 ### Name the style explicitly
@@ -278,7 +273,6 @@ Rather than describing a style verbally, generate an image with the exact aesthe
 
 Adding "slightly grainy, film-like" or "VHS aesthetic" pushes output away from the too-clean AI look and makes videos feel more organic.
 
-
 ## Character consistency
 
 ### Repeat descriptions verbatim
@@ -304,7 +298,6 @@ When placing a consistent character in different scenarios, change only the acti
 
 If the model supports subject reference images, use a clear photo of the character as input. This is more reliable than text descriptions alone, especially for maintaining facial features across clips.
 
-
 ## Common pitfalls
 
 1. **Not describing audio**: If you skip audio prompting, models hallucinate ambient sounds. A common failure is adding inappropriate laughter or a "live studio audience." Always describe the soundscape.
@@ -326,7 +319,6 @@ If the model supports subject reference images, use a clear photo of the charact
 9. **Ignoring aspect ratio and resolution**: Most video models have specific resolutions they support (480p, 720p, 1080p). Check what the model supports and choose the right resolution for your use case. If you need vertical video and the model only outputs landscape, you may need to reframe with a separate tool.
 
 10. **Forgetting that video models don't have internet access**: No video model has live information. They work from training data. Don't expect them to know about current events or real-time information.
-
 
 ## Background reading
 

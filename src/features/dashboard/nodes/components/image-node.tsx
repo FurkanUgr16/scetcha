@@ -9,32 +9,26 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
-import { NodeResult } from './node-result'
+import { NodeImageUpload } from './node-image-upload'
 import type { NodesType } from '../nodeRegistry'
 
-export const ImageNode = memo(({ data }: NodeProps<NodesType>) => {
+export const ImageNode = memo(({ id, data }: NodeProps<NodesType>) => {
   return (
-    <BaseNode>
+    <BaseNode className="max-w-75">
       <BaseNodeHeader>
-        <BaseNodeHeaderTitle>
-          <div className="flex flex-col items-center gap-2">
-            <span>Image Node</span>
-            <span className="text-xs text-muted-foreground">
-              Upload Image to reference to AI model
-            </span>
-          </div>
-        </BaseNodeHeaderTitle>
+        <BaseNodeHeaderTitle>Reference Image</BaseNodeHeaderTitle>
       </BaseNodeHeader>
       <BaseNodeContent>
-        {/* TODO: add result image state coming from the database */}
-        <NodeResult output={data.output} />
+        {/* The dropzone, or the file once one is uploaded. It stores the object
+            key in `data.output` — this node's output to the board is the file. */}
+        <NodeImageUpload id={id} data={data} />
 
         {/* No target handle: this node is a file upload, it has no input edge. */}
         <BaseHandle
           type="source"
           position={Position.Right}
           id="source-image"
-          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -right-6! top-4! transition-colors `hover:border-primary!"
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -right-6! top-4! transition-colors hover:border-primary!"
           isValidConnection={(connection) =>
             connection.targetHandle === 'target-image'
           }

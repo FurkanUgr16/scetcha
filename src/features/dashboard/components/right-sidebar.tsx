@@ -18,6 +18,15 @@ import {
   type NodeType,
 } from '../nodes/nodeRegistry'
 
+import { NodeImageUpload } from '../nodes/components/node-image-upload'
+
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import {
@@ -87,6 +96,47 @@ function Section({
         {title}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+    </div>
+  )
+}
+
+/**
+ * The inspector for the selected node.
+ *
+ * Only the Image Node has settings today — the image it uploads — so every other
+ * node says so rather than showing invented controls. `Empty` is the "nothing is
+ * selected" state, which is what a fresh board opens on.
+ */
+function Editor({ node }: { node: NodesType | undefined }) {
+  if (!node) {
+    return (
+      <Empty className="border-0">
+        <EmptyHeader>
+          <EmptyTitle>Select a node</EmptyTitle>
+          <EmptyDescription>
+            Click a node on the canvas to edit it.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+
+  if (node.type !== 'image-node') {
+    return (
+      <Empty className="border-0">
+        <EmptyHeader>
+          <EmptyTitle>No settings yet</EmptyTitle>
+          <EmptyDescription>
+            {node.type} nodes are configured on the canvas for now.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      <NodeImageUpload id={node.id} data={node.data} />
     </div>
   )
 }
@@ -215,7 +265,7 @@ export function RightSidebar({ projectId }: { projectId: string }) {
           <AddNode />
         </TabsContent>
         <TabsContent className={'flex min-h-0 flex-col'} value={'editor'}>
-          Editor
+          <Editor node={selected} />
         </TabsContent>
       </Tabs>
     </ResizablePanel>

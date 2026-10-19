@@ -28,10 +28,18 @@ const s3 = new S3Client({ forcePathStyle: true })
 const BUCKET = 'assets'
 
 /**
- * Cap for one upload — the bytes travel through a request body; Neon itself
- * allows objects up to 5 GiB.
+ * What one upload may carry: an image of at most 10 MiB.
+ *
+ * The same rule an Image Node states in its dropzone, enforced here because a
+ * browser-side check is only as strong as the browser running it. Neon allows
+ * objects up to 5 GiB — the cap is this app's, not the storage's.
+ *
+ * shortcut: `file.type` is the content type the *request* declares, so a
+ * mislabelled file gets through; a real check means sniffing the bytes.
+ * Uploading another medium (video, say) means widening this allowlist.
  */
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+const UPLOAD_TYPES = ['image/png', 'image/jpeg']
 
 /** Presigned GET lifetime — long enough to render a page, short enough to re-issue. */
 const URL_TTL_SECONDS = 15 * 60
@@ -108,20 +116,30 @@ function signedGetUrl(key: string) {
 /**
  * Store `file` under the caller's prefix and return its key plus a URL.
  *
- * `file` comes from a `FormData`, so its `name` is fully user-controlled — which
- * is why the key is built through `assetKey` and not used as given.
+ * `file` comes from a `FormData`, so both its `name` and its declared type are
+ * user-controlled — which is why the key is built through `assetKey` and never
+ * used as given.
+ *
+ * `name` defaults to the file's own name; a caller that must not let two uploads
+ * land on the same key passes one of its own (the key *is* the address, so
+ * uploading a name twice replaces those bytes — see `uploadObject`).
  */
 export async function uploadUserAsset(
   userId: string,
   file: File,
+  name = file.name,
 ): Promise<Pick<UserAsset, 'key' | 'url'>> {
+  if (!UPLOAD_TYPES.includes(file.type)) {
+    throw new Error(`Unsupported file type: ${file.type || 'unknown'}`)
+  }
+
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error(
       `Asset is larger than ${Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MiB`,
     )
   }
 
-  const key = assetKey(userId, file.name)
+  const key = assetKey(userId, name)
 
   await s3.send(
     new PutObjectCommand({

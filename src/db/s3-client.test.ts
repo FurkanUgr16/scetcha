@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { assetKey, ownedKey } from './s3-client'
+import { uploadUserAsset, assetKey, ownedKey } from './s3-client'
 
 describe('assetKey', () => {
   it('scopes a name to the owner prefix', () => {
@@ -38,6 +38,29 @@ describe('ownedKey', () => {
     )
     expect(() => ownedKey('user123', 'uploads/cat.png')).toThrow(
       'Asset not found',
+    )
+  })
+})
+
+// Both rules throw before `s3.send`, so nothing here needs credentials or a
+// bucket — the guard *is* the behaviour under test.
+describe('uploadUserAsset', () => {
+  it('refuses a file type the bucket does not take', async () => {
+    const file = new File(['clip'], 'clip.mp4', { type: 'video/mp4' })
+
+    await expect(uploadUserAsset('user123', file)).rejects.toThrow(
+      'Unsupported file type: video/mp4',
+    )
+  })
+
+  it('refuses an image over the cap', async () => {
+    const file = new File(['cat'], 'cat.png', { type: 'image/png' })
+    // `size` is a getter on the prototype, so the way to an oversized file is an
+    // own property rather than 10 MiB of bytes.
+    Object.defineProperty(file, 'size', { value: 11 * 1024 * 1024 })
+
+    await expect(uploadUserAsset('user123', file)).rejects.toThrow(
+      'Asset is larger than 10 MiB',
     )
   })
 })

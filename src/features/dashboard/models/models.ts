@@ -60,7 +60,7 @@ type VideoModelDefinition = BaseModelDefinition & {
 type ModelDefinition = ImageModelDefiniton | VideoModelDefinition
 
 export const supportedImageModels = [
-  //google
+  // google
   {
     id: 'google/nano-banana-2.1',
     label: 'Nano Banana 2.1',
@@ -330,7 +330,7 @@ export const supportedImageModels = [
       ],
     },
   },
-  //black forest
+  // black forest
   {
     id: 'black-forest-labs/flux-3-image',
     label: 'Flux 3 Image',
@@ -383,7 +383,7 @@ export const supportedImageModels = [
       unit: 'image',
     },
   },
-  //grok
+  // grok
   {
     id: 'xai/grok-imagine-image-2',
     label: 'Grok Imagine Image 2',
@@ -568,7 +568,7 @@ export const supportedVideoModels = [
     },
   },
 
-  //kwaivgi
+  // kwaivgi
   {
     id: 'kwaivgi/kling-v3-video',
     label: 'Kling V3 Video',

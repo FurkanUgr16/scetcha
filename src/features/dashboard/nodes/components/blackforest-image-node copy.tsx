@@ -25,7 +25,7 @@ export const BlackForestImageNode = memo(() => {
       </BaseNodeHeader>
       <BaseNodeContent>
         {
-          //TODO: add result image state coming from the database
+          // TODO: add result image state coming from the database
         }
 
         <BaseHandle
