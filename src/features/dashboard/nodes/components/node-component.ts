@@ -1,4 +1,5 @@
-import type { NodeType } from '../nodeRegistry'
+import type { NodeProps } from '@xyflow/react'
+import type { NodesType, NodeType } from '../nodeRegistry'
 import {
   AlibabaVideoNode,
   BlackForestImageNode,
@@ -25,4 +26,4 @@ export const nodeComponents = {
   'video-bytedance': BytedanceVideoNode,
   'video-grok': GrokVideoNode,
   'video-kwaivgi': KwaivgiVideoNode,
-} as const satisfies Record<NodeType, React.ComponentType>
+} as const satisfies Record<NodeType, React.ComponentType<NodeProps<NodesType>>>

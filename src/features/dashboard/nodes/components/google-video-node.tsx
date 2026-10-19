@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { BaseHandle } from '#/components/base-handle'
-import { Position } from '@xyflow/react'
+import { Position, type NodeProps } from '@xyflow/react'
 import { IconPhoto } from '@tabler/icons-react'
 
 import {
@@ -9,8 +9,10 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
+import { NodeResult } from './node-result'
+import type { NodesType } from '../nodeRegistry'
 
-export const GoogleVideoNode = memo(() => {
+export const GoogleVideoNode = memo(({ data }: NodeProps<NodesType>) => {
   return (
     <BaseNode>
       <BaseNodeHeader>
@@ -24,15 +26,20 @@ export const GoogleVideoNode = memo(() => {
         </BaseNodeHeaderTitle>
       </BaseNodeHeader>
       <BaseNodeContent>
-        {
-          // TODO: add file upload logic
-        }
+        {/* TODO: add result image state coming from the database */}
+        <NodeResult output={data.output} />
 
+        <BaseHandle
+          type="target"
+          position={Position.Left}
+          id="target-image"
+          className="w-8! h-8! bg-background! border-2! border-border! -left-6! top-4! transition-colors"
+        />
         <BaseHandle
           type="source"
           position={Position.Right}
           id="source-image"
-          className="w-8 h-8 bg-background border-2 border-border flex items-center justify-center -right-6 top-4  transition-colors hover:border-primary"
+          className="w-8! h-8! bg-background! border-2! border-border! flex items-center justify-center -right-6! top-4! transition-colors `hover:border-primary!"
           isValidConnection={(connection) =>
             connection.targetHandle === 'target-image'
           }
