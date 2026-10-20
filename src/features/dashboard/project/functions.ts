@@ -294,7 +294,7 @@ export const runProjectServerFn = createServerFn({ method: 'POST' })
 
     // The handle calls it `id` (`RunHandle` in `@trigger.dev/core`); `runId` is what
     // every reader of it — `runs.retrieve`, `useRealtimeRun` — calls the same value.
-    return { runId: handle.id }
+    return { runId: handle.id, publicAccessToken: handle.publicAccessToken }
   })
 
 /**

@@ -148,11 +148,14 @@ function AINodeField({ node }: { node: NodesType }) {
 
   /**
    * Merge one patch into the node's inputs. `updateNodeData` merges at the `data`
-   * level only, so the whole object goes back — and with this node's model in it,
-   * which is the one thing the panel cannot be wrong about.
+   * level only, so the whole object goes back — and with a model in it: the one the
+   * patch picks, else the one the node already holds, which is the one thing the
+   * panel cannot be wrong about.
    */
   const set = (patch: NodeInput) =>
-    updateNode({ inputs: { ...stored, ...patch, modelId: model.id } })
+    updateNode({
+      inputs: { ...stored, ...patch, modelId: patch.modelId ?? model.id },
+    })
 
   /**
    * Write one generated field. `key` is one this model declares in `input`, which is

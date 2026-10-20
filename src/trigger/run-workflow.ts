@@ -57,15 +57,17 @@ export const executeWorkflow = task({
 
     const { edges, nodes } = graph
 
-    const byId = new Map(nodes.map((n) => [n.id, n]))
-    const connected = new Set(edges.flatMap((e) => [e.source, e.target]))
+    if (!nodes.length) throw new Error(`Project ${projectId} has no nodes to run`)
 
-    const sorted = toposort
-      .array(
-        nodes.map((n) => n.id),
-        edges.map((e) => [e.source, e.target]),
-      )
-      .filter((id) => connected.has(id))
+    const byId = new Map(nodes.map((n) => [n.id, n]))
+
+    // Every node runs, edges or not: a board of one unconnected node is the
+    // simplest workflow there is, and a node dropped here meant a run that
+    // completed without ever calling Replicate.
+    const sorted = toposort.array(
+      nodes.map((n) => n.id),
+      edges.map((e) => [e.source, e.target]),
+    )
 
     /**
      * The run's live state, published whole on every change rather than per-field:

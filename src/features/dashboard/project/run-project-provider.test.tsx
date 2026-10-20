@@ -2,14 +2,14 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@trigger.dev/react-hooks', () => ({
-  useRealtimeRunsWithTag: vi.fn(),
-}))
-
 import { useRealtimeRunsWithTag } from '@trigger.dev/react-hooks'
 
 import { ProjectRunProvider, useNodeRunStatus } from './run-project-provider'
 import type { RunStep } from '#/trigger/run-workflow'
+
+vi.mock('@trigger.dev/react-hooks', () => ({
+  useRealtimeRunsWithTag: vi.fn(),
+}))
 
 const subscribe = vi.mocked(useRealtimeRunsWithTag)
 
