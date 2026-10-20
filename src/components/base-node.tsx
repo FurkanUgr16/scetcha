@@ -2,7 +2,14 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '@/lib/utils'
 
-export function BaseNode({ className, ...props }: ComponentProps<'div'>) {
+export function BaseNode({
+  className,
+  status,
+  ...props
+}: ComponentProps<'div'> & {
+  /** How the run currently streaming to the board sees this node, if at all. */
+  status?: 'running' | 'failed'
+}) {
   return (
     <div
       className={cn(
@@ -15,6 +22,12 @@ export function BaseNode({ className, ...props }: ComponentProps<'div'>) {
         // node when it is selected.
         'in-[.selected]:border-muted-foreground',
         'in-[.selected]:shadow-lg',
+        // Which node a background run is busy with, and which one stopped it —
+        // the two things a board of a dozen nodes cannot otherwise see. A
+        // deliberate blue rather than `border-primary`, because this theme's
+        // primary is orange, and orange reads as "selected" next to a live run.
+        status === 'running' && 'border-blue-500 dark:border-blue-400',
+        status === 'failed' && 'border-destructive',
         className,
       )}
       tabIndex={0}

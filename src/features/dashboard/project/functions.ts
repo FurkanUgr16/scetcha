@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { auth } from '@trigger.dev/sdk'
 import { authMiddleware } from '#/lib/auth.functions'
 import type { NodeInput, NodeType } from '../nodes/nodeRegistry'
 import {
@@ -10,6 +11,7 @@ import {
   updateProjectName,
   updateProject,
 } from './data'
+import { workflowTag } from './workflow'
 
 import { paginationSchema } from './params'
 import { z } from 'zod'
@@ -199,6 +201,38 @@ export const updateProjectServerFn = createServerFn({ method: 'POST' })
     }
 
     return project
+  })
+
+/**
+ * A read-only realtime token for one project's runs, for the editor's provider.
+ *
+ * `projectId` arrives from the URL, so the row is re-read through the owner-scoped
+ * `getProjectById` before anything is minted — a run tag is made of nothing but the
+ * project id, so without that check any signed-in account could buy itself a token
+ * that reads someone else's board. A foreign id gets the same `'Project not found'`
+ * every other read gives it, and the route's error boundary handles it the same way.
+ *
+ * Read scope, that one tag, one hour: enough for an editing session, not a standing
+ * credential, and no `write` scope (this token cannot trigger anything — a Trigger
+ * Token from `auth.createTriggerPublicToken` is the one that can). The secret key
+ * stays on this side of the boundary; the browser only ever sees the token.
+ */
+export const getWorkflowRunTokenServerFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator(
+    z.object({
+      projectId: z.string(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    await getProjectById(context.user.id, data.projectId)
+
+    const accessToken = await auth.createPublicToken({
+      scopes: { read: { tags: [workflowTag(data.projectId)] } },
+      expirationTime: '1h',
+    })
+
+    return { accessToken }
   })
 
 /**

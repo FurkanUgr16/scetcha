@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { BaseHandle } from '#/components/base-handle'
 import { Position, type NodeProps } from '@xyflow/react'
-import { IconPhoto, IconPhotoPlus } from '@tabler/icons-react'
+import { IconBrandTiktok, IconPhoto, IconPhotoPlus } from '@tabler/icons-react'
 
 import {
   BaseNode,
@@ -9,19 +9,27 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
+import { NodeIcon } from './node-icon'
 import { NodeResult } from './node-result'
+import { useNodeRunStatus } from '../../project/run-project-provider'
 import type { NodesType } from '../nodeRegistry'
 
-export const BytedanceImageNode = memo(({ data }: NodeProps<NodesType>) => {
+export const BytedanceImageNode = memo(({ id, data }: NodeProps<NodesType>) => {
+  const status = useNodeRunStatus(id)
+
   return (
-    <BaseNode>
+    <BaseNode status={status}>
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>
-          <div className="flex flex-col items-start gap-2 text-sm">
-            <span>Bytedance Image</span>
-            <span className="text-xs text-muted-foreground">
-              Upload Image to reference to AI model
-            </span>
+          <div className="flex items-start gap-2 text-sm">
+            <NodeIcon icon={IconBrandTiktok} running={status === 'running'} />
+
+            <div className="flex flex-col items-start gap-2">
+              <span>Bytedance Image</span>
+              <span className="text-xs text-muted-foreground">
+                Upload Image to reference to AI model
+              </span>
+            </div>
           </div>
         </BaseNodeHeaderTitle>
       </BaseNodeHeader>

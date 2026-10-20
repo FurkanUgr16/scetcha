@@ -9,19 +9,27 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
+import { NodeIcon } from './node-icon'
 import { NodeResult } from './node-result'
+import { useNodeRunStatus } from '../../project/run-project-provider'
 import type { NodesType } from '../nodeRegistry'
 
-export const KwaivgiVideoNode = memo(({ data }: NodeProps<NodesType>) => {
+export const KwaivgiVideoNode = memo(({ id, data }: NodeProps<NodesType>) => {
+  const status = useNodeRunStatus(id)
+
   return (
-    <BaseNode>
+    <BaseNode status={status}>
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>
-          <div className="flex flex-col items-start gap-2 text-sm">
-            <span>Kwaivgi Video</span>
-            <span className="text-xs text-muted-foreground">
-              Upload Image to reference to AI model
-            </span>
+          <div className="flex items-start gap-2 text-sm">
+            <NodeIcon icon={IconMovie} running={status === 'running'} />
+
+            <div className="flex flex-col items-start gap-2">
+              <span>Kwaivgi Video</span>
+              <span className="text-xs text-muted-foreground">
+                Upload Image to reference to AI model
+              </span>
+            </div>
           </div>
         </BaseNodeHeaderTitle>
       </BaseNodeHeader>

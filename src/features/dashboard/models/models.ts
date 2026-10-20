@@ -4,12 +4,12 @@ type VideoModelProvider =
   'google' | 'alibaba' | 'kwaivgi' | 'grok' | 'bytedance'
 
 export type Provider = ImageModelProvider | VideoModelProvider
-type ModelId = `${string}/${string}`
+export type ModelId = `${string}/${string}`
 
 type AspectRatio = `${number}:${number}` | `${number}x${number}`
 
 type ImageResolution =
-  '1K' | '2K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '3k' | '4k'
+  '1K' | '2K' | '3K' | '4K' | '768sq' | '1k' | '1.5k' | '2k' | '3k' | '4k'
 type VideoResolution = '360p' | '480p' | '720p' | '1080p' | '4k'
 type Mode = 'standard' | 'pro' | '4k' | 'std'
 type Resolution = ImageResolution | VideoResolution
@@ -376,7 +376,8 @@ export const supportedImageModels = [
     modelType: 'image',
     modelProvider: 'bytedance',
     input: {
-      resolution: ['2k', '3k'],
+      // Spelled as the model's own `size` enum spells it, so a run sends it unchanged.
+      resolution: ['2K', '3K'],
       aspectRatio: ['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3', '21:9'],
     },
     pricing: {

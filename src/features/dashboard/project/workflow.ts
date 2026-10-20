@@ -33,6 +33,16 @@ export function toWorkflow(nodes: Array<NodesType>, edges: Array<Edge>) {
 }
 
 /**
+ * The tag one workflow's runs carry — `workflow:<projectId>`.
+ *
+ * A run cannot tag itself in this SDK version, so the trigger call owns it
+ * (`tasks.trigger('execute-workflow', payload, { tags: [workflowTag(id)] })`), and
+ * the realtime subscription and the token that authorizes it both read it from here:
+ * three places that have to spell the same string, so one place spells it.
+ */
+export const workflowTag = (projectId: string) => `workflow:${projectId}`
+
+/**
  * A field's reference to another node's output: `{{ someNodeId.title }}`,
  * `{{ someNodeId.items[0].name }}` — the node id is the first path segment, so one
  * pattern covers every node without knowing the graph. Lazy capture + the surrounding
@@ -101,4 +111,58 @@ export function interpolateInputs(
       Array.isArray(value) ? value.map(text) : text(value),
     ]),
   )
+}
+
+/**
+ * A media field as a flat list, whether it holds one reference or several.
+ *
+ * `additionalInput` and `data.output` are both `string | string[]` — one upload or
+ * one generated url on one side of that, a run's several urls on the other — and
+ * every reader wants the list form.
+ */
+export function mediaList(value: string | string[] | undefined): string[] {
+  return value === undefined ? [] : Array.isArray(value) ? value : [value]
+}
+
+/**
+ * The reference image(s) a node runs with: the one the user attached to it, plus
+ * whatever the nodes wired into it produced.
+ *
+ * Both halves are stored the same way (`data.inputs.additionalInput` and
+ * `data.output` are one `string | string[]` of keys-or-urls), so one flat list
+ * covers an upload, a chained run's several urls and a mix of the two. The node's
+ * own image leads, then the incoming ones in edge order; a node that has produced
+ * nothing contributes nothing, an edge that points away from `nodeId` is not an
+ * input, and the same file held by two upstream nodes counts once.
+ *
+ * Reads `data.output` off the nodes it is given rather than a run's own bookkeeping,
+ * so it answers the same question for the stored board and for a run partway through
+ * (a run writes each result back onto its node before moving on). Keys stay keys —
+ * presigning belongs to whoever sends them somewhere, see `src/trigger/run-workflow`.
+ *
+ * A single reference collapses back to a plain string, which is what the editor and
+ * a model's single-image parameter both take.
+ */
+export function resolveAdditionalInput(
+  inputs: NodeInput | undefined,
+  nodeId: string,
+  nodes: Array<Pick<NodesType, 'id' | 'data'>>,
+  edges: Array<Pick<Edge, 'source' | 'target'>>,
+): string | string[] | undefined {
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+
+  const refs = [
+    ...mediaList(inputs?.additionalInput),
+    ...edges
+      .filter((edge) => edge.target === nodeId && edge.source !== nodeId)
+      .flatMap((edge) => mediaList(byId.get(edge.source)?.data.output)),
+  ].filter(Boolean)
+
+  const unique = [...new Set(refs)]
+
+  return unique.length === 1
+    ? unique[0]
+    : unique.length > 1
+      ? unique
+      : undefined
 }

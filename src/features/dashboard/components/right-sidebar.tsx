@@ -5,7 +5,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '#/components/ui/tooltip'
-import { Spinner } from '#/components/ui/spinner'
 import { ResizablePanel } from '#/components/ui/resizable'
 import { IconPlayerPlay } from '@tabler/icons-react'
 import { useReactFlow, useStore } from '@xyflow/react'
@@ -28,6 +27,7 @@ import {
 } from '../models/index'
 
 import { NodeImageUpload } from '../nodes/components/node-image-upload'
+import { NodeIcon } from '../nodes/components/node-icon'
 
 import {
   Empty,
@@ -73,32 +73,6 @@ const sections: { category: NodeCategory; label: string }[] = [
   { category: 'image', label: 'Image Nodes' },
   { category: 'video', label: 'Video Nodes' },
 ]
-
-type NodeIconProps = {
-  def: NodeDef
-  running?: boolean
-  className?: string
-}
-
-function NodeIcon({ running, def, className }: NodeIconProps) {
-  const Icon = def.icon
-
-  return (
-    <span
-      className={cn(
-        'flex size-6 shrink-0 items-center justify-center',
-
-        className,
-      )}
-    >
-      {running ? (
-        <Spinner className="size-3.5" />
-      ) : (
-        <Icon className="size-3.5" />
-      )}
-    </span>
-  )
-}
 
 function Section({
   title,
@@ -411,7 +385,7 @@ function AddNode() {
                   onClick={() => add(def)}
                   className="justify-start gap-2.5 px-1.5 text-xs"
                 >
-                  <NodeIcon def={def} />
+                  <NodeIcon icon={def.icon} />
                   <span className="text-muted-foreground">{def.modelName}</span>
                 </Button>
               ))}

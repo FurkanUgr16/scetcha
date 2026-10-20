@@ -114,6 +114,17 @@ function signedGetUrl(key: string) {
 }
 
 /**
+ * A presigned GET for one of the caller's objects.
+ *
+ * How a stored key becomes a URL something outside the app can read — a browser
+ * `<img>`, or Replicate downloading a node's reference image. Ownership is checked
+ * the same way every other read does it, so a key from elsewhere never signs.
+ */
+export async function getUserAssetUrl(userId: string, key: string) {
+  return signedGetUrl(ownedKey(userId, key))
+}
+
+/**
  * Store `file` under the caller's prefix and return its key plus a URL.
  *
  * `file` comes from a `FormData`, so both its `name` and its declared type are

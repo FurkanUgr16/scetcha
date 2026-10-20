@@ -45,6 +45,7 @@
     "@tanstack/react-router-devtools": "latest",
     "@tanstack/react-router-ssr-query": "latest",
     "@tanstack/react-start": "latest",
+    "@trigger.dev/react-hooks": "4.7.3",
     "@trigger.dev/sdk": "4.7.3",
     "@xyflow/react": "^12.12.0",
     "better-auth": "^1.7.10",

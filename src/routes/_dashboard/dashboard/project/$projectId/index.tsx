@@ -5,6 +5,7 @@ import {
   ProjectNotFound,
 } from '#/features/dashboard/components/project-error'
 import { projectByIdOptions } from '#/features/dashboard/project/hooks/use-projects'
+import { getWorkflowRunTokenServerFn } from '#/features/dashboard/project/functions'
 import { ProjectLoading } from '#/features/dashboard/components/project-loading'
 import { ReactFlowProvider } from '@xyflow/react'
 import { ProjectRunProvider } from '#/features/dashboard/project/run-project-provider'
@@ -30,12 +31,23 @@ import { ProjectRunProvider } from '#/features/dashboard/project/run-project-pro
  * fits ("Back to projects" for an id that will never resolve), and it renders
  * inside the dashboard sidebar instead of replacing the document
  * (`err-not-found`, `load-error-handling`).
+ *
+ * The loader also mints the hour-long read token the run subscription runs on and
+ * hands it over as loader data. Through a server function rather than inline, because
+ * a loader runs in the browser too (client-side navigation, hover preload) and the
+ * secret key that signs a token must not exist there; and here rather than from a
+ * component effect, because the editor would otherwise paint a board that cannot see
+ * its own runs until a round trip after mount.
  */
 export const Route = createFileRoute(
   '/_dashboard/dashboard/project/$projectId/',
 )({
   loader: async ({ params, context: { queryClient } }) => {
     await queryClient.query(projectByIdOptions(params.projectId))
+
+    return getWorkflowRunTokenServerFn({
+      data: { projectId: params.projectId },
+    })
   },
   component: RouteComponent,
   pendingComponent: ProjectLoading,
@@ -65,9 +77,10 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
   const { projectId } = Route.useParams()
+  const { accessToken } = Route.useLoaderData()
 
   return (
-    <ProjectRunProvider projectId={projectId}>
+    <ProjectRunProvider projectId={projectId} accessToken={accessToken}>
       <ReactFlowProvider>
         <ProjectShell projectId={projectId} />
       </ReactFlowProvider>
