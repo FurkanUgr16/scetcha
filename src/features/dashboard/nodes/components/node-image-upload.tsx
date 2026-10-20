@@ -42,16 +42,15 @@ const bytes = new Intl.NumberFormat('en', {
 type UploadedFile = { key: string; url: string; name: string; size: number }
 
 /**
- * The upload half of an Image Node: the dropzone while it holds nothing, the file
- * (thumbnail, name, size) with a delete once it holds something.
+ * The upload control an AI node shows for its reference image: the dropzone while
+ * it holds nothing, the file (thumbnail, name, size) with a delete once it holds
+ * something.
  *
- * One component because the board and the right-sidebar editor edit the same
- * node, and both need the same limits, preview and error handling. It is given the
- * key it shows and a write for it, and owns nothing else: the Image Node hands it
- * `data.output` (the file is that node's output to the board) and an AI node hands
- * it `data.inputs.additionalInput` (the reference image). Whoever owns the field
- * owns the write — those two fields sit at different depths of `data`, which is why
- * this is a controlled input rather than a second `useNodeData` call.
+ * It is given the key it shows and a write for it, and owns nothing else: its
+ * caller hands it `data.inputs.additionalInput` and owns the write. The limits,
+ * preview and error handling live here so the node editor does not repeat them;
+ * whoever owns the field owns the write, which is why this is a controlled input
+ * rather than a second `useNodeData` call.
  *
  * Only the key is persisted. The `assets` bucket is private and a presigned GET
  * expires (15 min), so the name, the size and the URL to render are read back off

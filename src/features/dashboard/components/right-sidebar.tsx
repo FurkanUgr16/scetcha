@@ -71,7 +71,6 @@ import {
 
 const sections: { category: NodeCategory; label: string }[] = [
   { category: 'image', label: 'Image Nodes' },
-  { category: 'image-node', label: 'Tool Nodes' },
   { category: 'video', label: 'Video Nodes' },
 ]
 
@@ -332,18 +331,6 @@ function AINodeField({ node }: { node: NodesType }) {
   )
 }
 
-/** The Image Node's whole setting: the file it hands to the board. */
-function ImageNodeField({ node }: { node: NodesType }) {
-  const [data, updateNode] = useNodeData(node.id, node.data)
-
-  return (
-    <NodeImageUpload
-      value={data.output}
-      onChange={(output) => updateNode({ output })}
-    />
-  )
-}
-
 /**
  * The inspector for the selected node: the settings of whichever node is selected,
  * or — when nothing is — `Empty`, which is what a fresh board opens on.
@@ -364,11 +351,7 @@ function Editor({ node }: { node: NodesType | undefined }) {
 
   return (
     <div className="flex flex-col gap-3 p-3">
-      {node.type === 'image-node' ? (
-        <ImageNodeField node={node} />
-      ) : (
-        <AINodeField node={node} />
-      )}
+      <AINodeField node={node} />
     </div>
   )
 }
@@ -396,10 +379,10 @@ function AddNode() {
       position,
       type: def.type,
       // The registry's model goes in at once, so the node knows which model it
-      // means before the editor is ever opened. A tool node names no model.
+      // means before the editor is ever opened.
       data: {
         type: def.type,
-        inputs: 'modelId' in def ? { modelId: def.modelId } : undefined,
+        inputs: { modelId: def.modelId },
         output: [],
       },
     })

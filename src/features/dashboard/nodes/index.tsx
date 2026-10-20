@@ -1,4 +1,3 @@
-export { ImageNode } from './components/image-node'
 export { GoogleImageNode } from './components/google-image-node'
 export { GoogleVideoNode } from './components/google-video-node'
 export { OpenaiImageNode } from './components/openai-image-node'

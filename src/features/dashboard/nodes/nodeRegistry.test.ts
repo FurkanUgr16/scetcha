@@ -7,14 +7,11 @@ describe('modelsForNode', () => {
     expect(modelsForNode('image-black-forest-labs').map((m) => m.id)).toEqual([
       'black-forest-labs/flux-3-image',
     ])
-    // A tool node names no model, so it offers none.
-    expect(modelsForNode('image-node')).toEqual([])
   })
 
   it('offers the model each node starts with', () => {
     for (const defs of Object.values(nodeRegistry)) {
       for (const def of defs) {
-        if (!('modelId' in def)) continue
         expect(modelsForNode(def.type).map((m) => m.id)).toContain(def.modelId)
       }
     }

@@ -9,13 +9,11 @@ import {
   GoogleVideoNode,
   GrokImageNode,
   GrokVideoNode,
-  ImageNode,
   OpenaiImageNode,
   KwaivgiVideoNode,
 } from '../index'
 
 export const nodeComponents = {
-  'image-node': ImageNode,
   'image-google': GoogleImageNode,
   'video-google': GoogleVideoNode,
   'image-openai': OpenaiImageNode,

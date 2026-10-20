@@ -30,7 +30,7 @@ const BUCKET = 'assets'
 /**
  * What one upload may carry: an image of at most 10 MiB.
  *
- * The same rule an Image Node states in its dropzone, enforced here because a
+ * The same rule the reference-image dropzone states, enforced here because a
  * browser-side check is only as strong as the browser running it. Neon allows
  * objects up to 5 GiB — the cap is this app's, not the storage's.
  *

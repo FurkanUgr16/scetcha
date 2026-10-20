@@ -6,7 +6,6 @@ import {
   IconBrandTiktok,
   IconBrandX,
   IconMovie,
-  IconPhotoPlus,
   type TablerIcon,
 } from '@tabler/icons-react'
 
@@ -25,17 +24,14 @@ import type {
 } from '../models/index'
 
 type ModelType = `${OutputType}-${Provider}`
-type ToolNodes = {
-  imageNode: 'image-node'
-}
 type OutputType = 'image' | 'video'
-export type NodeCategory = OutputType | ToolNodes[keyof ToolNodes]
+export type NodeCategory = OutputType
 
 type NodeOutput = string | string[]
 
 type NodeDefinition = {
-  type: ModelType | ToolNodes[keyof ToolNodes]
-  modelId?: SupportedModelId
+  type: ModelType
+  modelId: SupportedModelId
   modelName: string
   icon: TablerIcon
   output?: NodeOutput[]
@@ -121,9 +117,6 @@ export const nodeRegistry = {
       output: [],
     },
   ],
-  'image-node': [
-    { icon: IconPhotoPlus, type: 'image-node', modelName: 'Image Node' },
-  ],
 } as const satisfies Record<NodeCategory, NodeDefinition[]>
 
 export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
@@ -138,12 +131,7 @@ export type NodeInput = SupportedModelInput & { modelId?: SupportedModelId }
 export type NodeData = {
   type: NodeType
   inputs?: NodeInput
-  /**
-   * What the node hands to the board: the urls a run produced, or — for a tool
-   * node like the Image Node, which runs nothing — the Neon Object Storage key of
-   * the file it holds. A key and not a URL: the bucket is private and a presigned
-   * GET expires, so the URL is re-resolved per read (`useObjectAssets`).
-   */
+  /** What the node hands to the board: the urls a run produced. */
   output?: NodeOutput
 }
 
@@ -159,8 +147,7 @@ export type NodesType = Node<NodeData>
 /**
  * The models an AI node can run. Its `type` is `${output}-${provider}`, so both
  * halves of the filter come out of the type string; provider names contain dashes
- * (`black-forest-labs`), hence the split-once-and-rejoin. A tool node names no
- * model, so it resolves to an empty list.
+ * (`black-forest-labs`), hence the split-once-and-rejoin.
  */
 export function modelsForNode(type: NodeType) {
   const [output, ...provider] = type.split('-')
