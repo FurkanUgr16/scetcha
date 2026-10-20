@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddleware } from '#/lib/auth.functions'
-import type { NodeType } from '../nodes/nodeRegistry'
-import type { SupportedModelInput } from '#/features/dashboard/models'
+import type { NodeInput, NodeType } from '../nodes/nodeRegistry'
 import {
   listProjects,
   getProjectsPerPage,
@@ -126,9 +125,14 @@ export const updateProjectNameServerFn = createServerFn({
  *
  * Two fields cannot be written in zod, both because their types are derived from
  * `nodeRegistry` rather than spelled out: `data.type` is the `NodeType` union and
- * `data.inputs` the per-model input union. They are shape-checked here and given
- * their domain types, so the handler hands `updateProject` the persisted graph
- * type instead of a widened `string`/`unknown`.
+ * `data.inputs` the chosen values of whichever model the node runs. They are
+ * shape-checked here and given their domain types, so the handler hands
+ * `updateProject` the persisted graph type instead of a widened `string`/`unknown`.
+ *
+ * `inputs` is a `z.custom` of an all-optional object, which lets anything through —
+ * the one place that would let React Flow's render state back in is the node level,
+ * so the values themselves are validated where they are read (`modelInputs`), which
+ * a run and the editor share.
  *
  * Array length is not bounded — a board is as big as the user builds it, and an
  * oversized body is the host's request-size limit to reject, not this schema's.
@@ -143,7 +147,7 @@ const workflowInput = z.object({
         position: z.object({ x: z.number(), y: z.number() }),
         data: z.object({
           type: z.custom<NodeType>(),
-          inputs: z.custom<Array<SupportedModelInput>>().optional(),
+          inputs: z.custom<NodeInput>().optional(),
           output: z.union([z.string(), z.array(z.string())]).optional(),
         }),
         parentId: z.string().optional(),

@@ -16,9 +16,6 @@ import {
   useUploadObject,
 } from '#/db/use-upload-objectStorage'
 
-import { useNodeData } from '../use-node-data'
-import type { NodeData } from '../nodeRegistry'
-
 /**
  * The image rule, in the two places it has to be stated: here for the picker (a
  * rejected file never leaves the browser, and the reason is shown), and in
@@ -49,38 +46,47 @@ type UploadedFile = { key: string; url: string; name: string; size: number }
  * (thumbnail, name, size) with a delete once it holds something.
  *
  * One component because the board and the right-sidebar editor edit the same
- * node, and both need the same limits, preview and error handling. It is given
- * the node's `id` and `data` and owns nothing else: the key lands in
- * `data.output` — what the node hands to the board, which for this node is the
- * file instead of the urls a run produced — through `useNodeData`, which writes
- * the board row with it.
+ * node, and both need the same limits, preview and error handling. It is given the
+ * key it shows and a write for it, and owns nothing else: the Image Node hands it
+ * `data.output` (the file is that node's output to the board) and an AI node hands
+ * it `data.inputs.additionalInput` (the reference image). Whoever owns the field
+ * owns the write — those two fields sit at different depths of `data`, which is why
+ * this is a controlled input rather than a second `useNodeData` call.
  *
  * Only the key is persisted. The `assets` bucket is private and a presigned GET
  * expires (15 min), so the name, the size and the URL to render are read back off
- * the caller's own object list — the list one query backs, however many nodes
- * read from it. `uploadObject` stores the bytes under a per-upload folder, which
- * is why the display name is the last segment of `asset.name`.
+ * the caller's own object list — the list one query backs, however many nodes read
+ * from it. `uploadObject` stores the bytes under a per-upload folder, which is why
+ * the display name is the last segment of `asset.name`.
  *
  * `onUpload` is the file-upload component's hook for a real transport: it drives
  * each file's progress/success/error state itself. It cannot report *percent* —
  * Start posts the `FormData` with `fetch`, which has no upload progress — so the
  * dropzone shows pending rather than a bar.
  */
-export function NodeImageUpload({ id, data }: { id: string; data: NodeData }) {
-  const [nodeData, updateNode] = useNodeData(id, data)
+export function NodeImageUpload({
+  value,
+  onChange,
+  label = 'Upload image',
+}: {
+  /** The key the node holds — or the list of urls a run produced, which is never a file. */
+  value?: string | string[]
+  onChange: (key: string | undefined) => void
+  label?: string
+}) {
   const upload = useUploadObject()
   const removeObject = useDeleteObject()
   const { data: assets } = useObjectAssets()
   // What this node just uploaded, kept until the object list — the thing that
   // carries a fresh presigned URL — comes back with it. Without it the dropzone
   // would flash back for the length of that refetch between "uploaded" and
-  // "file row"; the `key === data.output` guard is also its whole lifetime, so a
-  // replace or a delete retires it on its own.
+  // "file row"; the `key === value` guard is also its whole lifetime, so a replace
+  // or a delete retires it on its own.
   const [recent, setRecent] = useState<UploadedFile>()
 
-  // `output` is `string | string[]` because a run can return several urls; an
-  // upload puts one key in it, so a list is never an uploaded file.
-  const key = typeof nodeData.output === 'string' ? nodeData.output : undefined
+  // `value` is `string | string[]` because a run can return several urls; an upload
+  // puts one key in it, so a list is never an uploaded file.
+  const key = typeof value === 'string' ? value : undefined
 
   const asset =
     assets?.find((object) => object.key === key) ??
@@ -99,7 +105,7 @@ export function NodeImageUpload({ id, data }: { id: string; data: NodeData }) {
           name: file.name,
           size: file.size,
         })
-        updateNode({ output: uploaded.key })
+        onChange(uploaded.key)
         onSuccess(file)
       } catch (error) {
         onError(
@@ -123,7 +129,7 @@ export function NodeImageUpload({ id, data }: { id: string; data: NodeData }) {
         return
       }
 
-      updateNode({ output: undefined })
+      onChange(undefined)
     }
 
     return (
@@ -176,7 +182,7 @@ export function NodeImageUpload({ id, data }: { id: string; data: NodeData }) {
         })
       }
       disabled={upload.isPending}
-      label="Upload image"
+      label={label}
     >
       <FileUploadDropzone className="nodrag aspect-video gap-1.5 p-3">
         {upload.isPending ? (

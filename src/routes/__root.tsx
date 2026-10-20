@@ -61,7 +61,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             </ThemeProvider>
           </TooltipProvider>
         </NuqsAdapter>
-        <TanStackDevtools
+        {/*<TanStackDevtools
           config={{
             position: 'bottom-right',
           }}
@@ -73,7 +73,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             TanStackQueryDevtools,
           ]}
         />
-        <Scripts />
+        <Scripts />*/}
       </body>
     </html>
   )

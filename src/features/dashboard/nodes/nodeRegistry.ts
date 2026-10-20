@@ -16,11 +16,12 @@ import {
   DEFAULT_IMAGE_MODEL_PER_PROVIDER,
   DEFAULT_VIDEO_MODEL_PER_PROVIDER,
   defaults,
+  modelsFor,
 } from '../models/index'
 import type {
+  Provider,
   SupportedModelId,
   SupportedModelInput,
-  Provider,
 } from '../models/index'
 
 type ModelType = `${OutputType}-${Provider}`
@@ -36,15 +37,13 @@ type NodeDefinition = {
   type: ModelType | ToolNodes[keyof ToolNodes]
   modelId?: SupportedModelId
   modelName: string
-
-  input?: SupportedModelInput[]
   icon: TablerIcon
   output?: NodeOutput[]
 }
 
-// A node is one (output, provider) pair; `modelId` is the model it starts with and
-// `input` its option set. The full list a node offers is derived from `type`:
-// filteredModelByProvider(type's provider) filtered by type's output.
+// A node is one (output, provider) pair; `modelId` is the model it starts with. The
+// full list a node offers is derived from `type` — see `modelsForNode` — and each
+// model's option set lives in `models.ts`, so no node repeats it here.
 
 // output arity: an image node can return several urls, a video node returns one.
 export const nodeRegistry = {
@@ -54,7 +53,6 @@ export const nodeRegistry = {
       type: 'image-google',
       modelName: 'Google Image Models',
       icon: IconBrandGoogle,
-      input: [],
       output: [],
     },
     {
@@ -62,7 +60,6 @@ export const nodeRegistry = {
       type: 'image-openai',
       modelName: 'OpenAI Image Models',
       icon: IconBrandOpenai,
-      input: [],
       output: [],
     },
     {
@@ -70,7 +67,6 @@ export const nodeRegistry = {
       type: 'image-black-forest-labs',
       modelName: 'Flux Image Models',
       icon: IconAperture,
-      input: [],
       output: [],
     },
     {
@@ -78,7 +74,6 @@ export const nodeRegistry = {
       type: 'image-bytedance',
       modelName: 'Bytedance Image Models',
       icon: IconBrandTiktok,
-      input: [],
       output: [],
     },
     {
@@ -86,7 +81,6 @@ export const nodeRegistry = {
       type: 'image-grok',
       modelName: 'xAI Image Models',
       icon: IconBrandX,
-      input: [],
       output: [],
     },
   ],
@@ -96,7 +90,6 @@ export const nodeRegistry = {
       type: 'video-google',
       modelName: 'Google Video Models',
       icon: IconBrandGoogle,
-      input: [],
       output: [],
     },
     {
@@ -104,7 +97,6 @@ export const nodeRegistry = {
       type: 'video-alibaba',
       modelName: 'Alibaba Video Models',
       icon: IconBrandAlipay,
-      input: [],
       output: [],
     },
     {
@@ -112,7 +104,6 @@ export const nodeRegistry = {
       type: 'video-kwaivgi',
       modelName: 'Kwaivgi Video Models',
       icon: IconMovie,
-      input: [],
       output: [],
     },
     {
@@ -120,7 +111,6 @@ export const nodeRegistry = {
       type: 'video-grok',
       modelName: 'xAI Video Models',
       icon: IconBrandX,
-      input: [],
       output: [],
     },
     {
@@ -128,7 +118,6 @@ export const nodeRegistry = {
       type: 'video-bytedance',
       modelName: 'Bytedance Video Models',
       icon: IconBrandTiktok,
-      input: [],
       output: [],
     },
   ],
@@ -139,9 +128,16 @@ export const nodeRegistry = {
 
 export type NodeType = (typeof nodeRegistry)[NodeCategory][number]['type']
 
+/**
+ * What the editor writes and a run reads: the model this node runs, plus the values
+ * chosen for the options that model declares. `AddNode` seeds `modelId` from the
+ * registry, so a node knows which model it means before the user touches anything.
+ */
+export type NodeInput = SupportedModelInput & { modelId?: SupportedModelId }
+
 export type NodeData = {
   type: NodeType
-  inputs?: SupportedModelInput[]
+  inputs?: NodeInput
   /**
    * What the node hands to the board: the urls a run produced, or — for a tool
    * node like the Image Node, which runs nothing — the Neon Object Storage key of
@@ -159,3 +155,15 @@ export type NodeDef = {
 }[NodeType]
 
 export type NodesType = Node<NodeData>
+
+/**
+ * The models an AI node can run. Its `type` is `${output}-${provider}`, so both
+ * halves of the filter come out of the type string; provider names contain dashes
+ * (`black-forest-labs`), hence the split-once-and-rejoin. A tool node names no
+ * model, so it resolves to an empty list.
+ */
+export function modelsForNode(type: NodeType) {
+  const [output, ...provider] = type.split('-')
+
+  return modelsFor(output as OutputType, provider.join('-') as Provider)
+}

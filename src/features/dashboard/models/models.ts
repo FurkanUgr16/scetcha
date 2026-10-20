@@ -15,7 +15,8 @@ type Mode = 'standard' | 'pro' | '4k' | 'std'
 type Resolution = ImageResolution | VideoResolution
 type Quality = 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'auto'
 
-type Duration = { values: number[] } | { min: number; max: number }
+/** A model's declared lengths: the ones it takes, or the range it runs in. */
+export type Duration = { values: number[] } | { min: number; max: number }
 
 type Pricing = {
   base: number
@@ -931,9 +932,37 @@ type SupportedVideoModelId = SupportedVideoModel['id']
 
 export type SupportedModelId = SupportedImageModelId | SupportedVideoModelId
 
-export type SupportedModelInput = SupportedModel['input'] & {
-  prompt: string
-  additionalInput?: string[] | string
+/**
+ * What one model declares in its `input`: the option *sets* it accepts. Note this
+ * is the menu, not the choice — the choice is `SupportedModelInput`.
+ */
+export type ModelOptions = BaseModelDefinition['input']
+
+/**
+ * One chosen value for an option set: a member of a list of options, seconds for a
+ * duration (whether it was declared as a list or a range), a flag for a flag.
+ */
+type Chosen<TOption> =
+  NonNullable<TOption> extends readonly (infer U)[]
+    ? U
+    : NonNullable<TOption> extends Duration
+      ? number
+      : NonNullable<TOption>
+
+/**
+ * The inputs of one generation, in the flat shape a model is called with: one
+ * chosen value per option set, not the option list itself.
+ *
+ * Every key optional, for two reasons: a node is persisted while the user is still
+ * filling it in, and a model only ever gets the keys it declares (see
+ * `modelInputs`). `additionalInput` is the reference image(s) — Neon Object Storage
+ * keys, resolved to presigned URLs at run time like `NodeData.output`.
+ */
+export type SupportedModelInput = {
+  [K in keyof ModelOptions]?: Chosen<ModelOptions[K]>
+} & {
+  prompt?: string
+  additionalInput?: string | string[]
 }
 
 export function filteredModelByProvider<P extends Provider>(provider: P) {
@@ -941,6 +970,79 @@ export function filteredModelByProvider<P extends Provider>(provider: P) {
     (model): model is Extract<SupportedModel, { modelProvider: P }> =>
       model.modelProvider === provider,
   )
+}
+
+/**
+ * The models one node offers, in the order declared above. A node is one
+ * (output, provider) pair — `nodes/nodeRegistry`'s `type` is exactly
+ * `${output}-${provider}` — so both halves of the filter come from that pair.
+ */
+export function modelsFor<
+  TOutput extends 'image' | 'video',
+  TProvider extends Provider,
+>(output: TOutput, provider: TProvider) {
+  return supportedModels.filter(
+    (
+      model,
+    ): model is Extract<
+      SupportedModel,
+      { modelType: TOutput; modelProvider: TProvider }
+    > => model.modelType === output && model.modelProvider === provider,
+  )
+}
+
+/**
+ * The inputs a node runs with: every option set the given model declares, filled
+ * with what the user picked where they picked one and with the model's own first
+ * option where they did not.
+ *
+ * A stored value the model does not offer is dropped rather than passed on: a node
+ * keeps the settings of whichever model it held before this one, and an option a
+ * model never listed is not something it can be given. The editor and a run both
+ * read through here, which is what keeps the two in agreement.
+ */
+export function modelInputs(
+  model: SupportedModel,
+  stored?: SupportedModelInput,
+): SupportedModelInput {
+  const options: ModelOptions = model.input
+  const values: Record<string, unknown> = {}
+
+  for (const [key, option] of Object.entries(options)) {
+    const picked = stored?.[key as keyof SupportedModelInput]
+
+    values[key] =
+      key === 'duration'
+        ? durationOf(option as Duration, picked)
+        : typeof option === 'boolean'
+          ? typeof picked === 'boolean'
+            ? picked
+            : option
+          : // Every other option set is a list of values to pick one from.
+            (option as readonly unknown[]).includes(picked)
+            ? picked
+            : (option as readonly unknown[])[0]
+  }
+
+  return {
+    ...values,
+    prompt: stored?.prompt,
+    additionalInput: stored?.additionalInput,
+  }
+}
+
+/**
+ * The seconds for a duration option set: the picked value when the model lists it
+ * (or when it is inside the range it declares), else the low end of the set.
+ */
+function durationOf(duration: Duration, picked: unknown): number {
+  if ('values' in duration) {
+    const { values } = duration
+    return values.includes(picked as number) ? (picked as number) : values[0]
+  }
+
+  const seconds = typeof picked === 'number' ? picked : duration.min
+  return Math.min(Math.max(seconds, duration.min), duration.max)
 }
 
 type ImageModelIdByProvider<P extends ImageModelProvider> = Extract<

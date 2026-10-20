@@ -10,9 +10,12 @@ import {
   BaseNodeHeaderTitle,
 } from '#/components/base-node'
 import { NodeImageUpload } from './node-image-upload'
+import { useNodeData } from '../use-node-data'
 import type { NodesType } from '../nodeRegistry'
 
 export const ImageNode = memo(({ id, data }: NodeProps<NodesType>) => {
+  const [nodeData, updateNode] = useNodeData(id, data)
+
   return (
     <BaseNode className="max-w-75">
       <BaseNodeHeader>
@@ -21,7 +24,10 @@ export const ImageNode = memo(({ id, data }: NodeProps<NodesType>) => {
       <BaseNodeContent>
         {/* The dropzone, or the file once one is uploaded. It stores the object
             key in `data.output` — this node's output to the board is the file. */}
-        <NodeImageUpload id={id} data={data} />
+        <NodeImageUpload
+          value={nodeData.output}
+          onChange={(output) => updateNode({ output })}
+        />
 
         {/* No target handle: this node is a file upload, it has no input edge. */}
         <BaseHandle
