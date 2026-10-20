@@ -33,11 +33,25 @@ export const auth = betterAuth({
     requireEmailVerification: false,
   },
 
+  user: {
+    // `/delete-user` answers 404 until this is on; the settings "Danger Zone"
+    // calls it through `#/features/dashboard/settings/functions`.
+    deleteUser: { enabled: true },
+  },
+
   session: {
     // Rolling sessions: every active session lives 7 days and is refreshed
     // when it is used.
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24, // refresh at most once per day
+    // `0` switches Better Auth's session-freshness gate off. The Danger Zone
+    // confirms an account deletion by retyping the email rather than the
+    // password, and with the default (24h) that request would fail with "session
+    // expired" for anyone signed in longer — a dead button. Endpoints that read
+    // this gate here (`/delete-user`, `/list-sessions`, `/list-user-accounts`)
+    // then trust a valid session alone; raising the bar again means asking for
+    // the password in that form.
+    freshAge: 0,
   },
 
   // Must stay last: it lets Better Auth set cookies through TanStack Start's

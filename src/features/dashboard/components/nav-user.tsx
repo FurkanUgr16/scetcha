@@ -1,5 +1,5 @@
 import { useTransition } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   IconChevronDown,
   IconCreditCard,
@@ -30,12 +30,12 @@ import { ModeToggle, useModeToggle } from '#/components/mode-toggle'
 
 import type { User } from '#/lib/auth'
 
-function fallbackAvatar(name: string) {
+export function fallbackAvatar(name: string) {
   return `https://api.dicebear.com/9.x/glass/svg?seed=${encodeURIComponent(name)}`
 }
 
 /** Last-resort fallback for when even the avatar URL fails to load. */
-function initials(name: string) {
+export function initials(name: string) {
   return (
     name
       .split(' ')
@@ -117,14 +117,22 @@ export function NavUser({
               <DropdownMenuGroup>
                 {/* Deliberately inert — `/account` and `/billing` have no route
                     files yet, so there is nothing honest to point them at. */}
-                <DropdownMenuItem>
-                  <IconUser />
-                  <span>Account</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <IconCreditCard />
-                  <span>Billing</span>
-                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={
+                    <Link to="/settings/user">
+                      <IconUser />
+                      <span>Account</span>
+                    </Link>
+                  }
+                />
+                <DropdownMenuItem
+                  render={
+                    <Link to="/settings/price">
+                      <IconCreditCard />
+                      <span>Billing</span>
+                    </Link>
+                  }
+                ></DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>

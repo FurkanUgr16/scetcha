@@ -14,7 +14,11 @@ import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
+import { Route as DashboardSettingsRouteRouteImport } from './routes/_dashboard/settings/route'
+import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
+import { Route as DashboardSettingsPriceRouteImport } from './routes/_dashboard/settings/price'
+import { Route as DashboardSettingsUserRouteImport } from './routes/_dashboard/settings/user'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardDashboardProjectProjectIdIndexRouteImport } from './routes/_dashboard/dashboard/project/$projectId/index'
 
@@ -41,10 +45,30 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const DashboardSettingsRouteRoute = DashboardSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const ApiAvatarRoute = ApiAvatarRouteImport.update({
+  id: '/api/avatar',
+  path: '/api/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
   getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardSettingsPriceRoute = DashboardSettingsPriceRouteImport.update({
+  id: '/price',
+  path: '/price',
+  getParentRoute: () => DashboardSettingsRouteRoute,
+} as any)
+const DashboardSettingsUserRoute = DashboardSettingsUserRouteImport.update({
+  id: '/user',
+  path: '/user',
+  getParentRoute: () => DashboardSettingsRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -60,16 +84,24 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/settings/price': typeof DashboardSettingsPriceRoute
+  '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
   '/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/settings/price': typeof DashboardSettingsPriceRoute
+  '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -79,8 +111,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/_dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/_dashboard/settings/price': typeof DashboardSettingsPriceRoute
+  '/_dashboard/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
   '/_dashboard/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
@@ -89,16 +125,24 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/settings'
     | '/login'
     | '/signup'
+    | '/api/avatar'
+    | '/settings/price'
+    | '/settings/user'
     | '/api/auth/$'
     | '/dashboard/'
     | '/dashboard/project/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/settings'
     | '/login'
     | '/signup'
+    | '/api/avatar'
+    | '/settings/price'
+    | '/settings/user'
     | '/api/auth/$'
     | '/dashboard'
     | '/dashboard/project/$projectId'
@@ -107,8 +151,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/_dashboard/settings'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/api/avatar'
+    | '/_dashboard/settings/price'
+    | '/_dashboard/settings/user'
     | '/api/auth/$'
     | '/_dashboard/dashboard/'
     | '/_dashboard/dashboard/project/$projectId/'
@@ -118,6 +166,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  ApiAvatarRoute: typeof ApiAvatarRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -158,12 +207,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/_dashboard/settings': {
+      id: '/_dashboard/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/api/avatar': {
+      id: '/api/avatar'
+      path: '/api/avatar'
+      fullPath: '/api/avatar'
+      preLoaderRoute: typeof ApiAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
       path: '/dashboard'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof DashboardDashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/settings/price': {
+      id: '/_dashboard/settings/price'
+      path: '/price'
+      fullPath: '/settings/price'
+      preLoaderRoute: typeof DashboardSettingsPriceRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/_dashboard/settings/user': {
+      id: '/_dashboard/settings/user'
+      path: '/user'
+      fullPath: '/settings/user'
+      preLoaderRoute: typeof DashboardSettingsUserRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -196,12 +273,30 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface DashboardSettingsRouteRouteChildren {
+  DashboardSettingsPriceRoute: typeof DashboardSettingsPriceRoute
+  DashboardSettingsUserRoute: typeof DashboardSettingsUserRoute
+}
+
+const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
+  {
+    DashboardSettingsPriceRoute: DashboardSettingsPriceRoute,
+    DashboardSettingsUserRoute: DashboardSettingsUserRoute,
+  }
+
+const DashboardSettingsRouteRouteWithChildren =
+  DashboardSettingsRouteRoute._addFileChildren(
+    DashboardSettingsRouteRouteChildren,
+  )
+
 interface DashboardRouteRouteChildren {
+  DashboardSettingsRouteRoute: typeof DashboardSettingsRouteRouteWithChildren
   DashboardDashboardIndexRoute: typeof DashboardDashboardIndexRoute
   DashboardDashboardProjectProjectIdIndexRoute: typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardSettingsRouteRoute: DashboardSettingsRouteRouteWithChildren,
   DashboardDashboardIndexRoute: DashboardDashboardIndexRoute,
   DashboardDashboardProjectProjectIdIndexRoute:
     DashboardDashboardProjectProjectIdIndexRoute,
@@ -215,6 +310,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  ApiAvatarRoute: ApiAvatarRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

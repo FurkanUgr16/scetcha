@@ -44,6 +44,19 @@ const UPLOAD_TYPES = ['image/png', 'image/jpeg']
 /** Presigned GET lifetime — long enough to render a page, short enough to re-issue. */
 const URL_TTL_SECONDS = 15 * 60
 
+/**
+ * The one object a user's avatar points at.
+ *
+ * Fixed name on purpose: `user.image` cannot hold a presigned URL (it expires
+ * with `URL_TTL_SECONDS`), so it holds this route's URL instead — `/api/avatar`,
+ * plus a per-upload `?v=` so a replaced photo is a changed `src` — and that route
+ * signs *this* key per request (`src/routes/api/avatar.ts`). One key also means
+ * a new avatar replaces the old bytes rather than orphaning them.
+ */
+export const AVATAR_OBJECT = 'avatar.png'
+// The extension is cosmetic — `uploadUserAsset` sets `ContentType` from the file's
+// own type, so a jpeg stored under this key is still served as `image/jpeg`.
+
 /** Better Auth user ids are `[A-Za-z0-9]`; the charset keeps the prefix safe. */
 const USER_ID_RE = /^[A-Za-z0-9_-]{1,128}$/
 

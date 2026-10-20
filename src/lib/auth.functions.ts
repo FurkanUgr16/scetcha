@@ -15,7 +15,12 @@ import { auth } from '#/lib/auth'
  * Client components use `useSession()` from `#/lib/auth-client` instead.
  */
 async function readSession() {
-  return await auth.api.getSession({ headers: getRequestHeaders() })
+  const headers = getRequestHeaders()
+  const session = await auth.api.getSession({ headers })
+  return {
+    session,
+    headers,
+  }
 }
 
 /**
@@ -36,12 +41,12 @@ export const getSession = createServerFn({ method: 'GET' }).handler(
     }
 
     return {
-      user: result.user,
+      user: result.session.user,
       session: {
-        id: result.session.id,
-        expiresAt: result.session.expiresAt,
-        createdAt: result.session.createdAt,
-        updatedAt: result.session.updatedAt,
+        id: result.session.session.id,
+        expiresAt: result.session.session.expiresAt,
+        createdAt: result.session.session.createdAt,
+        updatedAt: result.session.session.updatedAt,
       },
     }
   },
@@ -61,7 +66,7 @@ export const ensureSession = createServerFn({ method: 'GET' }).handler(
       throw new Error('Unauthorized')
     }
 
-    return result
+    return result.session
   },
 )
 
@@ -91,7 +96,11 @@ export const authMiddleware = createMiddleware({ type: 'function' }).server(
     }
 
     return next({
-      context: { user: result.user, session: result.session },
+      context: {
+        user: result.session.user,
+        session: result.session.session,
+        headers: result.headers,
+      },
     })
   },
 )
