@@ -58,6 +58,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { useRunProject } from '../project/hooks/use-run-project'
+import { Spinner } from '#/components/ui/spinner'
 
 /**
  * Right-hand inspector for a project, rendered in the narrow panel of
@@ -398,18 +400,18 @@ function AddNode() {
 }
 
 function RunButton({ projectId }: { projectId: string }) {
+  const runProject = useRunProject()
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <Button
             size={'icon-sm'}
-            onClick={() => {
-              console.log(`Running ${projectId}`)
-            }}
+            onClick={() => runProject.mutate({ data: { projectId } })}
+            disabled={runProject.isPending}
           >
             <div className="flex items-center gap-2">
-              <IconPlayerPlay />
+              {runProject.isPending ? <Spinner /> : <IconPlayerPlay />}
             </div>
           </Button>
         }

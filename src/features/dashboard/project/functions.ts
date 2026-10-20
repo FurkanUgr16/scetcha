@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
-import { auth } from '@trigger.dev/sdk'
+import { auth, tasks } from '@trigger.dev/sdk'
 import { authMiddleware } from '#/lib/auth.functions'
+import type { executeWorkflow } from '#/trigger/run-workflow'
 import type { NodeInput, NodeType } from '../nodes/nodeRegistry'
 import {
   listProjects,
@@ -233,6 +234,67 @@ export const getWorkflowRunTokenServerFn = createServerFn({ method: 'GET' })
     })
 
     return { accessToken }
+  })
+
+/**
+ * Start a workflow run for a project the caller owns.
+ *
+ * Server-side trigger rather than `useTaskTrigger` from the browser: triggering
+ * needs a Trigger Token (`auth.createTriggerPublicToken`), and the hour-long read
+ * token this editor already mints cannot trigger anything — so the secret key that
+ * signs a run stays on this side of the boundary, like every other privileged call
+ * here.
+ *
+ * The row is re-read through the owner-scoped `getProjectById` first, for the same
+ * reason the token above is: the run's payload is built from this id, so without
+ * the check any signed-in account could queue a run over somebody else's board —
+ * and pay for its models with this project's provider keys. `userId` in the payload
+ * is the session user, never the body, which is also what the task's own asset
+ * presigning reads.
+ *
+ * An empty board fails here instead of in the worker. `executeWorkflow` throws on a
+ * `null` `workflow` too, but a queued run that dies before it publishes any `steps`
+ * metadata is invisible to the canvas — the caller would see a run start and no
+ * node ever move, whereas this reaches the mutation's `onError` as a toast.
+ *
+ * The tag is set on this call because the task cannot tag itself (see
+ * `workflowTag`): it is the only thing tying the run to the board, and both the
+ * realtime subscription and the token that authorizes it read it from there.
+ *
+ * Returns the run id only — the board learns progress from the by-tag subscription,
+ * so the id is here for a caller that needs *this* run (to cancel it, or subscribe
+ * to it directly), not for the UI that already works without it.
+ */
+export const runProjectServerFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(
+    z.object({
+      projectId: z.string(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const project = await getProjectById(context.user.id, data.projectId)
+
+    if (!project.workflow) {
+      throw new Error('Project has nothing to run yet')
+    }
+
+    // Type-only import of the task, triggered by id (`tasks.trigger<typeof ...>`):
+    // the task instance itself must stay out of this bundle — `src/trigger` is the
+    // worker's code, and importing its value here would pull Replicate and the s3
+    // client into the app server.
+    const handle = await tasks.trigger<typeof executeWorkflow>(
+      'execute-workflow',
+      {
+        userId: context.user.id,
+        projectId: data.projectId,
+      },
+      { tags: [workflowTag(data.projectId)] },
+    )
+
+    // The handle calls it `id` (`RunHandle` in `@trigger.dev/core`); `runId` is what
+    // every reader of it — `runs.retrieve`, `useRealtimeRun` — calls the same value.
+    return { runId: handle.id }
   })
 
 /**

@@ -18,9 +18,7 @@
     "db:studio": "drizzle-kit studio",
     "format": "prettier --check .",
     "check": "prettier --write . && eslint --fix",
-    "start": "node .output/server/index.mjs",
-    "dev:trigger": "trigger dev",
-    "deploy:trigger": "trigger deploy"
+    "start": "node .output/server/index.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",
@@ -45,8 +43,8 @@
     "@tanstack/react-router-devtools": "latest",
     "@tanstack/react-router-ssr-query": "latest",
     "@tanstack/react-start": "latest",
-    "@trigger.dev/react-hooks": "4.7.3",
-    "@trigger.dev/sdk": "4.7.3",
+    "@trigger.dev/react-hooks": "4.7.5",
+    "@trigger.dev/sdk": "4.7.5",
     "@xyflow/react": "^12.12.0",
     "better-auth": "^1.7.10",
     "class-variance-authority": "^0.7.1",
@@ -82,7 +80,7 @@
     "@tanstack/router-plugin": "latest",
     "@testing-library/dom": "latest",
     "@testing-library/react": "latest",
-    "@trigger.dev/build": "4.7.3",
+    "@trigger.dev/build": "4.7.5",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
