@@ -17,8 +17,8 @@ export const BytedanceImageNode = memo(({ data }: NodeProps<NodesType>) => {
     <BaseNode>
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>
-          <div className="flex flex-col items-center gap-2">
-            <span>BytedanceImage Node</span>
+          <div className="flex flex-col items-start gap-2 text-sm">
+            <span>Bytedance Image</span>
             <span className="text-xs text-muted-foreground">
               Upload Image to reference to AI model
             </span>
