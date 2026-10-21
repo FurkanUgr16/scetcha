@@ -1,6 +1,8 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { polar, checkout, portal, usage } from '@polar-sh/better-auth'
+import { polarClient } from './polar'
 
 import { db } from '#/db'
 
@@ -36,7 +38,9 @@ export const auth = betterAuth({
   user: {
     // `/delete-user` answers 404 until this is on; the settings "Danger Zone"
     // calls it through `#/features/dashboard/settings/functions`.
-    deleteUser: { enabled: true },
+    deleteUser: {
+      enabled: true,
+    },
   },
 
   session: {
@@ -56,7 +60,14 @@ export const auth = betterAuth({
 
   // Must stay last: it lets Better Auth set cookies through TanStack Start's
   // request/response instead of the raw `Set-Cookie` header.
-  plugins: [tanstackStartCookies()],
+  plugins: [
+    polar({
+      client: polarClient,
+      createCustomerOnSignUp: true,
+      use: [checkout(), portal(), usage()],
+    }),
+    tanstackStartCookies(),
+  ],
 })
 
 export type Session = typeof auth.$Infer.Session
