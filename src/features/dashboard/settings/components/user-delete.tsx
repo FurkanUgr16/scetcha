@@ -36,8 +36,10 @@ import { useDeleteUser } from '../hooks/use-user'
  * exactly (whitespace and case aside), which is also why the field needs no
  * validator of its own.
  *
- * `useDeleteUser` navigates away on success, so the dialog closes either because
- * it was cancelled or because the account is gone.
+ * The dialog closes on the click, the way the project row's delete does: only a
+ * successful delete closes it by itself (the hook navigates away), so waiting
+ * for the mutation to settle would keep it open showing "Deleting…" for as long
+ * as the request takes — and open forever when the request fails.
  */
 export function UserDelete({ email }: { email: string }) {
   const [open, setOpen] = useState(false)
@@ -46,8 +48,12 @@ export function UserDelete({ email }: { email: string }) {
   const form = useForm({
     defaultValues: { email: '' },
     onSubmit: async ({ value }) => {
-      await remove.mutateAsync(value.email)
       setOpen(false)
+      // Trimmed, because `isConfirmed` accepts what the server's `z.email()`
+      // would refuse. Swallowed, because TanStack Form rethrows what `onSubmit`
+      // throws and `void form.handleSubmit()` has no rejection handler — the
+      // mutation's own `onError` toast is what reports a failed delete.
+      await remove.mutateAsync(value.email.trim()).catch(() => {})
     },
   })
 

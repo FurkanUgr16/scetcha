@@ -7,7 +7,7 @@ import { toast } from '#/components/ui/toast'
 import { authClient } from '#/lib/auth-client'
 
 import { useBillingState } from '../hooks/use-billing'
-import { PLANS } from './billing'
+import { PLANS } from './pricing-card'
 
 /**
  * The plan the signed-in user is on, with the date that matters for it.
