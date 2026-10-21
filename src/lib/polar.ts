@@ -1,4 +1,6 @@
 import { createPolarCore } from '@polar-sh/sdk/2026-10'
+import { getStateExternalCustomers } from '@polar-sh/sdk/2026-10/services/customers'
+import { ingestEvents } from '@polar-sh/sdk/2026-10/services/events'
 import {
   createSubscriptions,
   listSubscriptions,
@@ -44,10 +46,23 @@ export type Tier = keyof typeof POLAR_TIERS
 
 /**
  * The Usage Meter the Credits benefits credit — i.e. the credit balance the app
- * spends on generations. Reading it is all this app does with it: billable usage
- * is ingested by whatever performs the metered action.
+ * spends on generations. The balance is Polar's, not a column here: it is read off
+ * the customer state ({@link creditBalanceOf}) and moved by the usage events
+ * {@link ingestCredits} ingests onto this meter.
  */
 export const POLAR_CREDITS_METER_ID = process.env.POLAR_METER_ID
+
+/**
+ * The event the Credits meter above is built from.
+ *
+ * Both names are Polar-side configuration, read off `GET /v1/meters/{id}`: the
+ * meter filters `name == "scetcha_api_call"` and aggregates `sum(credits)`.
+ * An event under any other name, or with the amount under any other metadata key,
+ * is stored happily and matches nothing — the balance simply never moves, so a
+ * generation looks free rather than mis-billed.
+ */
+const CREDITS_EVENT_NAME = 'scetcha_api_call'
+const CREDITS_AMOUNT_KEY = 'credits'
 
 /** Statuses that mean "this customer is on a plan right now". `paused`,
  * `canceled` and `unpaid` are not — their benefits are already gone. */
@@ -71,6 +86,96 @@ export function tierOf(heldProductIds: readonly string[]): Tier {
     if (heldProductIds.includes(productId)) tier = name as Tier
   }
   return tier
+}
+
+/**
+ * Credits left on the meter, out of the meter balances of a customer state.
+ *
+ * 0 rather than `null` when the Credits benefit was never granted — a customer
+ * with no meter has nothing to spend, which is the only thing a caller can do
+ * with it.
+ *
+ * The balance is `credited_units - consumed_units` (Polar's own definition), so it
+ * is **negative** once usage passed the granted credits: Polar never blocks usage,
+ * it only stops crediting. Callers that decide whether to spend clamp with
+ * `Math.max(0, …)`; the billing UI prints the raw number, an overdraft being a
+ * fact worth showing.
+ */
+export function creditBalanceOf(
+  meters: ReadonlyArray<{ meter_id: string; balance: number }>,
+): number {
+  return (
+    meters.find((meter) => meter.meter_id === POLAR_CREDITS_METER_ID)
+      ?.balance ?? 0
+  )
+}
+
+/**
+ * What the user has to spend right now, straight from Polar.
+ *
+ * Read per run rather than cached: the balance is spent by the run itself, and the
+ * plan's monthly credits land on the same meter, so any cached copy is a number
+ * the app would then refuse (or allow) a generation over.
+ */
+export async function creditBalance(
+  externalCustomerId: string,
+): Promise<number> {
+  const state = await getStateExternalCustomers(polarClient)(externalCustomerId)
+  return creditBalanceOf(state.active_meters)
+}
+
+/**
+ * One billable action as the event the Credits meter sums.
+ *
+ * Separate from {@link ingestCredits} because this is the whole integration
+ * contract — the name, the metadata key and the dedup id — and the thing worth
+ * pinning in a test without calling Polar.
+ */
+export function creditEvent({
+  externalCustomerId,
+  credits,
+  idempotencyKey,
+  metadata,
+}: {
+  externalCustomerId: string
+  credits: number
+  /** Polar's own dedup key. The same `external_id` is stored once. */
+  idempotencyKey: string
+  metadata?: Record<string, string | number | boolean>
+}) {
+  return {
+    name: CREDITS_EVENT_NAME,
+    external_customer_id: externalCustomerId,
+    external_id: idempotencyKey,
+    metadata: { [CREDITS_AMOUNT_KEY]: credits, ...metadata },
+  }
+}
+
+/**
+ * Charge one completed action by ingesting its usage onto the Credits meter.
+ *
+ * Ingestion is the deduction: Polar deducts the metered event from the customer's
+ * credited balance, so there is no separate "spend credits" call and nothing here
+ * writes a balance of its own. It is also the only place that can make the charge
+ * happen once — a Trigger.dev retry runs `run()` again from the top, so the
+ * `idempotencyKey` (see {@link creditEvent}) is what turns that replay into
+ * `{ inserted: 0, duplicates: 1 }` instead of a second charge.
+ *
+ * Throws with the call, on purpose: a completed generation whose usage never
+ * landed is money the app spent and never billed for, which is worse than a failed
+ * node. `credits` is fractional on purpose too (1 credit = 1 cent) — the meter
+ * sums `3.36 + 0.5` as `3.86`.
+ */
+export async function ingestCredits(
+  event: Parameters<typeof creditEvent>[0],
+): Promise<void> {
+  if (!(event.credits > 0)) {
+    throw new Error(
+      `ingestCredits: ${event.credits} is not a positive credit amount`,
+    )
+  }
+
+  await ingestEvents(polarClient)({ events: [creditEvent(event)] })
 }
 
 /** The subscriptions that give this user a plan today. */

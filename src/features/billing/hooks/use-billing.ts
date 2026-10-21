@@ -22,10 +22,14 @@ export const billingKeys = {
  * changes with usage, so a cache entry with a normal `staleTime` is what the UI
  * wants, while the session stays identity-only (`#/lib/auth.functions`).
  *
- * `shortcut: nothing invalidates this after a run yet, so a spend shows up on the
- * next refetch (stale + remount/focus). Add
- * `queryClient.invalidateQueries({ queryKey: billingKeys.all })` to the run
- * completion path once usage is ingested into Polar.
+ * `shortcut: nothing invalidates this after a run, so credits spent by a run show up
+ * on the next refetch (stale + remount/focus) — which is only a display lag: a run
+ * reads the meter balance live (`creditBalance` in `#/lib/polar`) and never spends on
+ * what the cache thinks. Wire an
+ * `invalidateQueries({ queryKey: billingKeys.all })` to a run settling in
+ * `#/features/dashboard/project/run-project-provider` if the badge ever has to move
+ * the moment a run ends — it costs that test a QueryClientProvider and the editor a
+ * second feature's imports, which is why it is not done here yet.
  */
 export const billingStateOptions = queryOptions({
   queryKey: billingKeys.state(),

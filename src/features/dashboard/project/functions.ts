@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { auth, tasks } from '@trigger.dev/sdk'
 import { authMiddleware } from '#/lib/auth.functions'
+import { creditBalance } from '#/lib/polar'
 import type { executeWorkflow } from '#/trigger/run-workflow'
 import type { NodeInput, NodeType } from '../nodes/nodeRegistry'
 import {
@@ -277,6 +278,15 @@ export const runProjectServerFn = createServerFn({ method: 'POST' })
 
     if (!project.workflow) {
       throw new Error('Project has nothing to run yet')
+    }
+
+    // Out of credits, out of run — for the same reason the empty board above is
+    // checked here: a queued run that throws before its first node is a spinner on
+    // the board, while this is a toast saying the account cannot pay for it. The
+    // worker checks it again (it is the only thing standing between a run and a
+    // negative balance), this one is for the person who pressed the button.
+    if ((await creditBalance(context.user.id)) <= 0) {
+      throw new Error('Not enough credits to run this workflow')
     }
 
     // Type-only import of the task, triggered by id (`tasks.trigger<typeof ...>`):

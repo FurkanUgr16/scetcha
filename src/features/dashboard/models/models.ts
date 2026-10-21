@@ -881,8 +881,8 @@ export const supportedVideoModels = [
     },
   },
   {
-    id: 'bytedance/seedance-2.0-fast',
-    label: 'Seedance 2.0 Fast',
+    id: 'bytedance/seedance-2.0-mini',
+    label: 'Seedance 2.0 Mini',
     modelProvider: 'bytedance',
     modelType: 'video',
     input: {

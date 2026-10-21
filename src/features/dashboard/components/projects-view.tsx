@@ -69,7 +69,7 @@ function EmptyProjects() {
   const { mutate: createProject, isPending } = useCreateProject()
 
   return (
-    <Empty className="border">
+    <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <IconFolderX />

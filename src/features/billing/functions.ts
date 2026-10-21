@@ -3,8 +3,8 @@ import { getStateExternalCustomers } from '@polar-sh/sdk/2026-10/services/custom
 
 import { authMiddleware } from '#/lib/auth.functions'
 import {
-  POLAR_CREDITS_METER_ID,
   POLAR_TIERS,
+  creditBalanceOf,
   downgradeToFreeTier,
   polarClient,
   tierOf,
@@ -37,9 +37,7 @@ export const getBillingState = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
     const state = await getStateExternalCustomers(polarClient)(context.user.id)
-    const credits = state.active_meters.find(
-      (meter) => meter.meter_id === POLAR_CREDITS_METER_ID,
-    )
+    const credits = creditBalanceOf(state.active_meters)
     const held = state.active_subscriptions.map((sub) => sub.product_id)
     const tier = tierOf(held)
     // The subscription that produced the tier — `tierOf` ranks by product id, so
@@ -59,7 +57,8 @@ export const getBillingState = createServerFn({ method: 'GET' })
       tier,
       // 0 rather than `null`: a customer with no Credits benefit granted simply
       // has no meter, and "nothing left" is the only thing the UI can do with it.
-      credits: credits?.balance ?? 0,
+      // Negative is a real overdraft — `creditBalanceOf` says why — and stays one.
+      credits,
       // ISO strings, not formatted dates: the UI owns the locale, and the DTO is
       // ours rather than the SDK's snake_case models, so no Polar type has to
       // reach the client bundle for the card to render a date.

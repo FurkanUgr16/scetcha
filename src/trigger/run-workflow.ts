@@ -13,6 +13,11 @@ import {
   resolveAdditionalInput,
 } from '#/features/dashboard/project/workflow'
 import { runNode } from '#/features/dashboard/nodes/nodeExecutor'
+import {
+  nodeCredits,
+  planNodeCredits,
+} from '#/features/dashboard/nodes/nodeCost'
+import { creditBalance, ingestCredits } from '#/lib/polar'
 
 /**
  * One node this run is about to execute, and how far it has got.
@@ -25,6 +30,8 @@ import { runNode } from '#/features/dashboard/nodes/nodeExecutor'
 export type RunStep = {
   id: string
   status: 'pending' | 'running' | 'done' | 'failed'
+  /** Why it failed, for a node the run reported rather than died on. */
+  error?: string
 }
 
 /**
@@ -48,7 +55,10 @@ async function toMediaUrls(
 
 export const executeWorkflow = task({
   id: 'execute-workflow',
-  run: async ({ userId, projectId }: { userId: string; projectId: string }) => {
+  run: async (
+    { userId, projectId }: { userId: string; projectId: string },
+    { ctx },
+  ) => {
     const workflow = await getProjectById(userId, projectId)
 
     const graph = workflow.workflow
@@ -57,7 +67,8 @@ export const executeWorkflow = task({
 
     const { edges, nodes } = graph
 
-    if (!nodes.length) throw new Error(`Project ${projectId} has no nodes to run`)
+    if (!nodes.length)
+      throw new Error(`Project ${projectId} has no nodes to run`)
 
     const byId = new Map(nodes.map((n) => [n.id, n]))
 
@@ -83,13 +94,51 @@ export const executeWorkflow = task({
     /** A publishable state: the list as it is right now, never the working array. */
     const snapshot = () => steps.map((step) => ({ ...step }))
 
-    const setStatus = (id: string, status: RunStep['status']) => {
+    const setStatus = (
+      id: string,
+      status: RunStep['status'],
+      error?: string,
+    ) => {
       const step = steps.find((item) => item.id === id)
-      if (step) step.status = status
+      if (!step) return
+      step.status = status
+      if (error) step.error = error
       metadata.set('steps', snapshot())
     }
 
     metadata.set('steps', snapshot())
+
+    /**
+     * The run's budget, spent node by node.
+     *
+     * Read once, here, before anything is generated: a user with nothing left gets a
+     * run that fails immediately rather than a board that fails one Replicate call
+     * at a time. What is left afterwards is not re-read from Polar either — the
+     * balance is moved by this run's own ingests, so the running remainder is the
+     * only number that knows about the nodes this run already charged.
+     */
+    const balance = Math.max(0, await creditBalance(userId))
+
+    if (balance <= 0) {
+      throw new Error(`No credits left to run project ${projectId}`)
+    }
+
+    /**
+     * Which nodes the balance covers, decided before the first generation.
+     *
+     * Pricing reads the node's stored options only — a price depends on the model,
+     * its resolution, its duration, never on what an upstream node produced (the
+     * placeholders in a prompt resolve to text) — so the whole plan is known up
+     * front and a node the user cannot afford never starts.
+     */
+    const planned = new Map(
+      planNodeCredits({
+        sorted,
+        edges,
+        balance,
+        costOf: (id) => nodeCredits(byId.get(id)!.data.inputs),
+      }).map((node) => [node.id, node]),
+    )
 
     /**
      * What each node has produced so far, keyed by node id — the read side of a
@@ -102,6 +151,16 @@ export const executeWorkflow = task({
     // `of`, not `in`: this is an array of ids, and `in` would walk its indices.
     for (const id of sorted) {
       const node = byId.get(id)!
+      const plan = planned.get(id)!
+
+      // Unaffordable, unpriceable, or fed by a node that never ran: report it against
+      // this node and carry on. A board with four finished nodes and one that could
+      // not be paid for is worth more than a run that stopped at the fourth, and the
+      // nodes on the branches that were affordable are unaffected by it.
+      if (plan.error) {
+        setStatus(id, 'failed', plan.error)
+        continue
+      }
 
       // Resolved here rather than when the board was saved, so a reference reads this
       // run's data instead of whatever the upstream node last happened to show.
@@ -132,6 +191,21 @@ export const executeWorkflow = task({
           replicate,
         })
 
+        // The generation exists, so it gets charged before anything else is written.
+        // Ingestion *is* the deduction — Polar credits the meter and deducts this
+        // event from it, there is no balance of our own to move — and `external_id`
+        // inside the key is Polar's own dedup: a retry of this run replays the node
+        // and the second ingest of the same key is skipped, so a node is charged once
+        // however many attempts it takes. A failed ingest throws, which is the point:
+        // usage that never landed is a generation the app paid Replicate for and never
+        // billed.
+        await ingestCredits({
+          externalCustomerId: userId,
+          credits: plan.cost,
+          idempotencyKey: `${ctx.run.id}:${id}`,
+          metadata: { projectId, nodeId: id, model: inputs.modelId },
+        })
+
         // A video node hands on one url, an image node the list it came back with
         // (`nodeRegistry`'s output arity), and both go straight back to the board:
         // written per node rather than once at the end, so a board shows what has run
@@ -145,10 +219,15 @@ export const executeWorkflow = task({
 
         setStatus(id, 'done')
       } catch (error) {
-        // The run stops here, and a thrown run returns no output — so this state is
-        // flushed rather than set, and is the only way the canvas learns which node
-        // broke.
-        setStatus(id, 'failed')
+        // The run stops here — a model that failed is the board's problem, not the
+        // budget's, and nothing after this node can run without its output. A thrown
+        // run returns no output, so this state is flushed rather than set, and is the
+        // only way the canvas learns which node broke.
+        setStatus(
+          id,
+          'failed',
+          error instanceof Error ? error.message : String(error),
+        )
         await metadata.flush()
 
         throw error
