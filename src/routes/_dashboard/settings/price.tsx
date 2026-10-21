@@ -1,9 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/_dashboard/settings/price')({
-  component: RouteComponent,
-})
+import { ActiveSubscription } from '#/features/billing/components/active-subscription'
 
-function RouteComponent() {
-  return <div>Hello "/_dashboard/dashboard/settings/price"!</div>
-}
+export const Route = createFileRoute('/_dashboard/settings/price')({
+  component: ActiveSubscription,
+})

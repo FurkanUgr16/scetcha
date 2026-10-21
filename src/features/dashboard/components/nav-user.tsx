@@ -5,6 +5,7 @@ import {
   IconCreditCard,
   IconLogout,
   IconUser,
+  IconSparkles,
 } from '@tabler/icons-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
@@ -117,6 +118,17 @@ export function NavUser({
               <DropdownMenuGroup>
                 {/* Deliberately inert — `/account` and `/billing` have no route
                     files yet, so there is nothing honest to point them at. */}
+
+                <DropdownMenuItem
+                  className="bg-primary"
+                  render={
+                    <Link to="/billing">
+                      <IconSparkles />
+                      <span>Upgrage Plan</span>
+                    </Link>
+                  }
+                />
+
                 <DropdownMenuItem
                   render={
                     <Link to="/settings/user">

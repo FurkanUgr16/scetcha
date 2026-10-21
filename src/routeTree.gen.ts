@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
+import { Route as BillingRouteRouteImport } from './routes/billing/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as DashboardSettingsRouteRouteImport } from './routes/_dashboard/settings/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as BillingIndexRouteImport } from './routes/billing/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as DashboardSettingsPriceRouteImport } from './routes/_dashboard/settings/price'
 import { Route as DashboardSettingsUserRouteImport } from './routes/_dashboard/settings/user'
@@ -33,6 +35,11 @@ const AuthRouteRoute = AuthRouteRouteImport.update({
 } as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRouteRoute = BillingRouteRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -54,6 +61,11 @@ const ApiAvatarRoute = ApiAvatarRouteImport.update({
   id: '/api/avatar',
   path: '/api/avatar',
   getParentRoute: () => rootRouteImport,
+} as any)
+const BillingIndexRoute = BillingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BillingRouteRoute,
 } as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
@@ -84,10 +96,12 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/billing': typeof BillingRouteRouteWithChildren
   '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/billing/': typeof BillingIndexRoute
   '/settings/price': typeof DashboardSettingsPriceRoute
   '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -100,6 +114,7 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/billing': typeof BillingIndexRoute
   '/settings/price': typeof DashboardSettingsPriceRoute
   '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -111,10 +126,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/billing': typeof BillingRouteRouteWithChildren
   '/_dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/billing/': typeof BillingIndexRoute
   '/_dashboard/settings/price': typeof DashboardSettingsPriceRoute
   '/_dashboard/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -125,10 +142,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/billing'
     | '/settings'
     | '/login'
     | '/signup'
     | '/api/avatar'
+    | '/billing/'
     | '/settings/price'
     | '/settings/user'
     | '/api/auth/$'
@@ -141,6 +160,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/api/avatar'
+    | '/billing'
     | '/settings/price'
     | '/settings/user'
     | '/api/auth/$'
@@ -151,10 +171,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_dashboard'
+    | '/billing'
     | '/_dashboard/settings'
     | '/_auth/login'
     | '/_auth/signup'
     | '/api/avatar'
+    | '/billing/'
     | '/_dashboard/settings/price'
     | '/_dashboard/settings/user'
     | '/api/auth/$'
@@ -166,6 +188,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  BillingRouteRoute: typeof BillingRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -191,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/login': {
@@ -220,6 +250,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/avatar'
       preLoaderRoute: typeof ApiAvatarRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/billing/': {
+      id: '/billing/'
+      path: '/'
+      fullPath: '/billing/'
+      preLoaderRoute: typeof BillingIndexRouteImport
+      parentRoute: typeof BillingRouteRoute
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -306,10 +343,23 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
+interface BillingRouteRouteChildren {
+  BillingIndexRoute: typeof BillingIndexRoute
+}
+
+const BillingRouteRouteChildren: BillingRouteRouteChildren = {
+  BillingIndexRoute: BillingIndexRoute,
+}
+
+const BillingRouteRouteWithChildren = BillingRouteRoute._addFileChildren(
+  BillingRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  BillingRouteRoute: BillingRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
