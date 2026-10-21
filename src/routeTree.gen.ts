@@ -12,25 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
-import { Route as LegalRouteRouteImport } from './routes/legal/route'
-import { Route as PricingRouteRouteImport } from './routes/pricing/route'
-import { Route as SettingsRouteRouteImport } from './routes/settings/route'
-import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as BillingRouteRouteImport } from './routes/billing/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
-import { Route as AuthVerifyRouteImport } from './routes/_auth/verify'
-import { Route as ApiInngestRouteRouteImport } from './routes/api/inngest/route'
-import { Route as LegalContactRouteImport } from './routes/legal/contact'
-import { Route as LegalPrivacyPolicyRouteImport } from './routes/legal/privacy-policy'
-import { Route as LegalTermsOfServiceRouteImport } from './routes/legal/terms-of-service'
-import { Route as PricingIndexRouteImport } from './routes/pricing/index'
-import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as DashboardSettingsRouteRouteImport } from './routes/_dashboard/settings/route'
+import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as BillingIndexRouteImport } from './routes/billing/index'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
+import { Route as DashboardSettingsPriceRouteImport } from './routes/_dashboard/settings/price'
+import { Route as DashboardSettingsUserRouteImport } from './routes/_dashboard/settings/user'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as SettingsBillingIndexRouteImport } from './routes/settings/billing/index'
-import { Route as SettingsUserIndexRouteImport } from './routes/settings/user/index'
-import { Route as DashboardDashboardProjectProjectIdRouteRouteImport } from './routes/_dashboard/dashboard/project/$projectId/route'
 import { Route as DashboardDashboardProjectProjectIdIndexRouteImport } from './routes/_dashboard/dashboard/project/$projectId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,34 +37,14 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalRouteRoute = LegalRouteRouteImport.update({
-  id: '/legal',
-  path: '/legal',
+const BillingRouteRoute = BillingRouteRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRouteRoute = PricingRouteRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRouteRoute = SettingsRouteRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
@@ -81,115 +52,73 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const AuthVerifyRoute = AuthVerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
-  getParentRoute: () => AuthRouteRoute,
+const DashboardSettingsRouteRoute = DashboardSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const ApiInngestRouteRoute = ApiInngestRouteRouteImport.update({
-  id: '/api/inngest',
-  path: '/api/inngest',
+const ApiAvatarRoute = ApiAvatarRouteImport.update({
+  id: '/api/avatar',
+  path: '/api/avatar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalContactRoute = LegalContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => LegalRouteRoute,
-} as any)
-const LegalPrivacyPolicyRoute = LegalPrivacyPolicyRouteImport.update({
-  id: '/privacy-policy',
-  path: '/privacy-policy',
-  getParentRoute: () => LegalRouteRoute,
-} as any)
-const LegalTermsOfServiceRoute = LegalTermsOfServiceRouteImport.update({
-  id: '/terms-of-service',
-  path: '/terms-of-service',
-  getParentRoute: () => LegalRouteRoute,
-} as any)
-const PricingIndexRoute = PricingIndexRouteImport.update({
+const BillingIndexRoute = BillingIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => PricingRouteRoute,
-} as any)
-const SettingsIndexRoute = SettingsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => SettingsRouteRoute,
+  getParentRoute: () => BillingRouteRoute,
 } as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardSettingsPriceRoute = DashboardSettingsPriceRouteImport.update({
+  id: '/price',
+  path: '/price',
+  getParentRoute: () => DashboardSettingsRouteRoute,
+} as any)
+const DashboardSettingsUserRoute = DashboardSettingsUserRouteImport.update({
+  id: '/user',
+  path: '/user',
+  getParentRoute: () => DashboardSettingsRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsBillingIndexRoute = SettingsBillingIndexRouteImport.update({
-  id: '/billing/',
-  path: '/billing/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
-const SettingsUserIndexRoute = SettingsUserIndexRouteImport.update({
-  id: '/user/',
-  path: '/user/',
-  getParentRoute: () => SettingsRouteRoute,
-} as any)
-const DashboardDashboardProjectProjectIdRouteRoute =
-  DashboardDashboardProjectProjectIdRouteRouteImport.update({
-    id: '/dashboard/project/$projectId',
-    path: '/dashboard/project/$projectId',
-    getParentRoute: () => DashboardRouteRoute,
-  } as any)
 const DashboardDashboardProjectProjectIdIndexRoute =
   DashboardDashboardProjectProjectIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => DashboardDashboardProjectProjectIdRouteRoute,
+    id: '/dashboard/project/$projectId/',
+    path: '/dashboard/project/$projectId/',
+    getParentRoute: () => DashboardRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/legal': typeof LegalRouteRouteWithChildren
-  '/pricing': typeof PricingRouteRouteWithChildren
-  '/settings': typeof SettingsRouteRouteWithChildren
-  '/api/inngest': typeof ApiInngestRouteRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/billing': typeof BillingRouteRouteWithChildren
+  '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
-  '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
-  '/verify': typeof AuthVerifyRoute
-  '/legal/contact': typeof LegalContactRoute
-  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
-  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
-  '/pricing/': typeof PricingIndexRoute
-  '/settings/': typeof SettingsIndexRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/billing/': typeof BillingIndexRoute
+  '/settings/price': typeof DashboardSettingsPriceRoute
+  '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof DashboardDashboardIndexRoute
-  '/settings/billing/': typeof SettingsBillingIndexRoute
-  '/settings/user/': typeof SettingsUserIndexRoute
-  '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/legal': typeof LegalRouteRouteWithChildren
-  '/api/inngest': typeof ApiInngestRouteRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
-  '/reset-password': typeof AuthResetPasswordRoute
   '/signup': typeof AuthSignupRoute
-  '/verify': typeof AuthVerifyRoute
-  '/legal/contact': typeof LegalContactRoute
-  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
-  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
-  '/pricing': typeof PricingIndexRoute
-  '/settings': typeof SettingsIndexRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/billing': typeof BillingIndexRoute
+  '/settings/price': typeof DashboardSettingsPriceRoute
+  '/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof DashboardDashboardIndexRoute
-  '/settings/billing': typeof SettingsBillingIndexRoute
-  '/settings/user': typeof SettingsUserIndexRoute
   '/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 export interface FileRoutesById {
@@ -197,95 +126,61 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
-  '/legal': typeof LegalRouteRouteWithChildren
-  '/pricing': typeof PricingRouteRouteWithChildren
-  '/settings': typeof SettingsRouteRouteWithChildren
-  '/api/inngest': typeof ApiInngestRouteRoute
-  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/billing': typeof BillingRouteRouteWithChildren
+  '/_dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
-  '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/signup': typeof AuthSignupRoute
-  '/_auth/verify': typeof AuthVerifyRoute
-  '/legal/contact': typeof LegalContactRoute
-  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
-  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
-  '/pricing/': typeof PricingIndexRoute
-  '/settings/': typeof SettingsIndexRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/billing/': typeof BillingIndexRoute
+  '/_dashboard/settings/price': typeof DashboardSettingsPriceRoute
+  '/_dashboard/settings/user': typeof DashboardSettingsUserRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_dashboard/dashboard/': typeof DashboardDashboardIndexRoute
-  '/settings/billing/': typeof SettingsBillingIndexRoute
-  '/settings/user/': typeof SettingsUserIndexRoute
-  '/_dashboard/dashboard/project/$projectId': typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
   '/_dashboard/dashboard/project/$projectId/': typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/legal'
-    | '/pricing'
+    | '/billing'
     | '/settings'
-    | '/api/inngest'
-    | '/forgot-password'
     | '/login'
-    | '/reset-password'
     | '/signup'
-    | '/verify'
-    | '/legal/contact'
-    | '/legal/privacy-policy'
-    | '/legal/terms-of-service'
-    | '/pricing/'
-    | '/settings/'
+    | '/api/avatar'
+    | '/billing/'
+    | '/settings/price'
+    | '/settings/user'
     | '/api/auth/$'
     | '/dashboard/'
-    | '/settings/billing/'
-    | '/settings/user/'
-    | '/dashboard/project/$projectId'
     | '/dashboard/project/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/legal'
-    | '/api/inngest'
-    | '/forgot-password'
-    | '/login'
-    | '/reset-password'
-    | '/signup'
-    | '/verify'
-    | '/legal/contact'
-    | '/legal/privacy-policy'
-    | '/legal/terms-of-service'
-    | '/pricing'
     | '/settings'
+    | '/login'
+    | '/signup'
+    | '/api/avatar'
+    | '/billing'
+    | '/settings/price'
+    | '/settings/user'
     | '/api/auth/$'
     | '/dashboard'
-    | '/settings/billing'
-    | '/settings/user'
     | '/dashboard/project/$projectId'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_dashboard'
-    | '/legal'
-    | '/pricing'
-    | '/settings'
-    | '/api/inngest'
-    | '/_auth/forgot-password'
+    | '/billing'
+    | '/_dashboard/settings'
     | '/_auth/login'
-    | '/_auth/reset-password'
     | '/_auth/signup'
-    | '/_auth/verify'
-    | '/legal/contact'
-    | '/legal/privacy-policy'
-    | '/legal/terms-of-service'
-    | '/pricing/'
-    | '/settings/'
+    | '/api/avatar'
+    | '/billing/'
+    | '/_dashboard/settings/price'
+    | '/_dashboard/settings/user'
     | '/api/auth/$'
     | '/_dashboard/dashboard/'
-    | '/settings/billing/'
-    | '/settings/user/'
-    | '/_dashboard/dashboard/project/$projectId'
     | '/_dashboard/dashboard/project/$projectId/'
   fileRoutesById: FileRoutesById
 }
@@ -293,10 +188,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
-  LegalRouteRoute: typeof LegalRouteRouteWithChildren
-  PricingRouteRoute: typeof PricingRouteRouteWithChildren
-  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
-  ApiInngestRouteRoute: typeof ApiInngestRouteRoute
+  BillingRouteRoute: typeof BillingRouteRouteWithChildren
+  ApiAvatarRoute: typeof ApiAvatarRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -323,46 +216,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal': {
-      id: '/legal'
-      path: '/legal'
-      fullPath: '/legal'
-      preLoaderRoute: typeof LegalRouteRouteImport
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_auth/forgot-password': {
-      id: '/_auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRouteRoute
     }
     '/_auth/login': {
       id: '/_auth/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/_auth/reset-password': {
-      id: '/_auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_auth/signup': {
@@ -372,54 +237,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/_auth/verify': {
-      id: '/_auth/verify'
-      path: '/verify'
-      fullPath: '/verify'
-      preLoaderRoute: typeof AuthVerifyRouteImport
-      parentRoute: typeof AuthRouteRoute
+    '/_dashboard/settings': {
+      id: '/_dashboard/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/api/inngest': {
-      id: '/api/inngest'
-      path: '/api/inngest'
-      fullPath: '/api/inngest'
-      preLoaderRoute: typeof ApiInngestRouteRouteImport
+    '/api/avatar': {
+      id: '/api/avatar'
+      path: '/api/avatar'
+      fullPath: '/api/avatar'
+      preLoaderRoute: typeof ApiAvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal/contact': {
-      id: '/legal/contact'
-      path: '/contact'
-      fullPath: '/legal/contact'
-      preLoaderRoute: typeof LegalContactRouteImport
-      parentRoute: typeof LegalRouteRoute
-    }
-    '/legal/privacy-policy': {
-      id: '/legal/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/legal/privacy-policy'
-      preLoaderRoute: typeof LegalPrivacyPolicyRouteImport
-      parentRoute: typeof LegalRouteRoute
-    }
-    '/legal/terms-of-service': {
-      id: '/legal/terms-of-service'
-      path: '/terms-of-service'
-      fullPath: '/legal/terms-of-service'
-      preLoaderRoute: typeof LegalTermsOfServiceRouteImport
-      parentRoute: typeof LegalRouteRoute
-    }
-    '/pricing/': {
-      id: '/pricing/'
+    '/billing/': {
+      id: '/billing/'
       path: '/'
-      fullPath: '/pricing/'
-      preLoaderRoute: typeof PricingIndexRouteImport
-      parentRoute: typeof PricingRouteRoute
-    }
-    '/settings/': {
-      id: '/settings/'
-      path: '/'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof SettingsIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
+      fullPath: '/billing/'
+      preLoaderRoute: typeof BillingIndexRouteImport
+      parentRoute: typeof BillingRouteRoute
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -428,6 +265,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDashboardIndexRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/_dashboard/settings/price': {
+      id: '/_dashboard/settings/price'
+      path: '/price'
+      fullPath: '/settings/price'
+      preLoaderRoute: typeof DashboardSettingsPriceRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
+    '/_dashboard/settings/user': {
+      id: '/_dashboard/settings/user'
+      path: '/user'
+      fullPath: '/settings/user'
+      preLoaderRoute: typeof DashboardSettingsUserRouteImport
+      parentRoute: typeof DashboardSettingsRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -435,139 +286,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings/billing/': {
-      id: '/settings/billing/'
-      path: '/billing'
-      fullPath: '/settings/billing/'
-      preLoaderRoute: typeof SettingsBillingIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
-    '/settings/user/': {
-      id: '/settings/user/'
-      path: '/user'
-      fullPath: '/settings/user/'
-      preLoaderRoute: typeof SettingsUserIndexRouteImport
-      parentRoute: typeof SettingsRouteRoute
-    }
-    '/_dashboard/dashboard/project/$projectId': {
-      id: '/_dashboard/dashboard/project/$projectId'
-      path: '/dashboard/project/$projectId'
-      fullPath: '/dashboard/project/$projectId'
-      preLoaderRoute: typeof DashboardDashboardProjectProjectIdRouteRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
     '/_dashboard/dashboard/project/$projectId/': {
       id: '/_dashboard/dashboard/project/$projectId/'
-      path: '/'
+      path: '/dashboard/project/$projectId'
       fullPath: '/dashboard/project/$projectId/'
       preLoaderRoute: typeof DashboardDashboardProjectProjectIdIndexRouteImport
-      parentRoute: typeof DashboardDashboardProjectProjectIdRouteRoute
+      parentRoute: typeof DashboardRouteRoute
     }
   }
 }
 
 interface AuthRouteRouteChildren {
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
-  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignupRoute: typeof AuthSignupRoute
-  AuthVerifyRoute: typeof AuthVerifyRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
-  AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignupRoute: AuthSignupRoute,
-  AuthVerifyRoute: AuthVerifyRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
-interface DashboardDashboardProjectProjectIdRouteRouteChildren {
-  DashboardDashboardProjectProjectIdIndexRoute: typeof DashboardDashboardProjectProjectIdIndexRoute
+interface DashboardSettingsRouteRouteChildren {
+  DashboardSettingsPriceRoute: typeof DashboardSettingsPriceRoute
+  DashboardSettingsUserRoute: typeof DashboardSettingsUserRoute
 }
 
-const DashboardDashboardProjectProjectIdRouteRouteChildren: DashboardDashboardProjectProjectIdRouteRouteChildren =
+const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
   {
-    DashboardDashboardProjectProjectIdIndexRoute:
-      DashboardDashboardProjectProjectIdIndexRoute,
+    DashboardSettingsPriceRoute: DashboardSettingsPriceRoute,
+    DashboardSettingsUserRoute: DashboardSettingsUserRoute,
   }
 
-const DashboardDashboardProjectProjectIdRouteRouteWithChildren =
-  DashboardDashboardProjectProjectIdRouteRoute._addFileChildren(
-    DashboardDashboardProjectProjectIdRouteRouteChildren,
+const DashboardSettingsRouteRouteWithChildren =
+  DashboardSettingsRouteRoute._addFileChildren(
+    DashboardSettingsRouteRouteChildren,
   )
 
 interface DashboardRouteRouteChildren {
+  DashboardSettingsRouteRoute: typeof DashboardSettingsRouteRouteWithChildren
   DashboardDashboardIndexRoute: typeof DashboardDashboardIndexRoute
-  DashboardDashboardProjectProjectIdRouteRoute: typeof DashboardDashboardProjectProjectIdRouteRouteWithChildren
+  DashboardDashboardProjectProjectIdIndexRoute: typeof DashboardDashboardProjectProjectIdIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardSettingsRouteRoute: DashboardSettingsRouteRouteWithChildren,
   DashboardDashboardIndexRoute: DashboardDashboardIndexRoute,
-  DashboardDashboardProjectProjectIdRouteRoute:
-    DashboardDashboardProjectProjectIdRouteRouteWithChildren,
+  DashboardDashboardProjectProjectIdIndexRoute:
+    DashboardDashboardProjectProjectIdIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
   DashboardRouteRouteChildren,
 )
 
-interface LegalRouteRouteChildren {
-  LegalContactRoute: typeof LegalContactRoute
-  LegalPrivacyPolicyRoute: typeof LegalPrivacyPolicyRoute
-  LegalTermsOfServiceRoute: typeof LegalTermsOfServiceRoute
+interface BillingRouteRouteChildren {
+  BillingIndexRoute: typeof BillingIndexRoute
 }
 
-const LegalRouteRouteChildren: LegalRouteRouteChildren = {
-  LegalContactRoute: LegalContactRoute,
-  LegalPrivacyPolicyRoute: LegalPrivacyPolicyRoute,
-  LegalTermsOfServiceRoute: LegalTermsOfServiceRoute,
+const BillingRouteRouteChildren: BillingRouteRouteChildren = {
+  BillingIndexRoute: BillingIndexRoute,
 }
 
-const LegalRouteRouteWithChildren = LegalRouteRoute._addFileChildren(
-  LegalRouteRouteChildren,
-)
-
-interface PricingRouteRouteChildren {
-  PricingIndexRoute: typeof PricingIndexRoute
-}
-
-const PricingRouteRouteChildren: PricingRouteRouteChildren = {
-  PricingIndexRoute: PricingIndexRoute,
-}
-
-const PricingRouteRouteWithChildren = PricingRouteRoute._addFileChildren(
-  PricingRouteRouteChildren,
-)
-
-interface SettingsRouteRouteChildren {
-  SettingsIndexRoute: typeof SettingsIndexRoute
-  SettingsBillingIndexRoute: typeof SettingsBillingIndexRoute
-  SettingsUserIndexRoute: typeof SettingsUserIndexRoute
-}
-
-const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
-  SettingsIndexRoute: SettingsIndexRoute,
-  SettingsBillingIndexRoute: SettingsBillingIndexRoute,
-  SettingsUserIndexRoute: SettingsUserIndexRoute,
-}
-
-const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
-  SettingsRouteRouteChildren,
+const BillingRouteRouteWithChildren = BillingRouteRoute._addFileChildren(
+  BillingRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
-  LegalRouteRoute: LegalRouteRouteWithChildren,
-  PricingRouteRoute: PricingRouteRouteWithChildren,
-  SettingsRouteRoute: SettingsRouteRouteWithChildren,
-  ApiInngestRouteRoute: ApiInngestRouteRoute,
+  BillingRouteRoute: BillingRouteRouteWithChildren,
+  ApiAvatarRoute: ApiAvatarRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

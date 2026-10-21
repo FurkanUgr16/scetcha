@@ -1,5 +1,16 @@
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import { useState } from 'react'
+import { useForm } from '@tanstack/react-form-start'
+import { Link, useNavigate } from '@tanstack/react-router'
+import {
+  IconBrandGithub,
+  IconBrandGoogle,
+  IconEye,
+  IconEyeOff,
+} from '@tabler/icons-react'
+import * as z from 'zod'
+
+import { authClient } from '#/lib/auth-client'
+import { Button } from '#/components/ui/button'
 import {
   Field,
   FieldDescription,
@@ -7,30 +18,41 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { useForm } from '@tanstack/react-form'
-import * as z from 'zod'
-import { useState, useTransition } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
-import { toast } from 'sonner'
-import { authClient } from '#/lib/auth-client'
-import { PAGINATION } from '#/lib/pagination'
-import { GoogleLogo } from '#/components/logo/google-logo'
-import { GithubLogo } from '#/components/logo/github-logo'
+} from '#/components/ui/field'
+import { Input } from '#/components/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '#/components/ui/input-group'
+import { Spinner } from '#/components/ui/spinner'
+import { toast } from '#/components/ui/toast'
+import { cn } from '#/lib/utils'
+import { PAGINATION } from '#/features/dashboard/project/params'
 
-const formSchema = z.object({
-  email: z.email(),
-  password: z.string().min(8),
+/**
+ * Client-side gate before the request goes out. `minPasswordLength` mirrors
+ * `emailAndPassword.minPasswordLength` in `#/lib/auth` — keep the two in sync;
+ * Better Auth is still the authority, and its error is surfaced from the
+ * response if the two ever disagree.
+ */
+const loginSchema = z.object({
+  email: z.email('Enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
 })
 
+/**
+ * Email/password sign-in.
+ *
+ * Rendered inside the `/_auth` layout (`src/routes/_auth/route.tsx`), which
+ * already owns the page chrome — this is just the form.
+ */
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<'form'>) {
   const [showPassword, setShowPassword] = useState(false)
-  const [isPending, startTransition] = useTransition()
   const navigate = useNavigate()
 
   const form = useForm({
@@ -39,40 +61,56 @@ export function LoginForm({
       password: '',
     },
     validators: {
-      onSubmit: formSchema,
+      onSubmit: loginSchema,
     },
-    onSubmit: ({ value }) => {
-      startTransition(async () => {
-        await authClient.signIn.email({
+    onSubmit: async ({ value }) => {
+      try {
+        const { error } = await authClient.signIn.email({
           email: value.email,
           password: value.password,
-          fetchOptions: {
-            onSuccess: () => {
-              toast.success('Login Successfully')
-              throw navigate({
-                to: '/dashboard',
-                search: {
-                  page: PAGINATION.DEFAULT_PAGE,
-                  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
-                  search: '',
-                },
-              })
-            },
-            onError: ({ error }) => {
-              toast.error(error.message)
-            },
-          },
         })
+
+        if (error) {
+          toast.add({
+            title: 'Could not sign in',
+            description: error.message || 'Check your email and password.',
+            type: 'error',
+          })
+          return
+        }
+      } catch {
+        // better-auth returns `error` for rejected credentials; it throws only
+        // when the request itself never reached `/api/auth`.
+        toast.add({
+          title: 'Could not sign in',
+          description: 'Network error — please try again.',
+          type: 'error',
+        })
+        return
+      }
+
+      toast.add({ title: 'Welcome back', type: 'success' })
+      // `replace`: keep /login out of history so Back does not return to a
+      // form the user has already completed.
+      await navigate({
+        to: '/dashboard',
+        replace: true,
+        search: {
+          page: PAGINATION.DEFAULT_PAGE,
+          pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+          search: '',
+        },
       })
     },
   })
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault()
         e.stopPropagation()
-        form.handleSubmit()
+        void form.handleSubmit()
       }}
       className={cn('flex flex-col gap-6', className)}
       {...props}
@@ -84,91 +122,98 @@ export function LoginForm({
             Enter your email below to login to your account
           </p>
         </div>
-        <form.Field
-          name="email"
-          children={(field) => {
+
+        <form.Field name="email">
+          {(field) => {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid
+
             return (
-              <Field data-invalid={isInvalid}>
+              <Field data-invalid={isInvalid || undefined}>
                 <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                 <Input
-                  type="email"
                   id={field.name}
                   name={field.name}
+                  type="email"
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
                   aria-invalid={isInvalid}
                   placeholder="m@example.com"
-                  autoComplete="off"
+                  autoComplete="email"
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             )
           }}
-        />
+        </form.Field>
 
-        <form.Field
-          name="password"
-          children={(field) => {
+        <form.Field name="password">
+          {(field) => {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid
+
             return (
-              <Field data-invalid={isInvalid}>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Button asChild className="text-foreground" variant="link">
-                    <Link to="/forgot-password" className="ml-auto text-sm">
-                      Forgot your password?
-                    </Link>
-                  </Button>
-                </div>
-                <div className="relative">
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
+              <Field data-invalid={isInvalid || undefined}>
+                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
                     id={field.name}
                     name={field.name}
+                    type={showPassword ? 'text' : 'password'}
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value)}
                     aria-invalid={isInvalid}
-                    autoComplete="off"
+                    autoComplete="current-password"
                   />
-                  <Button
-                    className="absolute inset-y-0 right-0 flex items-center text-muted-foreground hover:text-foreground transition-colors"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    type="button"
-                    size={'icon'}
-                    variant={'ghost'}
-                    aria-label={
-                      showPassword ? 'Hide password' : 'Show password'
-                    }
-                  >
-                    {showPassword ? <Eye /> : <EyeOff />}
-                  </Button>
-                </div>
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-sm"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-pressed={showPassword}
+                      aria-label={
+                        showPassword ? 'Hide password' : 'Show password'
+                      }
+                    >
+                      {showPassword ? <IconEye /> : <IconEyeOff />}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             )
           }}
-        />
+        </form.Field>
+
         <Field>
-          <Button disabled={isPending} type="submit">
-            {isPending ? 'Loading...' : 'Login'}
-          </Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Spinner data-icon="inline-start" />}
+                {isSubmitting ? 'Logging in...' : 'Login'}
+              </Button>
+            )}
+          </form.Subscribe>
         </Field>
+
         <FieldSeparator>Or continue with</FieldSeparator>
+
         <Field>
-          {/* TODO: Add OAuth */}
-          <div className="flex items-center gap-4 justify-center">
-            <Button variant="outline" type="button">
-              <GoogleLogo />
-              Login with Google
+          <div className="flex items-center justify-center gap-4">
+            {/*
+              TODO: social sign-in. Disabled until `socialProviders` is added to
+              `#/lib/auth` (and the client secret/redirect URIs are configured at
+              the provider). Then call:
+              authClient.signIn.social({ provider: 'google', callbackURL: '/dashboard' })
+            */}
+            <Button variant="outline" type="button" disabled>
+              <IconBrandGoogle data-icon="inline-start" />
+              Google
             </Button>
-            <Button variant="outline" type="button">
-              <GithubLogo />
-              Login with GitHub
+            <Button variant="outline" type="button" disabled>
+              <IconBrandGithub data-icon="inline-start" />
+              GitHub
             </Button>
           </div>
           <FieldDescription className="text-center">

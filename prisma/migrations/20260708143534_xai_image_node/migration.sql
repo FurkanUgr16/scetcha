@@ -1,2 +1,0 @@
--- AlterEnum
-ALTER TYPE "NodeType" ADD VALUE 'XAI_IMAGE_OUTPUT';

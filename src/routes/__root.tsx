@@ -6,18 +6,16 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
+import TanStackQueryDevtools from '#/integrations/tanstack-query/devtools'
 
-import appCss from '../styles.css?url'
+import appCss from '#/styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { ThemeProvider } from '#/components/theme-provider'
-import { TooltipProvider } from '#/components/ui/tooltip'
-import { Toaster } from '#/components/ui/sonner'
-import { NuqsAdapter } from 'nuqs/adapters/tanstack-router'
 import { NotFound } from '#/components/not-found'
-
-import { Provider } from 'jotai'
+import { TooltipProvider } from '#/components/ui/tooltip'
+import { Toaster } from '#/components/ui/toast'
+import { NuqsAdapter } from 'nuqs/adapters/tanstack-router'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -56,12 +54,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body className="antialiased">
         <NuqsAdapter>
-          <ThemeProvider>
-            <TooltipProvider>
-              <Provider>{children}</Provider>
-              <Toaster closeButton expand position="top-center" />
-            </TooltipProvider>
-          </ThemeProvider>
+          <TooltipProvider>
+            <ThemeProvider>
+              {children}
+              <Toaster />
+            </ThemeProvider>
+          </TooltipProvider>
         </NuqsAdapter>
         <TanStackDevtools
           config={{

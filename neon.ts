@@ -1,0 +1,25 @@
+import { defineConfig } from '@neon/config/v1'
+
+export default defineConfig({
+  // Declare your Neon services here
+  auth: false,
+  // User uploads live here (see `src/db/s3-client.ts`); private is the default,
+  // so every read goes through a presigned URL.
+  buckets: {
+    assets: {},
+  },
+  // Branch policy: per-branch tuning
+  branch: (branch) => {
+    if (branch.isDefault) {
+      // Default branch: no overrides, uses project defaults
+      return {}
+    }
+    if (!branch.exists) {
+      // New non-default branches: auto-expire
+      // Run `neon checkout <name>` to create a new branch with these settings
+      return { ttl: '7d' }
+    }
+    // Existing branch: no changes
+    return {}
+  },
+})

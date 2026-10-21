@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
-import { Workflow } from 'lucide-react'
+import { IconFolderX } from '@tabler/icons-react'
 
 export function NotFound() {
   return (
     <main className="flex min-h-svh items-center overflow-hidden">
       <div className="mx-auto max-w-7xl px-6 py-24 text-center">
         <div className="border-border bg-foreground/2 mx-auto flex size-14 items-center justify-center rounded-2xl border">
-          <Workflow className="text-muted-foreground size-6" />
+          <IconFolderX className="text-muted-foreground size-6" />
         </div>
 
         <p className="text-muted-foreground mt-8 text-sm font-medium">404</p>
@@ -20,12 +20,16 @@ export function NotFound() {
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button asChild>
-            <Link to="/">Back to home</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <a href="mailto:support@scetcha.ai">Contact support</a>
-          </Button>
+          {/* both `render` props are anchors, so Base UI must not expect a native <button> */}
+          <Button
+            render={<Link to="/">Back to home</Link>}
+            nativeButton={false}
+          />
+          <Button
+            render={<a href="mailto:support@scetcha.ai">Contact support</a>}
+            variant="outline"
+            nativeButton={false}
+          />
         </div>
       </div>
     </main>

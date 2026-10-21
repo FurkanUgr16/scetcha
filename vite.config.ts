@@ -7,16 +7,21 @@ import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
-import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
+
+/**
+ * Tunnel host (ngrok, for the Polar webhooks) taken from `BETTER_AUTH_URL` — the
+ * `dev` script loads `.env.local` into this process, so the config and the auth
+ * instance read the same source. Vite answers "Blocked request. This host is not
+ * allowed." to any Host it does not know, which is the error you get when you
+ * open the tunnel URL; deriving the hostname means a new ngrok URL only ever
+ * means editing `.env.local`.
+ */
 
 const config = defineConfig({
   server: {
     allowedHosts: ['etymologizable-jaiden-unstuttering.ngrok-free.dev'],
   },
   resolve: { tsconfigPaths: true },
-  ssr: {
-    noExternal: [/^@sentry\//],
-  },
   plugins: [
     devtools(),
     nitro(),
@@ -24,11 +29,6 @@ const config = defineConfig({
     tanstackStart(),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
-    sentryTanstackStart({
-      org: process.env.VITE_SENTRY_ORG,
-      project: process.env.VITE_SENTRY_PROJECT,
-      authToken: process.env.SENTRY_AUTH_TOKEN,
-    }),
   ],
 })
 

@@ -1,7 +1,3 @@
-import {
-  sentryGlobalFunctionMiddleware,
-  sentryGlobalRequestMiddleware,
-} from '@sentry/tanstackstart-react'
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start'
 
 const csrfMiddleware = createCsrfMiddleware({
@@ -10,7 +6,6 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => {
   return {
-    requestMiddleware: [sentryGlobalRequestMiddleware, csrfMiddleware],
-    functionMiddleware: [sentryGlobalFunctionMiddleware],
+    requestMiddleware: [csrfMiddleware],
   }
 })

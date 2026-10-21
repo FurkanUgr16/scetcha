@@ -1,154 +1,140 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
-import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { prisma } from '#/db'
-import { polarClient } from './polar'
-import { polar, portal, checkout, webhooks, usage } from '@polar-sh/better-auth'
-import { resend } from './email/resend'
-import { VerificationEmail } from '#/features/email/components/verification-email'
-import { ForgotPasswordEmail } from '#/features/email/components/reset-password'
+import { polar, checkout, portal, usage, webhooks } from '@polar-sh/better-auth'
+import {
+  polarClient,
+  POLAR_TIERS,
+  ensureFreeTier,
+  revokeFreeTier,
+} from './polar'
 
-const FREE_SUB = 'e72ea33c-6d64-4847-a2e8-62b30a1d0222'
+import { db } from '#/db'
 
+/**
+ * Better Auth instance — server only.
+ *
+ * Never import this from a component or from anything that reaches the client
+ * bundle. On the client use `#/lib/auth-client` instead, and on the server
+ * reach the database exclusively through `auth.api.*` / plugins.
+ */
 export const auth = betterAuth({
-  trustedOrigins: [
-    process.env.BETTER_AUTH_URL!,
-    'http://localhost:3000',
-    'https://etymologizable-jaiden-unstuttering.ngrok-free.dev',
-  ],
-  database: prismaAdapter(prisma, {
-    provider: 'postgresql',
+  appName: 'scetcha',
+
+  // `BETTER_AUTH_URL` is the public origin of the app (used to build callback
+  // and redirect URLs). `BETTER_AUTH_SECRET` signs tokens and cookies and must
+  // be a stable 32+ char secret in every deployed environment.
+  baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
+  // The `baseURL` origin is trusted automatically, so the ngrok tunnel URL needs
+  // no entry of its own here — it arrives with `BETTER_AUTH_URL`. `localhost`
+  // stays listed because `BETTER_AUTH_URL` points at the tunnel while the
+  // browser is often still on `http://localhost:3000`, and that origin mismatch
+  // is what Better Auth's CSRF/origin check answers with a 403.
+  trustedOrigins: [process.env.BETTER_AUTH_URL!, 'http://localhost:3000'],
+  secret: process.env.BETTER_AUTH_SECRET,
+
+  // Drizzle ORM + Neon Postgres. `authSchema` maps Better Auth's models
+  // (user / session / account / verification) onto the Drizzle tables.
+  database: drizzleAdapter(db, {
+    provider: 'pg',
   }),
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    // Require a minimum of 8 characters — tune to taste.
     minPasswordLength: 8,
-    maxPasswordLength: 24,
-    revokeSessionsOnPasswordReset: true,
-    resetPasswordTokenExpiresIn: 600,
-    sendResetPassword: async ({ user, token }) => {
-      void resend.emails.send({
-        from: 'Acme <onboarding@resend.dev>',
-        to: user.email,
-        subject: 'Reset your password',
-        react: ForgotPasswordEmail({ token, user }),
-      })
-    },
-  },
-
-  emailVerification: {
-    sendOnSignUp: true,
-    autoSignInAfterVerification: true,
-    expiresIn: 600,
-    sendVerificationEmail: async ({ user, url }) => {
-      void resend.emails.send({
-        from: 'Acme <onboarding@resend.dev>',
-        to: user.email,
-        subject: 'Verify your email address',
-        react: VerificationEmail({ url, user }),
-      })
-    },
+    requireEmailVerification: false,
   },
 
   user: {
+    // `/delete-user` answers 404 until this is on; the settings "Danger Zone"
+    // calls it through `#/features/dashboard/settings/functions`.
     deleteUser: {
       enabled: true,
-      afterDelete: async (user) => {
-        await polarClient.customers.deleteExternal({
-          externalId: user.id,
-        })
+    },
+  },
+
+  session: {
+    // Rolling sessions: every active session lives 7 days and is refreshed
+    // when it is used.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24, // refresh at most once per day
+    // `0` switches Better Auth's session-freshness gate off. The Danger Zone
+    // confirms an account deletion by retyping the email rather than the
+    // password, and with the default (24h) that request would fail with "session
+    // expired" for anyone signed in longer — a dead button. Endpoints that read
+    // this gate here (`/delete-user`, `/list-sessions`, `/list-user-accounts`)
+    // then trust a valid session alone; raising the bar again means asking for
+    // the password in that form.
+    freshAge: 0,
+  },
+
+  // Free tier on signup: the Polar product is what grants the 200 credits, so
+  // every new user needs a subscription to it. `create.after` is the only place
+  // that catches *every* signup (email+password or otherwise) without touching
+  // the signup form — and Better Auth collects the Polar plugin's own
+  // `create.after` (which creates the customer this call needs) before the
+  // hooks configured here, so the customer already exists by the time it runs.
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, context) => {
+          try {
+            await ensureFreeTier(user.id)
+          } catch (error) {
+            // The account is created and the customer exists; a billing outage
+            // must not eat the signup. `ensureFreeTier` stays a no-op once a
+            // plan landed, so this can simply be re-run for that user later.
+            context?.context.logger.error(
+              `Polar free tier subscription failed. Error: ${error}`,
+            )
+          }
+        },
       },
     },
   },
+
+  // Must stay last: it lets Better Auth set cookies through TanStack Start's
+  // request/response instead of the raw `Set-Cookie` header.
   plugins: [
     polar({
       client: polarClient,
       createCustomerOnSignUp: true,
       use: [
         checkout({
+          // Slug per paid tier so the client asks for a plan by name —
+          // `authClient.checkout({ slug: 'pro' })` — instead of shipping Polar
+          // product ids into the browser. Free is absent on purpose: it is
+          // granted on signup, and only free products can be subscribed to
+          // outside a checkout.
           products: [
-            {
-              productId: 'e72ea33c-6d64-4847-a2e8-62b30a1d0222',
-              slug: 'Free',
-            },
-            {
-              productId: '3bb5445d-5355-42e5-a201-6e056f2a40f4',
-              slug: 'Starter',
-            },
-            {
-              productId: '3d6506e2-0102-45af-89c3-3ca0120188f8',
-              slug: 'Pro',
-            },
-            {
-              productId: '99386abb-82a2-42b3-b062-40f4b6362803',
-              slug: '400-credits',
-            },
-            {
-              productId: '1101ccda-7bed-4156-81a4-ecdd25f24eb2',
-              slug: '800-credits',
-            },
-            {
-              productId: '3df69f35-8891-4399-875d-683aa82e7534',
-              slug: '1200-credits',
-            },
-            {
-              productId: '813fa479-0870-4353-8746-0bd3600b672e',
-              slug: '1600-credits',
-            },
-            {
-              productId: 'd31cbd8d-ef59-42db-9627-8576c23abe86',
-              slug: 'custom-credits',
-            },
+            { productId: POLAR_TIERS.pro, slug: 'pro' },
+            { productId: POLAR_TIERS.enterprise, slug: 'enterprise' },
           ],
-          successUrl:
-            process.env.POLAR_SUCCESS_URL || 'http://localhost:3000/dashboard',
+          successUrl: '/settings/price',
           authenticatedUsersOnly: true,
         }),
         portal(),
         usage(),
         webhooks({
-          secret: process.env.POLAR_WEBHOOK_SECRET as string,
-          onCustomerCreated: async (payload) => {
-            await polarClient.subscriptions.create({
-              customerId: payload.data.id,
-              productId: FREE_SUB,
-            })
+          secret: process.env.POLAR_WEBHOOK_SECRET!,
+          // One plan per customer: the paid subscription that just became
+          // active replaces the free one. `active` rather than `created` so an
+          // abandoned or unpaid checkout can never leave the user with no plan,
+          // and a no-op when there is no free plan to drop.
+          onSubscriptionActive: async ({ data }) => {
+            const userId = data.customer.external_id
+            if (!userId || data.product_id === POLAR_TIERS.free) return
+            await revokeFreeTier(userId)
           },
-          onSubscriptionUpdated: async (payload) => {
-            const customerId = payload.data.customerId
-            const updatedProductId = payload.data.productId
-
-            if (updatedProductId === FREE_SUB) {
-              const state = await polarClient.customers.getState({
-                id: customerId,
-              })
-              const otherSubs = state.activeSubscriptions.filter(
-                (subs) =>
-                  subs.productId !== updatedProductId &&
-                  subs.productId !== payload.data.productId,
-              )
-
-              for (const sub of otherSubs) {
-                await polarClient.subscriptions.update({
-                  id: sub.id,
-                  subscriptionUpdate: {
-                    cancelAtPeriodEnd: true,
-                  },
-                })
-              }
-            }
-          },
-          onSubscriptionRevoked: async (payload) => {
-            const productId = payload.data.productId
-            const customerId = payload.data.customerId
-
-            if (productId === FREE_SUB) return
-
-            await polarClient.subscriptions.create({
-              productId: FREE_SUB,
-              customerId,
-            })
+          // ...and a plan that ends with nothing behind it falls back to free,
+          // whoever ended it (this endpoint, the customer portal, a failed
+          // payment, or the dashboard). Guarded by "holds no plan", so revoking
+          // the free plan on an upgrade cannot loop back into creating one.
+          onSubscriptionRevoked: async ({ data }) => {
+            const userId = data.customer.external_id
+            if (!userId) return
+            await ensureFreeTier(userId)
           },
         }),
       ],
@@ -156,3 +142,6 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
 })
+
+export type Session = typeof auth.$Infer.Session
+export type User = Session['user']

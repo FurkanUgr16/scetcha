@@ -5,26 +5,12 @@
   "packageManager": "bun",
   "includeExamples": true,
   "tailwind": true,
-  "addOnOptions": {
-    "prisma": {
-      "database": "postgres"
-    }
-  },
+  "addOnOptions": {},
   "envVarValues": {},
   "git": true,
   "install": true,
   "routerOnly": false,
   "version": 1,
   "framework": "react",
-  "chosenAddOns": [
-    "eslint",
-    "nitro",
-    "better-auth",
-    "tanstack-query",
-    "compiler",
-    "shadcn",
-    "prisma",
-    "sentry",
-    "form"
-  ]
+  "chosenAddOns": ["eslint", "nitro", "tanstack-query", "compiler"]
 }

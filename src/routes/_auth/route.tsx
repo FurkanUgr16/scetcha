@@ -1,6 +1,4 @@
-import { ScetchaLogo } from '#/components/logo/scetcha-logo'
-import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { Link } from '@tanstack/react-router'
+import { Link, createFileRoute, Outlet } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_auth')({
   component: RouteComponent,
@@ -13,9 +11,8 @@ function RouteComponent() {
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium">
             <div className="flex size-6 items-center justify-center rounded-md">
-              <ScetchaLogo className="size-4" />
+              Scetcha
             </div>
-            Scetcha
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">

@@ -1,19 +1,14 @@
-import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
-import { AppHeader } from '#/features/dashboard/components/app-header'
-import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
 import {
-  projectsQueryOptions,
-  useSuspenseProjects,
-  SIDEBAR_PARAMS,
-} from '#/features/dashboard/hooks/use-projects'
-import { getSession } from '#/lib/auth.functions'
-import {
-  createFileRoute,
   Outlet,
+  createFileRoute,
   redirect,
-  useParams,
+  useMatch,
 } from '@tanstack/react-router'
-import { Suspense } from 'react'
+
+import { SidebarInset, SidebarProvider } from '#/components/ui/sidebar'
+import { AppSidebar } from '#/features/dashboard/components/app-sidebar'
+import { getSession } from '#/lib/auth.functions'
+import { Suspense, useEffect, useState } from 'react'
 
 export const Route = createFileRoute('/_dashboard')({
   beforeLoad: async ({ location }) => {
@@ -22,15 +17,12 @@ export const Route = createFileRoute('/_dashboard')({
     if (!session) {
       throw redirect({
         to: '/login',
-
+        replace: true,
         search: { redirect: location.href },
       })
     }
-    return { user: session.user }
-  },
-  loader: async ({ context }) => {
-    const { queryClient } = context
-    await queryClient.ensureQueryData(projectsQueryOptions(SIDEBAR_PARAMS))
+
+    return { user: session.user, session: session.session }
   },
   component: RouteComponent,
 })
@@ -38,22 +30,55 @@ export const Route = createFileRoute('/_dashboard')({
 function RouteComponent() {
   const { user } = Route.useRouteContext()
 
-  const {
-    data: { projects },
-  } = useSuspenseProjects(SIDEBAR_PARAMS)
-  const { projectId } = useParams({ strict: false })
+  /**
+   * A project board wants every pixel it can get, so on `/dashboard/project/$projectId`
+   * the sidebar defaults to collapsed and the canvas keeps the full width.
+   *
+   * `useMatch` + `shouldThrow: false` is the router's own way of asking "is that
+   * route active?": it answers `undefined` everywhere else, and it answers the
+   * same way during SSR (the match store is committed before the shell renders)
+   * as on the first client render — so a direct visit or a reload is already
+   * collapsed instead of flashing open-then-shut (`ssr-hydration-safety`).
+   * `from` is the route *id* (`FileRoutesById` in `routeTree.gen.ts`), not the
+   * URL: `useMatch` reads the match store by it and never resolves a path.
+   */
+  const projectPathname = useMatch({
+    from: '/_dashboard/dashboard/project/$projectId/',
+    shouldThrow: false,
+    select: (match) => match.pathname,
+  })
+  const onProject = projectPathname !== undefined
 
-  if (projectId) {
-    return <Outlet />
-  }
+  const [open, setOpen] = useState(!onProject)
 
+  /**
+   * `useState` only covers the first render. Clicking into a board from the
+   * project grid never remounts this component, so the collapse that the URL
+   * implies has to be applied here. Moving the other way is deliberately a
+   * no-op: a sidebar the user expanded by hand stays expanded when they leave.
+   */
+  useEffect(() => {
+    if (onProject) setOpen(false)
+  }, [onProject, setOpen])
+
+  /**
+   * The shell is exactly one viewport tall (`h-svh`, where the stock wrapper is
+   * only `min-h-svh`) and scrolls nowhere: a route that needs to scroll owns its
+   * own scroll area (the board's inspector, the project grid). `h-full` on a
+   * route only resolves because every ancestor down to `main` has a definite
+   * height, and `min-h-0` on `main` is what stops a long page from growing the
+   * shell past the screen.
+   */
   return (
-    <SidebarProvider>
-      <AppSidebar projects={projects} user={user} />
+    <SidebarProvider
+      open={open}
+      onOpenChange={setOpen}
+      className="h-svh overflow-hidden"
+    >
+      <AppSidebar user={user} />
       <SidebarInset>
-        <AppHeader />
         <Suspense fallback={<p>Loading...</p>}>
-          <main className="flex-1">
+          <main className="min-h-0 flex-1">
             <Outlet />
           </main>
         </Suspense>

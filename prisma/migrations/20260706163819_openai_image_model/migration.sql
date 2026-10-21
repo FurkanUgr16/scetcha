@@ -1,2 +1,0 @@
--- AlterEnum
-ALTER TYPE "NodeType" ADD VALUE 'OPENAI_IMAGE_OUTPUT';
