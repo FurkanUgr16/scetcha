@@ -20,10 +20,15 @@ export function NotFound() {
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button render={<Link to="/">Back to home</Link>} />
+          {/* both `render` props are anchors, so Base UI must not expect a native <button> */}
+          <Button
+            render={<Link to="/">Back to home</Link>}
+            nativeButton={false}
+          />
           <Button
             render={<a href="mailto:support@scetcha.ai">Contact support</a>}
             variant="outline"
+            nativeButton={false}
           />
         </div>
       </div>

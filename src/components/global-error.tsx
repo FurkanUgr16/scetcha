@@ -97,7 +97,12 @@ export function GlobalError({ error, info, reset }: ErrorComponentProps) {
             <IconRefresh data-icon="inline-start" />
             Try again
           </Button>
-          <Button render={<Link to="/" />} variant="outline">
+          <Button
+            render={<Link to="/" />}
+            variant="outline"
+            // render prop is a <Link> → an <a>, not a native button
+            nativeButton={false}
+          >
             <IconHome data-icon="inline-start" />
             Back to home
           </Button>

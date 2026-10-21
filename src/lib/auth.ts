@@ -1,8 +1,12 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
-import { polar, checkout, portal, usage } from '@polar-sh/better-auth'
+import { polar, checkout, portal, usage, webhooks } from '@polar-sh/better-auth'
 import { polarClient } from './polar'
+
+const FREE_SUB = process.env.POLAR_FREE_SUB_ID as string
+const PRO_SUB = process.env.POLAR_PRO_SUB_ID as string
+const ENTP_SUB = process.env.POLAR_ENT_SUB_ID as string
 
 import { db } from '#/db'
 
@@ -20,6 +24,12 @@ export const auth = betterAuth({
   // and redirect URLs). `BETTER_AUTH_SECRET` signs tokens and cookies and must
   // be a stable 32+ char secret in every deployed environment.
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
+  // The `baseURL` origin is trusted automatically, so the ngrok tunnel URL needs
+  // no entry of its own here — it arrives with `BETTER_AUTH_URL`. `localhost`
+  // stays listed because `BETTER_AUTH_URL` points at the tunnel while the
+  // browser is often still on `http://localhost:3000`, and that origin mismatch
+  // is what Better Auth's CSRF/origin check answers with a 403.
+  trustedOrigins: [process.env.BETTER_AUTH_URL!, 'http://localhost:3000'],
   secret: process.env.BETTER_AUTH_SECRET,
 
   // Drizzle ORM + Neon Postgres. `authSchema` maps Better Auth's models
@@ -64,7 +74,17 @@ export const auth = betterAuth({
     polar({
       client: polarClient,
       createCustomerOnSignUp: true,
-      use: [checkout(), portal(), usage()],
+      use: [
+        checkout(),
+        portal(),
+        usage(),
+        webhooks({
+          secret: process.env.POLAR_WEBHOOK_SECRET!,
+          onCustomerCreated: async (payload) => {},
+          onSubscriptionUpdated: async (payload) => {},
+          onSubscriptionRevoked: async (payload) => {},
+        }),
+      ],
     }),
     tanstackStartCookies(),
   ],
