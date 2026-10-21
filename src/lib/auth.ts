@@ -2,11 +2,12 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { polar, checkout, portal, usage, webhooks } from '@polar-sh/better-auth'
-import { polarClient } from './polar'
-
-const FREE_SUB = process.env.POLAR_FREE_SUB_ID as string
-const PRO_SUB = process.env.POLAR_PRO_SUB_ID as string
-const ENTP_SUB = process.env.POLAR_ENT_SUB_ID as string
+import {
+  polarClient,
+  POLAR_TIERS,
+  ensureFreeTier,
+  revokeFreeTier,
+} from './polar'
 
 import { db } from '#/db'
 
@@ -68,6 +69,31 @@ export const auth = betterAuth({
     freshAge: 0,
   },
 
+  // Free tier on signup: the Polar product is what grants the 200 credits, so
+  // every new user needs a subscription to it. `create.after` is the only place
+  // that catches *every* signup (email+password or otherwise) without touching
+  // the signup form — and Better Auth collects the Polar plugin's own
+  // `create.after` (which creates the customer this call needs) before the
+  // hooks configured here, so the customer already exists by the time it runs.
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, context) => {
+          try {
+            await ensureFreeTier(user.id)
+          } catch (error) {
+            // The account is created and the customer exists; a billing outage
+            // must not eat the signup. `ensureFreeTier` stays a no-op once a
+            // plan landed, so this can simply be re-run for that user later.
+            context?.context.logger.error(
+              `Polar free tier subscription failed. Error: ${error}`,
+            )
+          }
+        },
+      },
+    },
+  },
+
   // Must stay last: it lets Better Auth set cookies through TanStack Start's
   // request/response instead of the raw `Set-Cookie` header.
   plugins: [
@@ -75,14 +101,41 @@ export const auth = betterAuth({
       client: polarClient,
       createCustomerOnSignUp: true,
       use: [
-        checkout(),
+        checkout({
+          // Slug per paid tier so the client asks for a plan by name —
+          // `authClient.checkout({ slug: 'pro' })` — instead of shipping Polar
+          // product ids into the browser. Free is absent on purpose: it is
+          // granted on signup, and only free products can be subscribed to
+          // outside a checkout.
+          products: [
+            { productId: POLAR_TIERS.pro, slug: 'pro' },
+            { productId: POLAR_TIERS.enterprise, slug: 'enterprise' },
+          ],
+          successUrl: '/settings/price',
+          authenticatedUsersOnly: true,
+        }),
         portal(),
         usage(),
         webhooks({
           secret: process.env.POLAR_WEBHOOK_SECRET!,
-          onCustomerCreated: async (payload) => {},
-          onSubscriptionUpdated: async (payload) => {},
-          onSubscriptionRevoked: async (payload) => {},
+          // One plan per customer: the paid subscription that just became
+          // active replaces the free one. `active` rather than `created` so an
+          // abandoned or unpaid checkout can never leave the user with no plan,
+          // and a no-op when there is no free plan to drop.
+          onSubscriptionActive: async ({ data }) => {
+            const userId = data.customer.external_id
+            if (!userId || data.product_id === POLAR_TIERS.free) return
+            await revokeFreeTier(userId)
+          },
+          // ...and a plan that ends with nothing behind it falls back to free,
+          // whoever ended it (this endpoint, the customer portal, a failed
+          // payment, or the dashboard). Guarded by "holds no plan", so revoking
+          // the free plan on an upgrade cannot loop back into creating one.
+          onSubscriptionRevoked: async ({ data }) => {
+            const userId = data.customer.external_id
+            if (!userId) return
+            await ensureFreeTier(userId)
+          },
         }),
       ],
     }),

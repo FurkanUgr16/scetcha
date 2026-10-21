@@ -9,6 +9,7 @@ import { ResizablePanel } from '#/components/ui/resizable'
 import { IconPlayerPlay } from '@tabler/icons-react'
 import { useReactFlow, useStore } from '@xyflow/react'
 import { cn } from '#/lib/utils'
+import { useBillingState } from '#/features/billing/hooks/use-billing'
 import {
   modelsForNode,
   nodeRegistry,
@@ -427,6 +428,10 @@ function RunButton({ projectId }: { projectId: string }) {
 export function RightSidebar({ projectId }: { projectId: string }) {
   const [tab, setTab] = useState<'toolbar' | 'editor'>('toolbar')
 
+  // `undefined` while the first read is in flight (and if Polar is unreachable)
+  // — the badge is a read-only number, so a dash beats blocking the canvas.
+  const { data: billing } = useBillingState()
+
   const selected = useStore((s) => s.nodes.find((n) => n.selected)) as
     NodesType | undefined
 
@@ -448,7 +453,7 @@ export function RightSidebar({ projectId }: { projectId: string }) {
       <Tabs value={tab} onValueChange={setTab} className="size-full gap-6">
         <div className="flex items-center justify-between border-b border-border p-2">
           <span className="text-muted-foreground text-xs border border-bg p-2.5">
-            Credits: 2500
+            Credits: {billing?.credits ?? '—'}
           </span>
           <RunButton projectId={projectId} />
         </div>
