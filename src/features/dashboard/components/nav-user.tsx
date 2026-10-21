@@ -168,6 +168,10 @@ export function NavUser({
                     closes on click (Base UI's default), which is what you want
                     from a switch that repaints the whole app. */}
                 <DropdownMenuItem
+                  // `ModeToggle` renders a real <button>; Base UI's Menu.Item
+                  // assumes the opposite (`nativeButton` defaults to false) and
+                  // warns in dev about the duplicated button semantics.
+                  nativeButton
                   render={
                     <ModeToggle
                       label={nextTheme === 'dark' ? 'Dark mode' : 'Light mode'}
