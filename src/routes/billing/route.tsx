@@ -1,7 +1,6 @@
 import { Button } from '#/components/ui/button'
 import { PAGINATION } from '#/features/dashboard/project/params'
-import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { Link } from '@tanstack/react-router'
+import { createFileRoute, Outlet, Link } from '@tanstack/react-router'
 import { IconChevronLeft } from '@tabler/icons-react'
 
 export const Route = createFileRoute('/billing')({

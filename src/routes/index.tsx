@@ -2,15 +2,24 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { Navbar } from '#/features/landing-page/components/navbar'
 import { HeroSection } from '#/features/landing-page/components/home'
+import { Features } from '#/features/landing-page/components/features'
+import { FeaturesListSection } from '#/features/landing-page/components/feature-list'
+import { Pricing } from '#/features/billing/components/pricing-card'
+import { FAQs } from '#/features/landing-page/components/faqs'
+import { Footer } from '#/features/landing-page/components/footer'
 import { getSession } from '#/lib/auth.functions'
 import { PAGINATION } from '#/features/dashboard/project/params'
 
 /**
- * Public landing page. No loader on purpose: the hero and the navbar CTAs are
- * static, so the page renders without touching the database. (The scaffold
- * version read the session in `beforeLoad` to swap its own CTA — see
- * `git show HEAD:src/routes/index.tsx` — and the CTAs now live in
- * `#/features/landing-page`, which does not take a session yet.)
+ * Public landing page. No loader and no session read in `beforeLoad` on purpose:
+ * the hero and the navbar CTAs are static, so the page renders without touching
+ * the database or Better Auth.
+ *
+ * A guard here is also how an anonymous visitor ends up somewhere else without
+ * clicking anything: `#/components/global-error` calls `router.invalidate()`
+ * when it renders, which re-runs every `beforeLoad` of the current match — so a
+ * redirect thrown from this route fires on a scroll-linked re-render that hits
+ * the error boundary, not on a navigation the user asked for.
  */
 export const Route = createFileRoute('/')({
   component: Home,
@@ -32,14 +41,13 @@ export const Route = createFileRoute('/')({
 function Home() {
   return (
     <>
-      {/* Owns the <header>, and `position: fixed` — so it sits outside <main>
-          and out of the page flow. */}
       <Navbar />
-      {/* Only the page-level landmark; the hero brings its own spacing
-          (`pt-24 md:pt-36` clears the fixed navbar) and clipping. */}
-      <main>
-        <HeroSection />
-      </main>
+      <HeroSection />
+      <Features />
+      <FeaturesListSection />
+      <Pricing />
+      <FAQs />
+      <Footer />
     </>
   )
 }

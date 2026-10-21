@@ -54,13 +54,17 @@ export const PLANS: PlansType[] = [
 ]
 
 export const Pricing = () => {
-  const { tier, hasActiveSubscription, isLoading } = useHasActiveSubscription()
   const { data: session } = authClient.useSession()
+  // Anonymous visitors never ask for the billing state — see the hook.
+  const { tier, hasActiveSubscription, isLoading } = useHasActiveSubscription(
+    session != null,
+  )
   const queryClient = useQueryClient()
 
   // `tier` is `'free'` while the first read is in flight — null until then, so
-  // no card claims "Current Plan" before the real plan is known.
-  const activeSlug: Tier | null = isLoading ? null : tier
+  // no card claims "Current Plan" before the real plan is known. Signed out, no
+  // read happens at all, so nobody owns a plan either.
+  const activeSlug: Tier | null = session && !isLoading ? tier : null
 
   const handlePlanClick = async (slug: Tier) => {
     if (slug === 'free') {

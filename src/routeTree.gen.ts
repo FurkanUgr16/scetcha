@@ -13,11 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as BillingRouteRouteImport } from './routes/billing/route'
+import { Route as LegalRouteRouteImport } from './routes/legal/route'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as DashboardSettingsRouteRouteImport } from './routes/_dashboard/settings/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
 import { Route as BillingIndexRouteImport } from './routes/billing/index'
+import { Route as LegalPrivacyPolicyRouteImport } from './routes/legal/privacy-policy'
+import { Route as LegalTermsOfServiceRouteImport } from './routes/legal/terms-of-service'
 import { Route as DashboardDashboardIndexRouteImport } from './routes/_dashboard/dashboard/index'
 import { Route as DashboardSettingsPriceRouteImport } from './routes/_dashboard/settings/price'
 import { Route as DashboardSettingsUserRouteImport } from './routes/_dashboard/settings/user'
@@ -40,6 +43,11 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
 const BillingRouteRoute = BillingRouteRouteImport.update({
   id: '/billing',
   path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRouteRoute = LegalRouteRouteImport.update({
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -66,6 +74,16 @@ const BillingIndexRoute = BillingIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => BillingRouteRoute,
+} as any)
+const LegalPrivacyPolicyRoute = LegalPrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => LegalRouteRoute,
+} as any)
+const LegalTermsOfServiceRoute = LegalTermsOfServiceRouteImport.update({
+  id: '/terms-of-service',
+  path: '/terms-of-service',
+  getParentRoute: () => LegalRouteRoute,
 } as any)
 const DashboardDashboardIndexRoute = DashboardDashboardIndexRouteImport.update({
   id: '/dashboard/',
@@ -97,10 +115,13 @@ const DashboardDashboardProjectProjectIdIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/billing': typeof BillingRouteRouteWithChildren
+  '/legal': typeof LegalRouteRouteWithChildren
   '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/billing/': typeof BillingIndexRoute
   '/settings/price': typeof DashboardSettingsPriceRoute
   '/settings/user': typeof DashboardSettingsUserRoute
@@ -110,10 +131,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/legal': typeof LegalRouteRouteWithChildren
   '/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/billing': typeof BillingIndexRoute
   '/settings/price': typeof DashboardSettingsPriceRoute
   '/settings/user': typeof DashboardSettingsUserRoute
@@ -127,10 +151,13 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/billing': typeof BillingRouteRouteWithChildren
+  '/legal': typeof LegalRouteRouteWithChildren
   '/_dashboard/settings': typeof DashboardSettingsRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/legal/privacy-policy': typeof LegalPrivacyPolicyRoute
+  '/legal/terms-of-service': typeof LegalTermsOfServiceRoute
   '/billing/': typeof BillingIndexRoute
   '/_dashboard/settings/price': typeof DashboardSettingsPriceRoute
   '/_dashboard/settings/user': typeof DashboardSettingsUserRoute
@@ -143,10 +170,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/billing'
+    | '/legal'
     | '/settings'
     | '/login'
     | '/signup'
     | '/api/avatar'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/billing/'
     | '/settings/price'
     | '/settings/user'
@@ -156,10 +186,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/legal'
     | '/settings'
     | '/login'
     | '/signup'
     | '/api/avatar'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/billing'
     | '/settings/price'
     | '/settings/user'
@@ -172,10 +205,13 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_dashboard'
     | '/billing'
+    | '/legal'
     | '/_dashboard/settings'
     | '/_auth/login'
     | '/_auth/signup'
     | '/api/avatar'
+    | '/legal/privacy-policy'
+    | '/legal/terms-of-service'
     | '/billing/'
     | '/_dashboard/settings/price'
     | '/_dashboard/settings/user'
@@ -189,6 +225,7 @@ export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   BillingRouteRoute: typeof BillingRouteRouteWithChildren
+  LegalRouteRoute: typeof LegalRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -221,6 +258,13 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/billing'
       preLoaderRoute: typeof BillingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/login': {
@@ -257,6 +301,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/billing/'
       preLoaderRoute: typeof BillingIndexRouteImport
       parentRoute: typeof BillingRouteRoute
+    }
+    '/legal/privacy-policy': {
+      id: '/legal/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/legal/privacy-policy'
+      preLoaderRoute: typeof LegalPrivacyPolicyRouteImport
+      parentRoute: typeof LegalRouteRoute
+    }
+    '/legal/terms-of-service': {
+      id: '/legal/terms-of-service'
+      path: '/terms-of-service'
+      fullPath: '/legal/terms-of-service'
+      preLoaderRoute: typeof LegalTermsOfServiceRouteImport
+      parentRoute: typeof LegalRouteRoute
     }
     '/_dashboard/dashboard/': {
       id: '/_dashboard/dashboard/'
@@ -355,11 +413,26 @@ const BillingRouteRouteWithChildren = BillingRouteRoute._addFileChildren(
   BillingRouteRouteChildren,
 )
 
+interface LegalRouteRouteChildren {
+  LegalPrivacyPolicyRoute: typeof LegalPrivacyPolicyRoute
+  LegalTermsOfServiceRoute: typeof LegalTermsOfServiceRoute
+}
+
+const LegalRouteRouteChildren: LegalRouteRouteChildren = {
+  LegalPrivacyPolicyRoute: LegalPrivacyPolicyRoute,
+  LegalTermsOfServiceRoute: LegalTermsOfServiceRoute,
+}
+
+const LegalRouteRouteWithChildren = LegalRouteRoute._addFileChildren(
+  LegalRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   BillingRouteRoute: BillingRouteRouteWithChildren,
+  LegalRouteRoute: LegalRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

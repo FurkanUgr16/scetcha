@@ -140,7 +140,11 @@ export function SignupForm({
       className={cn('flex flex-col gap-6', className)}
       {...props}
     >
-      <FieldGroup>
+      {/* `gap` beats FieldGroup's default `gap-10` (~280px of pure whitespace —
+          that alone is what pushed the form past one screen), `gap-2` is shadcn's
+          own label↔field spacing. Both ramp up with window height, so a tall window
+          stays airy instead of cramped. */}
+      <FieldGroup className="gap-3 [&>[data-slot=field]]:gap-2 [@media(min-height:700px)]:gap-4 [@media(min-height:800px)]:gap-6">
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Create an account</h1>
           <p className="text-sm text-balance text-muted-foreground">
@@ -306,9 +310,11 @@ export function SignupForm({
             </Button>
           </div>
           <FieldDescription className="text-center">
-            Already have an account?{' '}
+            <span className="text-muted-foreground">
+              Already have an account?
+            </span>{' '}
             <Link to="/login" className="underline underline-offset-4">
-              Login
+              Sign in
             </Link>
           </FieldDescription>
         </Field>

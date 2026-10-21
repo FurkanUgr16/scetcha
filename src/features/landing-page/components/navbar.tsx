@@ -92,25 +92,16 @@ export const Navbar = () => {
               <MenuList className="flex gap-8 text-sm" />
             </div>
 
-            <div className="bg-background in-data-[state=active]:block lg:in-data-[state=active]:flex mb-6 hidden w-full flex-wrap items-center justify-end gap-8 rounded-3xl border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:items-center lg:gap-6 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent">
+            <div className="bg-background in-data-[state=active]:block lg:in-data-[state=active]:flex mb-6 hidden w-full flex-wrap items-center justify-end gap-8 border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:items-center lg:gap-6 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent">
               <div className="lg:hidden">
-                <MenuList className="flex flex-col gap-6 text-base" />
+                <MenuList className="flex flex-col gap-3 text-base" />
               </div>
-              <div className="flex w-full flex-col gap-3 sm:flex-row sm:gap-3 md:w-fit">
+              <div className="flex w-full py-3 flex-col gap-3 sm:flex-row sm:gap-3 md:w-fit">
                 <Link
                   to="/signup"
                   className={cn(
                     buttonVariants({ size: 'lg' }),
-                    isScrolled && 'lg:hidden',
-                  )}
-                >
-                  Get Started
-                </Link>
-                <Link
-                  to="/signup"
-                  className={cn(
-                    buttonVariants({ size: 'lg' }),
-                    isScrolled ? 'lg:inline-flex' : 'hidden',
+                    isScrolled && 'lg:inline-flex',
                   )}
                 >
                   Get Started

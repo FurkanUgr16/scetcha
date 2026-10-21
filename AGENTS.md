@@ -78,8 +78,8 @@ product slugs, subscriptions, benefits, customer state, the customer portal, usa
 event ingestion, webhook handlers, sandbox-vs-production config — requires the docs below
 **before** writing code.
 
-**Your training data is not a valid source for Polar.** The SDK is versioned by *date inside the
-import path*: the installed `@polar-sh/sdk@1.0.2` exposes `@polar-sh/sdk/2026-04`, `/2026-10`
+**Your training data is not a valid source for Polar.** The SDK is versioned by _date inside the
+import path_: the installed `@polar-sh/sdk@1.0.2` exposes `@polar-sh/sdk/2026-04`, `/2026-10`
 and `/2027-01`, and `@polar-sh/better-auth@2.1.0` imports **only `/2026-10`** — use that
 entrypoint, never mix dated versions. Anything older in your weights is the pre-1.0 SDK: there
 is no `new Polar({ accessToken })` client with `polar.customers.list(...)` service properties

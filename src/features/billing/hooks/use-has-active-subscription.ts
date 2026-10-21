@@ -20,9 +20,14 @@ import { billingStateOptions } from './use-billing'
  * Reads the shared `billingStateOptions` entry instead of an endpoint of its own:
  * same query key as the credit badge, so one request and one `billingKeys.all`
  * invalidation refreshes both.
+ *
+ * `enabled` exists because this hook is also reached from the public landing
+ * page: `getBillingState` runs under `authMiddleware`, which answers a
+ * signed-out call with a redirect to `/login`, and a server-function redirect
+ * navigates the browser. Ask only once there is a session.
  */
-export function useHasActiveSubscription() {
-  const { data, isLoading } = useQuery(billingStateOptions)
+export function useHasActiveSubscription(enabled = true) {
+  const { data, isLoading } = useQuery({ ...billingStateOptions, enabled })
 
   return {
     tier: data?.tier ?? 'free',
