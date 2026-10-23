@@ -6,8 +6,8 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "dotenv run -f .env.local -- vite dev --port 3000",
-    "build": "vite build",
+    "dev": "dotenv run -f .env.local -- sh -c \"NODE_OPTIONS='--import ./instrument.server.mjs' vite dev --port 3000\"",
+    "build": "vite build && cp instrument.server.mjs .output/server",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint",
@@ -18,7 +18,7 @@
     "db:studio": "drizzle-kit studio",
     "format": "prettier --check .",
     "check": "prettier --write . && eslint --fix",
-    "start": "node .output/server/index.mjs"
+    "start": "node --import ./.output/server/instrument.server.mjs .output/server/index.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",
@@ -32,6 +32,7 @@
     "@neondatabase/serverless": "latest",
     "@polar-sh/better-auth": "^2.1.0",
     "@polar-sh/sdk": "1.0.0",
+    "@sentry/tanstackstart-react": "^11.9.0",
     "@shadcn/react": "^0.3.1",
     "@tabler/icons-react": "^3.49.0",
     "@tailwindcss/vite": "latest",
@@ -89,7 +90,7 @@
     "@types/toposort": "^2.0.7",
     "@vitejs/plugin-react": "latest",
     "babel-plugin-react-compiler": "latest",
-    "dotenv-cli": "latest",
+    "dotenv-cli": "^11.0.0",
     "drizzle-kit": "latest",
     "jsdom": "latest",
     "prettier": "latest",

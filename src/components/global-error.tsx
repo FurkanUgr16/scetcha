@@ -14,6 +14,9 @@ import {
   CollapsibleTrigger,
 } from '#/components/ui/collapsible'
 
+import { useEffect } from 'react'
+import * as Sentry from '@sentry/tanstackstart-react'
+
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
 /** Never ship internals to the browser — only the status code is safe. */
@@ -34,6 +37,10 @@ function readDetail(error: unknown) {
 }
 
 export function GlobalError({ error, info, reset }: ErrorComponentProps) {
+  useEffect(() => {
+    Sentry.captureException(error)
+  }, [error])
+
   const router = useRouter()
 
   const status = readStatus(error)

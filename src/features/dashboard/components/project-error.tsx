@@ -18,6 +18,8 @@ import { Kbd } from '#/components/ui/kbd'
 import { PAGINATION } from '../project/params'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import * as Sentry from '@sentry/tanstackstart-react'
 
 /**
  * Error / not-found surface for the project editor.
@@ -225,6 +227,10 @@ function ProjectErrorView({
  * `data`, a broken node) — one boundary, one explanation.
  */
 export function ProjectError({ error, info, reset }: ErrorComponentProps) {
+  useEffect(() => {
+    Sentry.captureException(error)
+  }, [error])
+
   const router = useRouter()
   const projectId = useProjectId()
 
