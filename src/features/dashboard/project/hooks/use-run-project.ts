@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { usePostHog } from '@posthog/react'
 
 import { toast } from '#/components/ui/toast'
 
@@ -34,8 +35,13 @@ type RunProjectVariables = Parameters<typeof runProjectServerFn>[0]
  * never started would otherwise look like a run the board is simply not moving.
  */
 export function useRunProject() {
+  const posthog = usePostHog()
+
   return useMutation({
     mutationFn: ({ data }: RunProjectVariables) => runProjectServerFn({ data }),
+    onSuccess: () => {
+      posthog.capture('workflow_run_started')
+    },
     onError: (error) => {
       toast.add({
         type: 'error',

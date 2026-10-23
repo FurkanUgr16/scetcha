@@ -8,6 +8,7 @@ import {
   IconEyeOff,
 } from '@tabler/icons-react'
 import * as z from 'zod'
+import { usePostHog } from '@posthog/react'
 
 import { authClient } from '#/lib/auth-client'
 import { Button } from '#/components/ui/button'
@@ -54,6 +55,7 @@ export function LoginForm({
 }: React.ComponentProps<'form'>) {
   const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
+  const posthog = usePostHog()
 
   const form = useForm({
     defaultValues: {
@@ -89,6 +91,7 @@ export function LoginForm({
         return
       }
 
+      posthog.capture('user_signed_in')
       toast.add({ title: 'Welcome back', type: 'success' })
       // `replace`: keep /login out of history so Back does not return to a
       // form the user has already completed.

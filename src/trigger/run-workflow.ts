@@ -2,6 +2,8 @@ import toposort from 'toposort'
 import { metadata, task } from '@trigger.dev/sdk'
 import { getUserAssetUrl } from '#/db/s3-client'
 import { replicate } from '#/features/dashboard/models/replicate'
+import { captureReplicateGeneration } from '#/trigger/posthog-ai'
+import { logWorkflowLifecycle } from '#/trigger/posthog-logs'
 
 import {
   getProjectById,
@@ -148,6 +150,10 @@ export const executeWorkflow = task({
      */
     const outputs: Record<string, unknown> = {}
 
+    await logWorkflowLifecycle('workflow_run_started', {
+      workflow_node_count: sorted.length,
+    })
+
     // `of`, not `in`: this is an array of ids, and `in` would walk its indices.
     for (const id of sorted) {
       const node = byId.get(id)!
@@ -182,6 +188,7 @@ export const executeWorkflow = task({
           resolveAdditionalInput(inputs, id, nodes, edges),
         )
 
+        const generationStartedAt = Date.now()
         const produced = await runNode({
           modelId: inputs.modelId,
           inputs: {
@@ -189,6 +196,14 @@ export const executeWorkflow = task({
             additionalInput: media.length ? media : undefined,
           },
           replicate,
+        })
+
+        await captureReplicateGeneration({
+          userId,
+          workflowRunId: ctx.run.id,
+          modelId: inputs.modelId,
+          outputCount: produced.length,
+          latencyMilliseconds: Date.now() - generationStartedAt,
         })
 
         // The generation exists, so it gets charged before anything else is written.
@@ -229,6 +244,9 @@ export const executeWorkflow = task({
           error instanceof Error ? error.message : String(error),
         )
         await metadata.flush()
+        await logWorkflowLifecycle('workflow_run_failed', {
+          workflow_node_count: sorted.length,
+        })
 
         throw error
       }
@@ -236,6 +254,13 @@ export const executeWorkflow = task({
 
     // The last state of a run that finished is worth more than a count: a subscriber
     // that missed the updates still gets the finished board from the run's output.
+    await logWorkflowLifecycle('workflow_run_completed', {
+      workflow_node_count: sorted.length,
+      workflow_output_count: Object.keys(outputs).length,
+      workflow_failed_node_count: steps.filter((step) => step.status === 'failed')
+        .length,
+    })
+
     return { steps, outputs }
   },
 })

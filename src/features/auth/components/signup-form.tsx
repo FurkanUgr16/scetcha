@@ -8,6 +8,7 @@ import {
   IconEyeOff,
 } from '@tabler/icons-react'
 import * as z from 'zod'
+import { usePostHog } from '@posthog/react'
 
 import { authClient } from '#/lib/auth-client'
 import { Button } from '#/components/ui/button'
@@ -76,6 +77,7 @@ export function SignupForm({
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const navigate = useNavigate()
+  const posthog = usePostHog()
 
   const form = useForm({
     defaultValues: {
@@ -114,6 +116,7 @@ export function SignupForm({
         return
       }
 
+      posthog.capture('user_signed_up')
       toast.add({ title: 'Account created', type: 'success' })
       // `replace`: keep /signup out of history so Back does not return to a
       // form the user has already completed.

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
+import { usePostHog } from '@posthog/react'
 import { Button } from '../../../components/ui/button'
 import { IconCheck } from '@tabler/icons-react'
 import { downgradeToFree } from '#/features/billing/functions'
@@ -60,6 +61,7 @@ export const Pricing = () => {
     session != null,
   )
   const queryClient = useQueryClient()
+  const posthog = usePostHog()
 
   // `tier` is `'free'` while the first read is in flight — null until then, so
   // no card claims "Current Plan" before the real plan is known. Signed out, no
@@ -78,6 +80,7 @@ export const Pricing = () => {
         return
       try {
         await downgradeToFree()
+        posthog.capture('subscription_downgraded')
         await queryClient.invalidateQueries({ queryKey: billingKeys.all })
       } catch (error) {
         toast.add({
@@ -96,7 +99,10 @@ export const Pricing = () => {
         title: 'Failed to start checkout',
         description: error.message,
       })
+      return
     }
+
+    posthog.capture('checkout_started', { plan: slug })
   }
 
   const getButtonLabel = (slug: Tier) => {

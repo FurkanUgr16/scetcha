@@ -15,3 +15,4 @@ generated
 .neon
 
 .trigger
+.env.local

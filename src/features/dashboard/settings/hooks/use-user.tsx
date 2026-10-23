@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
+import { usePostHog } from '@posthog/react'
 
 import { toast } from '#/components/ui/toast'
 import { authClient } from '#/lib/auth-client'
@@ -43,6 +44,7 @@ export function useUser() {
  */
 export function useUpdateUser() {
   const queryClient = useQueryClient()
+  const posthog = usePostHog()
 
   return useMutation({
     mutationFn: ({ name, file }: { name: string; file?: File }) => {
@@ -53,6 +55,7 @@ export function useUpdateUser() {
       return updateUser({ data: form })
     },
     onSuccess: () => {
+      posthog.capture('profile_updated')
       toast.add({ type: 'success', title: 'Profile updated' })
 
       return queryClient.invalidateQueries({ queryKey: ['user'] })
@@ -78,10 +81,12 @@ export function useUpdateUser() {
 export function useDeleteUser() {
   const queryClient = useQueryClient()
   const router = useRouter()
+  const posthog = usePostHog()
 
   return useMutation({
     mutationFn: (email: string) => deleteUser({ data: { email } }),
     onSuccess: async () => {
+      posthog.capture('account_deleted')
       queryClient.clear()
       await router.navigate({ to: '/signup', replace: true })
     },

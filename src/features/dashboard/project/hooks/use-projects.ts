@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { usePostHog } from '@posthog/react'
 
 import { toast } from '#/components/ui/toast'
 import { DEFAULT_STALE_TIME } from '#/integrations/tanstack-query/root-provider'
@@ -105,10 +106,12 @@ export function useGetProjectsPerPage(params: PaginationParams) {
 export function useCreateProject() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const posthog = usePostHog()
 
   return useMutation({
     mutationFn: () => createProjectServerFn(),
     onSuccess: (created) => {
+      posthog.capture('project_created')
       queryClient.invalidateQueries({ queryKey: queryKeys.all })
 
       void navigate({
@@ -128,10 +131,12 @@ export function useCreateProject() {
 
 export function useUpdateProjectName() {
   const queryClient = useQueryClient()
+  const posthog = usePostHog()
   return useMutation({
     mutationFn: ({ data }: { data: { name: string; projectId: string } }) =>
       updateProjectNameServerFn({ data }),
     onSuccess: async () => {
+      posthog.capture('project_renamed')
       await queryClient.invalidateQueries({
         queryKey: queryKeys.all,
       })
@@ -206,11 +211,13 @@ export function useUpdateProject() {
 export function useDeleteProject() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const posthog = usePostHog()
 
   return useMutation({
     mutationFn: ({ projectId }: { projectId: string }) =>
       deleteProjectServerFn({ data: { projectId } }),
     onSuccess: async () => {
+      posthog.capture('project_deleted')
       toast.add({
         type: 'success',
         title: 'Project deleted successfully',

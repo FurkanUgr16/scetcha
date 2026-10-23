@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { usePostHog } from '@posthog/react'
 
 import { toast } from '#/components/ui/toast'
 
@@ -16,11 +17,16 @@ import { downloadContent } from './download.functions'
  * Nothing to invalidate — this writes to the browser's downloads, not to a cache.
  */
 export function useDownloadContent() {
+  const posthog = usePostHog()
+
   return useMutation({
     mutationFn: async (url: string) => {
       const file = await downloadContent({ data: { url } })
       saveToDisk(file.base64, file.contentType, file.filename)
       return file.filename
+    },
+    onSuccess: () => {
+      posthog.capture('content_downloaded')
     },
     onError: (error) => {
       toast.add({
