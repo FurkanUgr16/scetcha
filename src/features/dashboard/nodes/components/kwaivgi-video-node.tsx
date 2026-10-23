@@ -8,17 +8,19 @@ import {
   BaseNodeContent,
   BaseNodeHeader,
   BaseNodeHeaderTitle,
+  BaseNodeFooter,
 } from '#/components/base-node'
 import { NodeIcon } from './node-icon'
 import { NodeResult } from './node-result'
 import { useNodeRunStatus } from '../../project/run-project-provider'
 import type { NodesType } from '../nodeRegistry'
+import { NodeDownloadButton } from './node-download-button'
 
 export const KwaivgiVideoNode = memo(({ id, data }: NodeProps<NodesType>) => {
   const status = useNodeRunStatus(id)
 
   return (
-    <BaseNode status={status}>
+    <BaseNode className="min-w-75" status={status}>
       <BaseNodeHeader>
         <BaseNodeHeaderTitle>
           <div className="flex items-start gap-2 text-sm">
@@ -26,9 +28,6 @@ export const KwaivgiVideoNode = memo(({ id, data }: NodeProps<NodesType>) => {
 
             <div className="flex flex-col items-start gap-2">
               <span>Kwaivgi Video</span>
-              <span className="text-xs text-muted-foreground">
-                Upload Image to reference to AI model
-              </span>
             </div>
           </div>
         </BaseNodeHeaderTitle>
@@ -57,6 +56,9 @@ export const KwaivgiVideoNode = memo(({ id, data }: NodeProps<NodesType>) => {
           <IconMovie className="w-4 h-4 text-muted-foreground pointer-events-none" />
         </BaseHandle>
       </BaseNodeContent>
+      <BaseNodeFooter className="items-end">
+        <NodeDownloadButton output={data.output} />
+      </BaseNodeFooter>
     </BaseNode>
   )
 })
